@@ -1,0 +1,40 @@
+{
+  "phase": 1,
+  "generated_utc": "2026-12-21T13:07:37+00:00",
+  "git_commit": "cce99f6ae6a9cd080fda49cafb11f68ec54203b8",
+  "platform": "Darwin arm64",
+  "python_version": "3.12.16",
+  "pinned_packages": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "geopandas": "1.2.1",
+    "shapely": "2.2.0",
+    "pyproj": "3.8.0",
+    "rasterio": "1.5.2",
+    "xarray": "2026.12.0",
+    "rioxarray": "0.23.0",
+    "pystac-client": "0.9.1",
+    "odc-stac": "0.5.3",
+    "scikit-learn": "1.10.0",
+    "lightgbm": "4.7.0",
+    "matplotlib": "3.11.2",
+    "folium": "1.0.0",
+    "pyyaml": "6.0.5",
+    "jupyterlab": "4.7.0",
+    "ipykernel": "7.4.0",
+    "pytest": "9.2.0",
+    "pip": "26.3.1",
+    "setuptools": "84.2.1"
+  },
+  "pinned_match_installed": true,
+  "n_packages_installed": 296,
+  "pytest": {
+    "total": 33,
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0
+  },
+  "smoke_test_exit_code": 0,
+  "rebuild_seconds": 21.4
+}
