@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "victoria-burnt"
+version = "0.1.0"
+description = "Burnt area mapping in Victoria from Sentinel-2 imagery"
+readme = "README.md"
+requires-python = "==3.12.*"
+# Dependencies are pinned and installed by conda (environment.yml / conda-osx-arm64.lock).
+# Install this package with: pip install --no-deps -e .
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

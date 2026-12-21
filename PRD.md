@@ -1,0 +1,254 @@
+# PRD: Victoria Burnt Area Mapping from Satellite Imagery
+
+Dec 21, 2026 · @Philip Setiawan
+
+## Summary
+
+This project maps burnt areas in Victoria from Sentinel-2 imagery and measures them in hectares. The model trains on other Victorian bushfires from the Sentinel-2 era and is tested once on East Gippsland during Black Summer 2019–20.
+
+Its function is post-fire assessment, not early detection or prevention. Model output is compared with Victoria’s official fire history labels and Digital Earth Australia (DEA) burnt area products.
+
+This is a Data Science portfolio project for the Australian job market, published as the GitHub repo `victoria-burnt-area-mapping`. It shows the full DS cycle: multi-source data, a split by fire event, a classical baseline, ML models, and honest error analysis.
+
+## Goals and non-goals
+
+The main goal is an ML model that beats the dNBR baseline at mapping burnt area in East Gippsland, with a defensible hectare estimate.
+
+**Goals**
+
+1. Build a Sentinel-2 pre- and post-fire imagery pipeline for selected Victorian bushfires.
+2. Set a dNBR threshold baseline, then train an ML model that beats it on the test set.
+3. Measure burnt area in East Gippsland and compare it with the official labels and the DEA product.
+4. Document label limitations honestly in the README.
+5. Deliver an interactive map and a README ready for a portfolio.
+
+**Non-goals**
+
+- Active fire detection or early warning.
+- Fire risk or prevention modelling (a candidate Part 2).
+- An operational or real-time system.
+- A severity model for East Gippsland, because its severity labels do not exist.
+- Replacing official DEA or government products.
+
+## Users and use cases
+
+The primary readers are recruiters and interviewers for Data Scientist roles in Australia. The stakeholders below are simulated to frame the project’s outputs.
+
+| Stakeholder | Their question | Project output that answers it |
+| --- | --- | --- |
+| DS recruiter / interviewer | Can this candidate do DS on messy real-world data? | README, evaluation protocol, error analysis |
+| Insurance claims team | Which properties sit inside the burnt area? | Burnt area map + area per region |
+| Disaster recovery agency | How large is the damage, and where? | Total hectares and a map per fire |
+| Fire prevention planner | Which areas burnt recently, and which have not burnt for years? | Burnt area map as input to fire history |
+| Ecology researcher | Which areas need recovery monitoring? | Post-fire burnt area map |
+
+## Scope and constraints
+
+The whole project stays in Victoria. Its single test set is East Gippsland during Black Summer 2019–20.
+
+| Component | Decision |
+| --- | --- |
+| Region | Victoria only |
+| Task | Burnt area mapping: binary burnt / unburnt classification per pixel |
+| Test set (locked) | East Gippsland, Black Summer 2019–20 |
+| Train and validation set | Other Victorian bushfires of at least 500 ha in the Sentinel-2 era (fire seasons 2016–17 to 2023–24, see C3), across different regions and seasons |
+| Labels | Fire History Records of Fires across Victoria (DataVic) |
+| Imagery | Sentinel-2 from DEA via STAC/API: one pre-fire and one post-fire image per fire, each within 30 days of the fire |
+| Working resolution | 20 m, matching the Sentinel-2 SWIR band used by NBR |
+| Benchmark | Official DEA burnt area product over the same area |
+| Optional | Severity model, only on Victorian fires that have severity labels |
+
+Fires whose polygons overlap the East Gippsland test area are excluded from training. This prevents spatial leakage.
+
+## Data sources
+
+All data sources are free. Victorian labels are licensed CC BY 4.0 and must be attributed.
+
+| Data | Contents | Used for |
+| --- | --- | --- |
+| [Fire History Records of Fires across Victoria](https://discover.data.vic.gov.au/en_AU/dataset/fire-history-records-of-fires-across-victoria) | Fire polygons since 1903, including planned burns; severity data for wildfires | Train, validation and test labels |
+| [Fire history overlay of most recent fires](https://discover.data.vic.gov.au/dataset/fire-history-overlay-of-most-recent-fires) | The last fire per location, a lighter version | Quick checks and EDA |
+| [DEA data and products](https://ga.gov.au/scientific-topics/dea/dea-data-and-products) | Landsat and Sentinel-2 imagery calibrated for Australian conditions | Pre- and post-fire imagery |
+| [DEA Bushfire Burnt Area NRT](https://www.dea.ga.gov.au/products/dea-bushfire-burnt-area-near-real-time-services) | Official burnt area product | Model benchmark in Phase 8 |
+| [Sen2Fire](https://zenodo.org/records/10881058) (optional) | 2,466 Sentinel-2 13-band patches, active fire in NSW 2019–20, 6.3 GB | Warm-up only, not a project label |
+
+**Key notes on the Victorian labels**
+
+- Coverage is mainly public land. CFA data for private land is included only from 2009.
+- Gippsland severity data for the 18/19 and 19/20 seasons is not available.
+- Planned burns are mixed in with bushfires and must be filtered by fire type.
+
+## Functional and non-functional requirements
+
+The system must run from scratch and reproduce the same numbers.
+
+**Functional**
+
+1. **FR-1** Filter Victorian fires: bushfire type, Sentinel-2 era, and at least 500 ha.
+2. **FR-2** Fetch pre- and post-fire imagery from DEA via STAC/API, each within 30 days of the fire, with cloud masking.
+3. **FR-3** Compute spectral indices: NBR, dNBR, NDVI, and NDMI (optional).
+4. **FR-4** Rasterise label polygons onto the 20 m image grid, with a 40 m (2-pixel) grey-zone mask along polygon edges.
+5. **FR-5** Run the dNBR threshold baseline.
+6. **FR-6** Train a per-pixel ML model (random forest or LightGBM); U-Net is decided after Phase 6.
+7. **FR-7** Evaluate per fire and in total, including area in hectares.
+8. **FR-8** Compare the model with the DEA product over the same area.
+9. **FR-9** Show an interactive map: pre- and post-fire imagery, predictions, labels, and an error map.
+
+**Non-functional**
+
+- **NFR-1 Reproducible:** fixed seeds, all parameters in a config file, pinned library versions, raw data not committed.
+- **NFR-2 Hardware:** runs on a MacBook Air M5 32 GB. U-Net may use a Kaggle GPU.
+- **NFR-3 Storage:** the area per fire is bounded so the data fits on local disk.
+- **NFR-4 Locked test set:** East Gippsland is used once, in Phase 8.
+- **NFR-5 Licensing:** CC BY 4.0 attribution for Victorian data appears in the README.
+- **NFR-6 Code structure:** logic in `src/`, exploration in `notebooks/`. Each phase produces auditable artefacts.
+- **NFR-7 Language:** README, PRD and code comments are in English.
+
+## Methodology and evaluation protocol
+
+Data is split by fire event, never by pixel. Each fire sits entirely on one side of the split.
+
+**Data split**
+
+- **Train and validation:** Victorian bushfires of at least 500 ha in the Sentinel-2 era, with cross-validation grouped by fire.
+- **Test:** East Gippsland 2019–20, locked until Phase 8.
+- Fires whose polygons touch the test area are excluded from training.
+
+**Labels**
+
+- Positive: pixels inside a bushfire polygon.
+- Negative: pixels outside the polygon, inside that fire’s bounding box.
+- Grey zone: a 40 m (2-pixel) band along polygon edges is ignored in training and evaluation.
+- Planned burns are not used as positive labels.
+
+**Imagery**
+
+Pre-fire image = the last cloud-free image before ignition. Post-fire image = the first cloud-free image after containment. Each must fall within 30 days of the fire; fires without a qualifying image are dropped and logged.
+
+**dNBR baseline**
+
+```latex
+\mathrm{NBR} = \frac{\mathrm{NIR} - \mathrm{SWIR_2}}{\mathrm{NIR} + \mathrm{SWIR_2}} \qquad \mathrm{dNBR} = \mathrm{NBR}_{\text{pre}} - \mathrm{NBR}_{\text{post}}
+```
+
+Pixels with dNBR above the threshold count as burnt. The threshold is tuned on train and validation data; common thresholds from the literature serve as a reference.
+
+**Models**
+
+1. Per-pixel random forest or LightGBM. Features are pre- and post-fire bands, spectral indices, and their differences.
+2. U-Net on image tiles, to use spatial context. Go or no-go is decided after Phase 6.
+
+**Metrics and analysis**
+
+- IoU and F1 for the burnt class, plus precision and recall.
+- Area error in hectares and as a percentage of the label.
+- Breakdown per fire, and separately for public vs private land.
+- Error analysis: polygon edges, cloud and smoke, steep terrain, vegetation type.
+- Three-way comparison in East Gippsland: model vs label, DEA vs label, model vs DEA.
+
+## Success metrics
+
+The project succeeds if the ML model beats the dNBR baseline in East Gippsland and every result can be reproduced. The targets below are initial and get reviewed once the baseline is done in Phase 5.
+
+| Metric | Initial target | Measured in |
+| --- | --- | --- |
+| IoU of ML model vs dNBR baseline | Model IoU higher on validation and test | Phase 6–8 |
+| East Gippsland area error | Within ±15% of the label area | Phase 8 |
+| Number of training fires | At least 10 fires of 500 ha or more pass the filter | Phase 2 |
+| Reproducibility | A clean clone reproduces the same metrics | Phase 9 |
+| Portfolio completeness | README, interactive map, one-page summary | Phase 9 |
+
+## Assumptions, risks and limitations
+
+The biggest risk lies in the labels, not the model. Victoria’s official polygons are assumed accurate enough to serve as ground truth, and cloud-free Sentinel-2 imagery is assumed available within 30 days of each fire.
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Private land labels are incomplete | Correct predictions count as false positives | Evaluate public and private land separately |
+| Planned burns mixed into the data | Noisy positive labels | Filter by fire type |
+| Imprecise polygon edges | Spurious errors along boundaries | 40 m grey zone along polygon edges |
+| Cloud and smoke | No qualifying image within 30 days; vegetation regrowth | Cloud mask, 30-day window, visual checks, dropped fires logged |
+| Domain shift to East Gippsland | Test score well below validation | Diverse training fires; report the gap |
+| Spatial leakage across splits | Overly optimistic scores | Split by fire; exclude fires touching the test area |
+| DEA access changes or proves difficult | Imagery pipeline stalls | Fallback: Google Earth Engine or Microsoft Planetary Computer |
+| Limited storage and compute | Slow processing on the Mac | Bounded areas, 20 m resolution, tiled processing |
+
+## Phases
+
+The project runs in 9 phases. A phase starts only after the previous phase passes its audit gate.
+
+| Phase | DS purpose | Deliverables | Audit gate |
+| --- | --- | --- | --- |
+| 1/9 Repo and environment setup | Reproducibility from day one | Repo `victoria-burnt-area-mapping`, environment file, `PRD.md`, `CLAUDE.md`, folder structure | Environment rebuilds from scratch |
+| 2/9 Label EDA | Understand the ground truth before touching imagery | EDA notebook; stats on size, year, type, public/private; candidate fire list (≥ 500 ha) | Filter rules written down; test set locked |
+| 3/9 Imagery access and areas | Data acquisition | STAC/API download script for pre- and post-fire imagery (≤ 30 days); table of dates and cloud cover | Imagery checked visually; consistent CRS; dropped fires logged |
+| 4/9 Features and label rasterisation | Feature engineering | Per-fire dataset: features, label mask, 40 m grey-zone mask | Labels overlay imagery correctly; no test fire in training |
+| 5/9 dNBR baseline | Benchmark before ML | Chosen threshold; validation metrics per fire | Baseline numbers recorded before any ML training |
+| 6/9 Per-pixel ML model | Main model with grouped CV | RF/LightGBM model, metrics per fold, feature importance | CV grouped by fire; beats baseline on validation; U-Net go/no-go decided |
+| 7/9 U-Net (if go) | Spatial context | U-Net model and validation metrics | Compared with RF on the same split |
+| 8/9 Final evaluation | Honest test in East Gippsland | Metrics report, DEA comparison, error map, public/private analysis | Test set used once; all numbers from one run |
+| 9/9 Visualisation and documentation | Communicating results | Interactive map, README, one-page summary | Limitations explained; repo runs for someone else |
+
+## AI workflow: auditor and coder
+
+Claude chat plans and audits, Claude Code writes the code, and Philip runs it and decides.
+
+*Diagram: Every phase passes a chat audit before moving on (workflow · 3 roles, 1 audit gate per phase)*
+
+**Working rules**
+
+- Claude Code reads `PRD.md` and `CLAUDE.md` at the start of every session.
+- One prompt covers one phase. Each report opens with “Phase x/9” and a short note on what that DS step is for; bug-fix-only reports skip the header.
+- Each phase hands over auditable artefacts: code, notebooks, metrics in files (e.g. JSON), and figures.
+- The chat audit checklist: data leakage, split by fire, baseline recorded, test set untouched, numbers match the artefacts.
+- Decisions that change scope go into the PRD first, then into code.
+- A new Claude Code session starts when context reaches about 50%.
+
+## Clarifications (v1.1)
+
+Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2.
+
+### C1. Test area definition
+
+- Test fires: all bushfire polygons from the DataVic Fire History dataset for the 2019–20 fire season whose geometry intersects the East Gippsland Shire boundary, including fires only partly inside it. Evaluation is clipped to the Test AOI.
+- Test AOI: the bounding box of these test polygons, expanded by a 5 km buffer.
+- Leakage rule: any training fire whose polygon intersects the Test AOI is excluded from training and validation. Excluded fires are listed in the phase report with their IDs and the reason.
+
+### C2. Imagery date windows (30-day rule)
+
+- Pre-fire image: acquired no more than 30 days before the fire start date.
+- Post-fire image: acquired no more than 30 days after the fire end date. If no end date is available, the fire start date is the anchor instead.
+- The available date columns in Fire History (start, end, and their completeness) are verified in Phase 2, and the result is recorded in the Decision log.
+
+### C3. Sentinel-2 temporal range
+
+- In-scope fire seasons: 2016–17 through 2023–24 (inclusive).
+- This range is confirmed against actual Sentinel-2 availability in the DEA STAC catalogue during Phase 3. Any season dropped for missing imagery is recorded in the Decision log.
+
+### C4. Coordinate reference system for area
+
+- All area calculations (hectares) use EPSG:3577 (GDA94 / Australian Albers, equal-area).
+- Data may be processed in other CRSs, but geometries and rasters are reprojected to EPSG:3577 before any area is computed. Reports state the CRS used for every area figure.
+
+## Decision log
+
+Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; two items stay open until their phase.
+
+| Decision | Choice | Applies from |
+| --- | --- | --- |
+| DEA imagery access | Automated via STAC/API in Python | Phase 3 |
+| Minimum fire size | 500 ha (about 12,500 pixels at 20 m) | Phase 2 |
+| Imagery time window | Pre- and post-fire images each within 30 days of the fire | Phase 3 |
+| Grey zone width | 40 m (2 pixels) along polygon edges | Phase 4 |
+| U-Net | Go or no-go decided after Phase 6 | Phase 6 |
+| Language | README, PRD and code comments in English | Phase 1 |
+| Repo name | `victoria-burnt-area-mapping` | Phase 1 |
+| C1 Test area and leakage rule | 2019–20 bushfires intersecting East Gippsland Shire; AOI = bounding box + 5 km; training fires touching the AOI excluded and listed | Phase 2 |
+| C2 30-day anchors | Pre: within 30 days before start date. Post: within 30 days after end date (start date if no end date) | Phase 3 |
+| C3 Sentinel-2 season range | Fire seasons 2016–17 to 2023–24, confirmed against DEA STAC | Phase 3 |
+| C4 Area CRS | EPSG:3577 for every hectare figure | Phase 4 |
+
+**Still open**
+
+- [ ] Final list of training and validation fires (Phase 2)
+- [ ] U-Net go or no-go (end of Phase 6)

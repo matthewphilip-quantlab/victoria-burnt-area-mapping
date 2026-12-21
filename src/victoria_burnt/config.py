@@ -1,0 +1,191 @@
+"""Load configs/config.yaml into a typed, read-only object.
+
+Every PRD parameter lives in configs/config.yaml. Code reads it with
+``load_config()`` instead of hard-coding values. Paths are resolved from the
+repo root and must stay inside it.
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from dataclasses import dataclass, fields, is_dataclass
+from pathlib import Path
+from typing import Any, get_type_hints
+
+import numpy as np
+import yaml
+
+CONFIG_RELPATH = Path("configs") / "config.yaml"
+
+# NFR-4: East Gippsland 2019-20 is used once, in Phase 8. This is a PRD rule,
+# not a tunable parameter, so it is deliberately not read from config.yaml.
+TEST_PHASE = 8
+N_PHASES = 9
+
+_SEASON_RE = re.compile(r"^(\d{4})-(\d{2})$")
+
+
+class ConfigError(ValueError):
+    """config.yaml is missing a key, has an unknown key or a wrong type."""
+
+
+class TestSetLockedError(RuntimeError):
+    """Raised when code touches the locked test set before it is allowed."""
+
+    __test__ = False  # not a pytest test class
+
+
+def _check_season(value: str, where: str) -> None:
+    match = _SEASON_RE.match(value)
+    if not match or (int(match.group(1)) + 1) % 100 != int(match.group(2)):
+        raise ConfigError(f"{where}: {value!r} is not a fire season like '2019-20'")
+
+
+@dataclass(frozen=True)
+class ImageryAnchors:
+    pre: str
+    post: str
+    post_fallback: str
+
+
+@dataclass(frozen=True)
+class FireSeasons:
+    first: str
+    last: str
+
+    def __post_init__(self) -> None:
+        _check_season(self.first, "fire_seasons.first")
+        _check_season(self.last, "fire_seasons.last")
+        if self.first > self.last:
+            raise ConfigError(f"fire_seasons: first {self.first} is after last {self.last}")
+
+
+@dataclass(frozen=True)
+class TestSpec:
+    season: str
+    lga: str
+    polygon_rule: str
+    aoi_buffer_m: int
+
+    __test__ = False  # not a pytest test class
+
+    def __post_init__(self) -> None:
+        _check_season(self.season, "test.season")
+
+
+@dataclass(frozen=True)
+class Paths:
+    raw: Path
+    interim: Path
+    processed: Path
+    reports: Path
+    metrics: Path
+    figures: Path
+
+
+@dataclass(frozen=True)
+class Config:
+    seed: int
+    min_fire_area_ha: int
+    imagery_window_days: int
+    imagery_anchors: ImageryAnchors
+    grey_zone_m: int
+    resolution_m: int
+    area_crs: str
+    fire_seasons: FireSeasons
+    test: TestSpec
+    test_lock: bool
+    paths: Paths
+    repo_root: Path
+    config_path: Path
+
+
+# Fields filled in by load_config() rather than read from the YAML file.
+_INJECTED = {"repo_root", "config_path"}
+
+
+def find_repo_root(start: Path | None = None) -> Path:
+    """Walk up from ``start`` (default: this file) to the folder holding pyproject.toml and the config."""
+    here = (start or Path(__file__)).resolve()
+    for candidate in [here, *here.parents]:
+        if (candidate / "pyproject.toml").is_file() and (candidate / CONFIG_RELPATH).is_file():
+            return candidate
+    raise FileNotFoundError(f"No repo root (pyproject.toml + {CONFIG_RELPATH}) above {here}")
+
+
+def _resolve_path(value: str, root: Path, where: str) -> Path:
+    path = (root / value).resolve()
+    if not path.is_relative_to(root):
+        raise ConfigError(f"{where}: {value!r} resolves outside the repo root {root}")
+    return path
+
+
+def _build(cls: type, data: Any, where: str, root: Path, extra: dict[str, Any] | None = None) -> Any:
+    """Build dataclass ``cls`` from a YAML mapping, checking keys and types."""
+    if not isinstance(data, dict):
+        raise ConfigError(f"{where}: expected a mapping, got {type(data).__name__}")
+    extra = extra or {}
+    hints = get_type_hints(cls)
+    names = [f.name for f in fields(cls) if f.name not in extra]
+    missing = sorted(set(names) - data.keys())
+    unknown = sorted(data.keys() - set(names))
+    if missing or unknown:
+        raise ConfigError(f"{where}: missing keys {missing}, unknown keys {unknown}")
+
+    kwargs: dict[str, Any] = dict(extra)
+    for name in names:
+        value, expected, key = data[name], hints[name], f"{where}.{name}"
+        if is_dataclass(expected):
+            value = _build(expected, value, key, root)
+        elif expected is Path:
+            if not isinstance(value, str):
+                raise ConfigError(f"{key}: expected a path string, got {value!r}")
+            value = _resolve_path(value, root, key)
+        elif expected is int:
+            # bool is a subclass of int; reject it so `seed: true` is an error.
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ConfigError(f"{key}: expected int, got {value!r}")
+        elif not isinstance(value, expected):
+            raise ConfigError(f"{key}: expected {expected.__name__}, got {value!r}")
+        kwargs[name] = value
+    return cls(**kwargs)
+
+
+def load_config(path: str | Path | None = None) -> Config:
+    """Load and validate the project config (default: <repo root>/configs/config.yaml)."""
+    root = find_repo_root()
+    config_path = Path(path).resolve() if path else root / CONFIG_RELPATH
+    with config_path.open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+    return _build(Config, data, "config", root, extra={"repo_root": root, "config_path": config_path})
+
+
+def set_seed(seed: int | None = None) -> np.random.Generator:
+    """Seed python ``random`` and numpy's global RNG; return a seeded numpy Generator.
+
+    With no argument the seed comes from config.yaml.
+    """
+    if seed is None:
+        seed = load_config().seed
+    random.seed(seed)
+    np.random.seed(seed)
+    return np.random.default_rng(seed)
+
+
+def assert_test_unlocked(phase: int, config: Config | None = None) -> None:
+    """Refuse access to the East Gippsland 2019-20 test set unless it is allowed.
+
+    Passes only when ``test_lock`` is false in config.yaml AND ``phase >= 8``.
+    Call this before reading, filtering or plotting any test-set data.
+    """
+    if isinstance(phase, bool) or not isinstance(phase, int) or not 1 <= phase <= N_PHASES:
+        raise ValueError(f"phase must be an int from 1 to {N_PHASES}, got {phase!r}")
+    config = config or load_config()
+    test = f"{config.test.lga} {config.test.season}"
+    if config.test_lock:
+        raise TestSetLockedError(f"Test set ({test}) is locked: test_lock is true in config.yaml")
+    if phase < TEST_PHASE:
+        raise TestSetLockedError(
+            f"Test set ({test}) may only be used from Phase {TEST_PHASE}; this is Phase {phase}"
+        )

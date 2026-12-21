@@ -1,0 +1,47 @@
+# Project configuration: the single source of every PRD parameter.
+# Code reads these values via victoria_burnt.config.load_config(); no magic numbers in code.
+# Changes to scope go into PRD.md first, then here.
+
+# Reproducibility (NFR-1)
+seed: 42
+
+# Fire filter (FR-1, Decision log: minimum fire size)
+min_fire_area_ha: 500
+
+# Imagery date windows (FR-2, C2)
+imagery_window_days: 30
+imagery_anchors:
+  pre: start_date          # pre-fire image: at most window_days before the fire start date
+  post: end_date           # post-fire image: at most window_days after the fire end date
+  post_fallback: start_date  # used as the post anchor when no end date is available
+
+# Label rasterisation (FR-4)
+grey_zone_m: 40            # 2 pixels at 20 m along polygon edges, ignored in training and evaluation
+resolution_m: 20           # working grid, matches the Sentinel-2 SWIR band used by NBR
+
+# Every hectare figure is computed in this equal-area CRS (C4)
+area_crs: "EPSG:3577"
+
+# Sentinel-2 era fire seasons, inclusive (C3)
+fire_seasons:
+  first: "2016-17"
+  last: "2023-24"
+
+# Locked test set (C1, NFR-4)
+test:
+  season: "2019-20"
+  lga: "East Gippsland"
+  polygon_rule: "intersects"  # test fires: 2019-20 bushfire polygons intersecting the shire boundary
+  aoi_buffer_m: 5000          # test AOI: bounding box of the test polygons plus this buffer
+
+# Guard for the test set. Only set to false in Phase 8 (see assert_test_unlocked).
+test_lock: true
+
+# Paths, relative to the repo root
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  reports: reports
+  metrics: reports/metrics
+  figures: reports/figures

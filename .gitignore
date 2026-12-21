@@ -1,0 +1,37 @@
+# Data is never committed (NFR-1). Keep only the folder placeholders.
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# Large rasters and arrays, wherever they appear
+*.tif
+*.tiff
+*.nc
+*.zarr/
+*.zarr
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+env/
+.conda/
+envs/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
