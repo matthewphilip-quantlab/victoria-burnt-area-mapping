@@ -1,0 +1,133 @@
+{
+  "phase": 3,
+  "status": "in progress: before the visual check",
+  "generated_utc": "2026-12-22T12:16:21+00:00",
+  "hotspots": {
+    "title": "Digital Earth Australia Hotspots",
+    "url": "https://hotspots.dea.ga.gov.au/geoserver/public/wfs",
+    "layer": "public:hotspots",
+    "catalogue_url": "https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "registration_needed": false,
+    "source_timezone": "UTC",
+    "sensors_used": [
+      "MODIS",
+      "VIIRS"
+    ],
+    "fields": [
+      "FID",
+      "id",
+      "satellite",
+      "satellite_nssdc_id",
+      "satellite_operating_agency",
+      "sensor",
+      "orbit",
+      "start_dt",
+      "stop_dt",
+      "filename",
+      "process_dt",
+      "process_algorithm",
+      "process_algorithm_version",
+      "product",
+      "load_dt",
+      "latitude",
+      "longitude",
+      "location",
+      "geometry",
+      "temp_kelvin",
+      "power",
+      "confidence",
+      "datetime",
+      "australian_state",
+      "accuracy"
+    ],
+    "n_files": 61,
+    "size_bytes": 24421870,
+    "sha256": "370d261c53c64794cb3577f978755e4f734ddb824c085586be7c566a27d3a018",
+    "sha256_of": "all per-fire CSV files concatenated in name order",
+    "downloaded_utc_first": "2026-12-22T11:46:13+00:00",
+    "downloaded_utc_last": "2026-12-22T11:49:28+00:00"
+  },
+  "pilot": {
+    "fires": [
+      {
+        "fire_id": "2019-W201915122",
+        "area_ha": 1573.6,
+        "pixels": 113600,
+        "dates_considered": 12,
+        "has_pair": true,
+        "image_bytes": 3053728,
+        "seconds_hotspots": 0.0,
+        "seconds_scenes": 13.2,
+        "seconds_images": 25.8
+      },
+      {
+        "fire_id": "2020-W202034041",
+        "area_ha": 105360.8,
+        "pixels": 6817110,
+        "dates_considered": 12,
+        "has_pair": true,
+        "image_bytes": 178453817,
+        "seconds_hotspots": 0.3,
+        "seconds_scenes": 39.4,
+        "seconds_images": 401.5
+      },
+      {
+        "fire_id": "2022-W20222243",
+        "area_ha": 510.2,
+        "pixels": 29120,
+        "dates_considered": 11,
+        "has_pair": true,
+        "image_bytes": 802946,
+        "seconds_hotspots": 0.0,
+        "seconds_scenes": 11.7,
+        "seconds_images": 14.3
+      }
+    ],
+    "all_candidates_pixels": 23354140,
+    "projected_image_bytes": 611754128
+  },
+  "end_dates": {
+    "n_flagged_no_detections": 12,
+    "n_flagged_early_detections": 2
+  },
+  "scenes": {
+    "n_dates_considered": 829
+  },
+  "before_visual_check": {
+    "n_candidates": 59,
+    "n_with_pair": 53,
+    "n_without_pair": 6,
+    "n_images_verified": 106,
+    "min_clear_pct_polygon": 91.79,
+    "min_clear_pct_bbox": 86.37
+  },
+  "sensitivity_polygon_threshold": [
+    {
+      "min_clear_polygon_pct": 80,
+      "n_fires_by_mask": 55,
+      "n_fires_after_visual_rejections": 55
+    },
+    {
+      "min_clear_polygon_pct": 90,
+      "n_fires_by_mask": 53,
+      "n_fires_after_visual_rejections": 53
+    },
+    {
+      "min_clear_polygon_pct": 95,
+      "n_fires_by_mask": 49,
+      "n_fires_after_visual_rejections": 49
+    }
+  ],
+  "disk_bytes": {
+    "imagery": 474443966,
+    "hotspots": 321839035
+  },
+  "pytest": {
+    "total": 94,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 3
+  }
+}

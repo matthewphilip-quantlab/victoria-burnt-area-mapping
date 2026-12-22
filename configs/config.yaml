@@ -22,6 +22,17 @@ imagery_anchors:
 hotspot_end_date:
   buffer_m: 1000           # detections count inside the fire polygon plus this buffer
   max_gap_days: 14         # counting from the start date, stop at the first gap longer than this
+  sensors: [MODIS, VIIRS]  # other sensors in the archive (Himawari AHI, AVHRR) are not used
+  early_detection_days: 14 # flag only: detections this many days before the recorded start date
+
+# UTC detection and acquisition times become dates in this time zone before they are compared with start dates
+local_timezone: "Australia/Melbourne"
+
+# Qualifying image rule (C6). One image is one acquisition date, all tiles mosaicked.
+qualifying_image:
+  min_clear_polygon_pct: 90
+  min_clear_bbox_pct: 80
+  sensitivity_polygon_pct: [80, 90, 95]  # information only: fires that would qualify at other polygon thresholds
 
 # Label rasterisation (FR-4)
 grey_zone_m: 40            # 2 pixels at 20 m along polygon edges, ignored in training and evaluation
@@ -70,6 +81,68 @@ sources:
     licence: "CC BY 4.0"
     licence_url: "https://creativecommons.org/licenses/by/4.0/"
     custodian: "Department of Transport and Planning (Vicmap), State of Victoria"
+
+# DEA Hotspots archive (C2). Public WFS, no registration. Downloaded per fire by scripts/run_phase_03.py.
+hotspots:
+  title: "Digital Earth Australia Hotspots"
+  catalogue_url: "https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/"
+  wfs_url: "https://hotspots.dea.ga.gov.au/geoserver/public/wfs"
+  layer: "public:hotspots"
+  folder: hotspots         # inside paths.raw
+  licence: "CC BY 4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  custodian: "Geoscience Australia"
+  source_timezone: "UTC"   # time zone of the datetime column, per the DEA product page
+  source_crs: "EPSG:4326"  # latitude and longitude columns
+  max_records: 300000      # server limit per request; reaching it means the answer was cut off
+  fetch_step_days: 60      # requests are extended by this much until the gap rule stops
+  workers: 3               # parallel requests
+  coverage_first: "2016-07"  # archive check: first and last month
+  coverage_last: "2024-12"
+  coverage_boxes:            # lon/lat boxes: Northern Territory (dry-season fires) and western Victoria (summer fires)
+    - [130.0, -16.0, 134.0, -12.0]
+    - [141.0, -39.0, 145.0, -34.0]
+  coverage_wide_box: [113.0, -39.0, 145.0, -12.0]  # used for months when a sensor has few detection days in the boxes above
+  coverage_min_days: 15
+
+# DEA Sentinel-2 surface reflectance (FR-2, C3, C6). Read from the public S3 bucket without credentials.
+imagery:
+  title: "Geoscience Australia Sentinel-2 Analysis Ready Data Collection 3"
+  catalogue_url: "https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-sentinel-2a-msi/"
+  stac_url: "https://explorer.dea.ga.gov.au/stac"
+  aws_region: ap-southeast-2
+  licence: "CC BY 4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  custodian: "Geoscience Australia"
+  collections: [ga_s2am_ard_3, ga_s2bm_ard_3]  # Sentinel-2C starts in January 2025, after the last season in scope
+  folder: imagery          # inside paths.interim
+  # Band name -> resampling onto the 20 m grid. 10 m bands are averaged, 20 m bands are bilinear.
+  # DEA naming: swir_2 is Sentinel-2 B11 (1.6 um); swir_3 is B12 (2.2 um), the band NBR needs.
+  bands:
+    nbart_blue: average
+    nbart_green: average
+    nbart_red: average
+    nbart_red_edge_1: bilinear
+    nbart_red_edge_2: bilinear
+    nbart_red_edge_3: bilinear
+    nbart_nir_1: average
+    nbart_nir_2: bilinear
+    nbart_swir_2: bilinear
+    nbart_swir_3: bilinear
+  reflectance_nodata: -999
+  mask_band: oa_fmask      # the only DEA mask that has cloud shadow; nearest neighbour
+  mask_classes: {nodata: 0, clear: 1, cloud: 2, shadow: 3, snow: 4, water: 5}
+  not_clear_classes: [nodata, cloud, shadow]  # C6
+  contiguity_band: oa_nbart_contiguity  # 1 where every reflectance band has data; nearest neighbour
+  search_workers: 10       # fires processed in parallel: scene statistics
+  download_workers: 3      # fires processed in parallel: image downloads (more connections get dropped)
+  read_workers: 8          # parallel file reads per fire
+  pilot_fires: [2022-W20222243, 2019-W201915122, 2020-W202034041]  # small, medium, largest
+  coverage_fires: [2018-W201822037, 2018-W201834088]  # C3 check: far north-west and north-east of the state
+  figure_true_colour: [nbart_red, nbart_green, nbart_blue]
+  figure_true_colour_max: 1800     # reflectance x 10,000 shown as full brightness
+  figure_false_colour: [nbart_swir_3, nbart_nir_1, nbart_red]
+  figure_false_colour_max: 4000
 
 # Column names and values of the Fire History and LGA files (Phase 2 schema check)
 labels:

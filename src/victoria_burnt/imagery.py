@@ -1,0 +1,407 @@
+"""Sentinel-2 pre- and post-fire images from DEA (PRD FR-2, C2, C6).
+
+One image is one acquisition date in Melbourne time, with all tiles of that date mosaicked onto the
+fire's 20 m EPSG:3577 grid. Whether a date qualifies is computed from the pixels, never from
+tile-level cloud metadata. Every requested box is checked against the locked Test AOI.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import time
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+
+import geopandas as gpd
+import matplotlib
+import numpy as np
+import odc.stac
+import pandas as pd
+import pystac
+import pystac_client
+import rasterio
+import rasterio.errors
+import rasterio.features
+import shapely
+from odc.geo.geobox import GeoBox
+from shapely.geometry.base import BaseGeometry
+
+from victoria_burnt.areas import assert_outside_test_aoi
+from victoria_burnt.config import Config
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+PRE, POST = "pre", "post"
+ACCEPTED, REJECTED = "accepted", "rejected"
+VERDICT_PASS, VERDICT_REJECT, VERDICT_REVIEW = "pass", "reject", "review"
+
+SCENE_COLUMNS = [
+    "fire_id", "role", "date", "satellite", "tiles", "clear_pct_polygon", "clear_pct_bbox",
+    "decision", "reason", "days_from_anchor", "missing_pct_polygon", "cloud_pct_polygon",
+    "shadow_pct_polygon", "snow_pct_polygon",
+]  # fmt: skip
+
+
+class ImageryError(RuntimeError):
+    """An image or a scene list is not what the rules require."""
+
+
+# --- grid and windows -------------------------------------------------------------------------
+
+
+def fire_geobox(polygon: BaseGeometry, cfg: Config) -> GeoBox:
+    """The fire's bounding box snapped outwards to whole pixels, so every image of a fire shares one grid."""
+    res = cfg.resolution_m
+    x0, y0, x1, y1 = polygon.bounds
+    left, bottom = math.floor(x0 / res) * res, math.floor(y0 / res) * res
+    right, top = math.ceil(x1 / res) * res, math.ceil(y1 / res) * res
+    shape = ((top - bottom) // res, (right - left) // res)
+    return GeoBox(shape, rasterio.Affine(res, 0, left, 0, -res, top), cfg.area_crs)
+
+
+def polygon_mask(polygon: BaseGeometry, geobox: GeoBox) -> np.ndarray:
+    """True for pixels whose centre lies inside the polygon. Used for clear percentages only, never saved."""
+    return rasterio.features.geometry_mask([polygon], geobox.shape, geobox.transform, invert=True)
+
+
+def date_window(role: str, start: date, end: date, cfg: Config) -> tuple[date, date]:
+    """First and last allowed acquisition date (inclusive). Neither window contains its anchor date (C2, C6)."""
+    days = timedelta(days=cfg.imagery_window_days)
+    if role == PRE:
+        return start - days, start - timedelta(days=1)
+    if role == POST:
+        return end + timedelta(days=1), end + days
+    raise ValueError(f"role must be {PRE!r} or {POST!r}, got {role!r}")
+
+
+# --- clear percentages (C6) -------------------------------------------------------------------
+
+
+def clear_mask(fmask: np.ndarray, has_data: np.ndarray, cfg: Config) -> np.ndarray:
+    """True where the pixel has data and its mask class is a known class that counts as clear."""
+    spec = cfg.imagery
+    good = [value for name, value in spec.mask_classes.items() if name not in spec.not_clear_classes]
+    return np.isin(fmask, good) & has_data
+
+
+def pixel_stats(fmask: np.ndarray, has_data: np.ndarray, inside: np.ndarray, cfg: Config) -> dict[str, float]:
+    """Unrounded percentages. The denominator is every pixel of the area, missing ones included."""
+    if not inside.any():
+        raise ImageryError("The polygon covers no pixel")
+    clear, classes = clear_mask(fmask, has_data, cfg), cfg.imagery.mask_classes
+    missing = ~has_data | (fmask == classes["nodata"])
+
+    def share(values: np.ndarray) -> float:
+        return 100 * float(values[inside].mean())
+
+    return {
+        "clear_pct_polygon": share(clear),
+        "clear_pct_bbox": 100 * float(clear.mean()),
+        "missing_pct_polygon": share(missing),
+        **{f"{name}_pct_polygon": share(~missing & (fmask == classes[name])) for name in ("cloud", "shadow", "snow")},
+    }
+
+
+def threshold_failures(clear_polygon: float, clear_bbox: float, cfg: Config, min_polygon: int | None = None) -> list[str]:
+    """Why a date does not qualify under C6; empty when it does."""
+    rule = cfg.qualifying_image
+    min_polygon = rule.min_clear_polygon_pct if min_polygon is None else min_polygon
+    failures = []
+    if clear_polygon < min_polygon:
+        failures.append(f"polygon {clear_polygon:.2f}% clear, below {min_polygon}%")
+    if clear_bbox < rule.min_clear_bbox_pct:
+        failures.append(f"bounding box {clear_bbox:.2f}% clear, below {rule.min_clear_bbox_pct}%")
+    return failures
+
+
+# --- scene search -----------------------------------------------------------------------------
+
+
+def configure_access(cfg: Config) -> None:
+    """Anonymous reads from the public DEA bucket."""
+    odc.stac.configure_rio(
+        cloud_defaults=True,
+        aws={"aws_unsigned": True, "region_name": cfg.imagery.aws_region},
+        GDAL_HTTP_MAX_RETRY="5",
+        GDAL_HTTP_RETRY_DELAY="1",
+        GDAL_HTTP_TIMEOUT="60",
+    )
+
+
+def item_date(item: pystac.Item, cfg: Config) -> date:
+    return pd.Timestamp(item.datetime).tz_convert(cfg.local_timezone).date()
+
+
+def search_items(geobox: GeoBox, first: date, last: date, aoi: BaseGeometry, cfg: Config) -> list[pystac.Item]:
+    """Every tile that covers part of the box and was acquired on a local date from ``first`` to ``last``."""
+    assert_outside_test_aoi(shapely.box(*geobox.boundingbox), aoi, "image search")
+    box = gpd.GeoSeries([shapely.box(*geobox.boundingbox)], crs=cfg.area_crs).to_crs("EPSG:4326").iloc[0]
+    for attempt in range(1, cfg.sources.retries + 1):
+        try:
+            found = pystac_client.Client.open(cfg.imagery.stac_url).search(
+                collections=cfg.imagery.collections,
+                bbox=box.bounds,
+                # One day more on each side: the catalogue is in UTC. The local date decides below.
+                datetime=f"{first - timedelta(days=1)}T00:00:00Z/{last + timedelta(days=1)}T23:59:59Z",
+                limit=100,
+            )
+            items = {item.id: item for item in found.items()}
+            break
+        except Exception:
+            if attempt == cfg.sources.retries:
+                raise
+            time.sleep(2**attempt)
+    kept = [i for i in items.values() if first <= item_date(i, cfg) <= last and shapely.geometry.shape(i.geometry).intersects(box)]
+    return sorted(kept, key=lambda i: (i.datetime, i.id))
+
+
+def _load(items: list[pystac.Item], bands: dict[str, str], geobox: GeoBox, aoi: BaseGeometry, cfg: Config):
+    """Mosaic the tiles of one date onto the fire grid (first tile with data wins)."""
+    assert_outside_test_aoi(shapely.box(*geobox.boundingbox), aoi, "image request")
+    for attempt in range(1, cfg.sources.retries + 1):
+        try:  # fail_on_error (the default) raises on any unreadable file, so a network error never leaves a hole
+            data = odc.stac.load(
+                items, bands=list(bands), geobox=geobox, resampling=bands, fail_on_error=True,
+                groupby=lambda *_: "one-date", pool=cfg.imagery.read_workers,
+            )  # fmt: skip
+            break
+        except rasterio.errors.RasterioError:
+            if attempt == cfg.sources.retries:
+                raise
+            time.sleep(2**attempt)
+    if data.sizes["time"] != 1:
+        raise ImageryError(f"Expected one mosaic, got {data.sizes['time']}")
+    return data.isel(time=0)
+
+
+def _tile(item: pystac.Item) -> str:
+    return item.properties["odc:region_code"]
+
+
+def _signature(fire: tuple, end: date, cfg: Config) -> str:
+    """Changes when anything that affects the scene list changes, so old caches are not reused."""
+    parts = [fire.geometry.wkb_hex, fire.start_date, end, cfg.imagery_window_days, cfg.resolution_m, cfg.imagery.collections]
+    return hashlib.sha256(repr(parts).encode()).hexdigest()
+
+
+def fire_scenes(fire: tuple, end: date, aoi: BaseGeometry, cfg: Config) -> pd.DataFrame:
+    """Pixel statistics of every date in both windows. Cached per fire with the STAC items used."""
+    folder = cfg.paths.interim / cfg.imagery.folder / fire.fire_id
+    cache, signature = folder / "scenes.json", _signature(fire, end, cfg)
+    if cache.exists():
+        saved = json.loads(cache.read_text())
+        if saved["signature"] == signature:
+            return pd.DataFrame(saved["scenes"])
+    geobox = fire_geobox(fire.geometry, cfg)
+    inside = polygon_mask(fire.geometry, geobox)
+    spec, rows, used = cfg.imagery, [], {}
+    for role in (PRE, POST):
+        by_date = defaultdict(list)
+        for item in search_items(geobox, *date_window(role, fire.start_date, end, cfg), aoi, cfg):
+            by_date[item_date(item, cfg)].append(item)
+        for day, items in sorted(by_date.items()):
+            data = _load(items, {spec.mask_band: "nearest", spec.contiguity_band: "nearest"}, geobox, aoi, cfg)
+            stats = pixel_stats(data[spec.mask_band].values, data[spec.contiguity_band].values == 1, inside, cfg)
+            used[f"{role}_{day}"] = [i.to_dict(transform_hrefs=False) for i in items]
+            rows.append(
+                {
+                    "fire_id": fire.fire_id,
+                    "role": role,
+                    "date": str(day),
+                    "satellite": "; ".join(sorted({i.properties["platform"] for i in items})),
+                    "tiles": "; ".join(sorted({_tile(i) for i in items})),
+                    "days_from_anchor": abs((day - (fire.start_date if role == PRE else end)).days),
+                    "maturity": "; ".join(sorted({i.properties.get("dea:dataset_maturity", "unknown") for i in items})),
+                    **stats,
+                }
+            )
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "items.json").write_text(json.dumps(used))
+    cache.write_text(json.dumps({"signature": signature, "scenes": rows}))
+    return pd.DataFrame(rows)
+
+
+# --- selection --------------------------------------------------------------------------------
+
+
+def decide(scenes: pd.DataFrame, visual_rejects: dict[tuple[str, str, str], str], cfg: Config) -> pd.DataFrame:
+    """Accept one date per fire and role: the qualifying date closest to the anchor that was not rejected by eye.
+
+    ``visual_rejects`` maps (fire_id, role, date) to the reason.
+    """
+    unknown = set(visual_rejects) - set(zip(scenes["fire_id"], scenes["role"], scenes["date"]))
+    if unknown:
+        raise ImageryError(f"Visual rejections for dates that were never considered: {sorted(unknown)}")
+    scenes = scenes.sort_values(["fire_id", "role", "days_from_anchor"]).copy()
+    decisions, reasons, taken = [], [], set()
+    for row in scenes.itertuples():
+        failures = threshold_failures(row.clear_pct_polygon, row.clear_pct_bbox, cfg)
+        seen = visual_rejects.get((row.fire_id, row.role, row.date))
+        if failures:
+            decision, reason = REJECTED, "; ".join(failures)
+        elif seen:
+            decision, reason = REJECTED, f"visual check: {seen}"
+        elif (row.fire_id, row.role) in taken:
+            decision, reason = REJECTED, "qualifies, but a qualifying date closer to the anchor is used"
+        else:
+            taken.add((row.fire_id, row.role))
+            decision, reason = ACCEPTED, "closest qualifying date to the anchor"
+        decisions.append(decision)
+        reasons.append(reason)
+    scenes["decision"], scenes["reason"] = decisions, reasons
+    return scenes.sort_values(["fire_id", "role", "date"], key=lambda c: c.map({PRE: 0, POST: 1}) if c.name == "role" else c)
+
+
+def selected_pairs(scenes: pd.DataFrame) -> pd.DataFrame:
+    """fire_id -> pre and post date, for fires that have both."""
+    chosen = scenes[scenes["decision"] == ACCEPTED].pivot(index="fire_id", columns="role", values="date")
+    return chosen.reindex(columns=[PRE, POST]).dropna()
+
+
+def missing_reason(scenes: pd.DataFrame, fire_id: str, cfg: Config) -> str:
+    """Why a fire has no pair."""
+    parts = []
+    for role in (PRE, POST):
+        rows = scenes[(scenes["fire_id"] == fire_id) & (scenes["role"] == role)]
+        if (rows["decision"] == ACCEPTED).any():
+            continue
+        if rows.empty:
+            parts.append(f"no {role}-fire image date in the {cfg.imagery_window_days}-day window")
+            continue
+        best = rows.loc[rows["clear_pct_polygon"].idxmax()]
+        text = f"no qualifying {role}-fire image: {len(rows)} dates, clearest {best['date']} with {best['clear_pct_polygon']:.1f}% of the polygon and {best['clear_pct_bbox']:.1f}% of the box clear"
+        by_eye = int(rows["reason"].str.startswith("visual check").sum())
+        parts.append(f"{text}; {by_eye} rejected by eye" if by_eye else text)
+    return " | ".join(parts)
+
+
+def sensitivity(scenes: pd.DataFrame, visual_rejects: dict, cfg: Config) -> list[dict]:
+    """Fires with a pre and a post date at other polygon thresholds. The box threshold stays as in C6."""
+    out = []
+    for minimum in cfg.qualifying_image.sensitivity_polygon_pct:
+        ok = [not threshold_failures(r.clear_pct_polygon, r.clear_pct_bbox, cfg, minimum) for r in scenes.itertuples()]
+        row = {"min_clear_polygon_pct": minimum}
+        for name, skip in (("n_fires_by_mask", set()), ("n_fires_after_visual_rejections", set(visual_rejects))):
+            keep = [o and (r.fire_id, r.role, r.date) not in skip for o, r in zip(ok, scenes.itertuples())]
+            row[name] = int((scenes[keep].groupby("fire_id")["role"].nunique() == 2).sum())
+        out.append(row)
+    return out
+
+
+# --- download ---------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ImagePaths:
+    reflectance: Path
+    mask: Path
+
+
+def image_paths(fire_id: str, role: str, day: str, cfg: Config) -> ImagePaths:
+    folder = cfg.paths.interim / cfg.imagery.folder / fire_id
+    return ImagePaths(folder / f"{role}_{day}_nbart.tif", folder / f"{role}_{day}_fmask.tif")
+
+
+def _write(path: Path, bands: list[np.ndarray], names: list[str], nodata: int, geobox: GeoBox, tags: dict) -> None:
+    part = path.with_suffix(".part")
+    with rasterio.open(
+        part, "w", driver="GTiff", height=geobox.shape[0], width=geobox.shape[1], count=len(bands),
+        dtype=bands[0].dtype, crs=str(geobox.crs), transform=geobox.transform, nodata=nodata,
+        compress="deflate", predictor=2, tiled=True,
+    ) as out:  # fmt: skip
+        for index, (band, name) in enumerate(zip(bands, names), start=1):
+            out.write(band, index)
+            out.set_band_description(index, name)
+        out.update_tags(**tags)
+    part.rename(path)
+
+
+def download_image(fire: tuple, role: str, day: str, aoi: BaseGeometry, cfg: Config) -> ImagePaths:
+    """Save one mosaic. Files are renamed into place when complete, so finished images are skipped."""
+    paths, spec = image_paths(fire.fire_id, role, day, cfg), cfg.imagery
+    if paths.reflectance.exists() and paths.mask.exists():
+        return paths
+    geobox = fire_geobox(fire.geometry, cfg)
+    saved = json.loads((paths.mask.parent / "items.json").read_text())[f"{role}_{day}"]
+    items = [pystac.Item.from_dict(i) for i in saved]
+    data = _load(items, {**spec.bands, spec.mask_band: "nearest"}, geobox, aoi, cfg)
+    tags = {"fire_id": fire.fire_id, "role": role, "date": day, "stac_items": " ".join(i.id for i in items), "licence": spec.licence}
+    _write(paths.reflectance, [data[b].values for b in spec.bands], list(spec.bands), spec.reflectance_nodata, geobox, tags)
+    _write(paths.mask, [data[spec.mask_band].values], [spec.mask_band], spec.mask_classes["nodata"], geobox, tags)
+    return paths
+
+
+def read_image(paths: ImagePaths) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Reflectance (band, y, x), mask (y, x) and the grid of a saved image; both files must share it."""
+    with rasterio.open(paths.reflectance) as src:
+        reflectance = src.read()
+        grid = {"crs": src.crs.to_string(), "transform": src.transform, "shape": src.shape, "bands": list(src.descriptions)}
+    with rasterio.open(paths.mask) as src:
+        mask = src.read(1)
+        if (src.crs.to_string(), src.transform, src.shape) != (grid["crs"], grid["transform"], grid["shape"]):
+            raise ImageryError(f"{paths.mask.name}: the mask grid differs from the reflectance grid")
+    return reflectance, mask, grid
+
+
+def check_pair(fire: tuple, end: date, days: dict[str, str], cfg: Config) -> dict:
+    """Check C2, C6 and the grid on the saved files. Raises on any violation; returns the measured values."""
+    geobox, spec = fire_geobox(fire.geometry, cfg), cfg.imagery
+    inside, out = polygon_mask(fire.geometry, geobox), {}
+    for role in (PRE, POST):
+        day = date.fromisoformat(days[role])
+        first, last = date_window(role, fire.start_date, end, cfg)
+        if not first <= day <= last:
+            raise ImageryError(f"{fire.fire_id}: {role} date {day} is outside {first} to {last}")
+        reflectance, mask, grid = read_image(image_paths(fire.fire_id, role, days[role], cfg))
+        expected = {"crs": cfg.area_crs, "transform": geobox.transform, "shape": tuple(geobox.shape), "bands": list(spec.bands)}
+        if grid != expected:
+            raise ImageryError(f"{fire.fire_id}: {role} grid {grid} is not the fire grid {expected}")
+        # A pixel counts as clear only if all ten saved bands hold data.
+        has_data = (reflectance != spec.reflectance_nodata).all(axis=0)
+        stats = pixel_stats(mask, has_data, inside, cfg)
+        failures = threshold_failures(stats["clear_pct_polygon"], stats["clear_pct_bbox"], cfg)
+        if failures:
+            raise ImageryError(f"{fire.fire_id}: saved {role} image {day} fails C6: {'; '.join(failures)}")
+        out[role] = stats
+    return out
+
+
+# --- figures ----------------------------------------------------------------------------------
+
+
+def _composite(reflectance: np.ndarray, bands: list[str], maximum: int, step: int, cfg: Config) -> np.ndarray:
+    names = list(cfg.imagery.bands)
+    layers = np.stack([reflectance[names.index(b)][::step, ::step] for b in bands], axis=-1)
+    image = np.clip(layers / maximum, 0, 1)
+    image[(layers == cfg.imagery.reflectance_nodata).any(axis=-1)] = 1  # missing pixels are white
+    return image
+
+
+def plot_images(fire: tuple, images: list[tuple[str, str]], path: Path, cfg: Config, max_pixels: int = 700) -> None:
+    """One row per (role, date): true colour and SWIR false colour, with the label outline."""
+    outline = gpd.GeoSeries([fire.geometry], crs=cfg.area_crs).boundary
+    geobox, spec = fire_geobox(fire.geometry, cfg), cfg.imagery
+    height, width = geobox.shape
+    step = max(1, math.ceil(max(height, width) / max_pixels))
+    left, bottom, right, top = geobox.boundingbox
+    aspect = min(max(height / width, 0.45), 1.6)
+    figure, axes = plt.subplots(len(images), 2, figsize=(10, 5 * aspect * len(images) + 0.8), squeeze=False, layout="constrained")
+    for row, (role, day) in zip(axes, images):
+        reflectance, _, _ = read_image(image_paths(fire.fire_id, role, day, cfg))
+        for axis, label, bands, maximum in (
+            (row[0], "true colour", spec.figure_true_colour, spec.figure_true_colour_max),
+            (row[1], "SWIR false colour", spec.figure_false_colour, spec.figure_false_colour_max),
+        ):
+            axis.imshow(_composite(reflectance, bands, maximum, step, cfg), extent=(left, right, bottom, top))
+            outline.plot(ax=axis, color="cyan", linewidth=0.7)
+            axis.set(xticks=[], yticks=[], xlabel="", ylabel="", xlim=(left, right), ylim=(bottom, top))
+            axis.set_title(f"{role} {day}, {label}", fontsize=10)
+    figure.suptitle(f"{fire.fire_id}  {fire.name}  start {fire.start_date}  {fire.area_ha:,.0f} ha", fontsize=10)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, dpi=100, pil_kwargs={"quality": 85})
+    plt.close(figure)

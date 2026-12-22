@@ -53,6 +53,20 @@ class ImageryAnchors:
 class HotspotEndDate:
     buffer_m: int
     max_gap_days: int
+    sensors: list
+    early_detection_days: int
+
+
+@dataclass(frozen=True)
+class QualifyingImage:
+    min_clear_polygon_pct: int
+    min_clear_bbox_pct: int
+    sensitivity_polygon_pct: list
+
+    def __post_init__(self) -> None:
+        for value in (self.min_clear_polygon_pct, self.min_clear_bbox_pct, *self.sensitivity_polygon_pct):
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 100:
+                raise ConfigError(f"qualifying_image: {value!r} is not a percentage from 0 to 100")
 
 
 @dataclass(frozen=True)
@@ -104,6 +118,64 @@ class Sources:
 
 
 @dataclass(frozen=True)
+class HotspotSource:
+    title: str
+    catalogue_url: str
+    wfs_url: str
+    layer: str
+    folder: str
+    licence: str
+    licence_url: str
+    custodian: str
+    source_timezone: str
+    source_crs: str
+    max_records: int
+    fetch_step_days: int
+    workers: int
+    coverage_first: str
+    coverage_last: str
+    coverage_boxes: list
+    coverage_wide_box: list
+    coverage_min_days: int
+
+
+@dataclass(frozen=True)
+class ImagerySource:
+    title: str
+    catalogue_url: str
+    stac_url: str
+    aws_region: str
+    licence: str
+    licence_url: str
+    custodian: str
+    collections: list
+    folder: str
+    bands: dict
+    reflectance_nodata: int
+    mask_band: str
+    mask_classes: dict
+    not_clear_classes: list
+    contiguity_band: str
+    search_workers: int
+    download_workers: int
+    read_workers: int
+    pilot_fires: list
+    coverage_fires: list
+    figure_true_colour: list
+    figure_true_colour_max: int
+    figure_false_colour: list
+    figure_false_colour_max: int
+
+    def __post_init__(self) -> None:
+        unknown = set(self.not_clear_classes) - set(self.mask_classes)
+        if unknown:
+            raise ConfigError(f"imagery.not_clear_classes: {sorted(unknown)} not in mask_classes")
+        shown = {*self.figure_true_colour, *self.figure_false_colour} - set(self.bands)
+        if shown:
+            raise ConfigError(f"imagery: figure bands {sorted(shown)} are not downloaded")
+
+
+@dataclass(frozen=True)
 class LabelColumns:
     record_id: str
     fire_key: str
@@ -149,6 +221,8 @@ class Config:
     imagery_window_days: int
     imagery_anchors: ImageryAnchors
     hotspot_end_date: HotspotEndDate
+    local_timezone: str
+    qualifying_image: QualifyingImage
     grey_zone_m: int
     resolution_m: int
     area_crs: str
@@ -156,6 +230,8 @@ class Config:
     test: TestSpec
     test_lock: bool
     sources: Sources
+    hotspots: HotspotSource
+    imagery: ImagerySource
     labels: LabelSpec
     paths: Paths
     repo_root: Path
