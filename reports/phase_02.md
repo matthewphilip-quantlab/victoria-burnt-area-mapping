@@ -2,7 +2,9 @@
 
 **DS purpose:** Understand the ground truth before touching imagery: what the Fire History labels contain, how reliable they are, and which fires qualify for training and validation. Lock the test set by ID so it cannot leak into later phases.
 
-**Result:** 63 candidate fires of at least 500 ha (EPSG:3577), against a target of 10. The test set is locked by ID. Two points need a decision before Phase 3: four candidates are in NSW, and no in-scope bushfire has an end date.
+**Result:** 59 candidate fires of at least 500 ha, 378,585.8 ha in total (EPSG:3577), against a target of 10. The test set is locked by ID.
+
+**Updated after the audit** ([phase_02_audit.md](../docs/audit/phase_02_audit.md)). The Victoria-only rule (PRD C5) was added and the phase was rerun on the same raw files. The first version had 63 candidates; the four in NSW are now dropped. The test IDs and the Test AOI did not change. Both decisions that were open are resolved in the PRD (see Resolved decisions).
 
 ## What was done
 
@@ -11,6 +13,7 @@
 - **Schema check (full file).** One fire is stored as many records, mostly one per severity class or polygon part. `globalid` is a unique record ID, but there is no complete fire ID, so I defined one (below).
 - **Test-fire identification.** `identify_test_fires()` applies C1 and returns only record IDs, the AOI box, and leakage IDs with reasons. `load_labels()` is the only entry point to the labels and always applies `exclude_test()`.
 - **Audit, filter and EDA.** All of these ran on data after `exclude_test()`.
+- **Audit follow-up.** Added the C5 step to `filter_candidates()`, and the C5 and C2 parameters to `configs/config.yaml`. No hotspot data was downloaded.
 
 ### Fire ID (event ID)
 
@@ -29,7 +32,8 @@ The rules apply in this order. They are deterministic and implemented in `labels
 | 3. Type | Keep bushfires only. Planned burns are never labels | `firetype` = `Bushfire` (dropped: `Burn`, `Other`, `Unknown`) |
 | 4. Season | Keep 2016–17 to 2023–24 | `season` from `2017` to `2024` (the source stores the end year) |
 | 5. Group | Merge the records of each fire into one polygon, counting overlaps once | event ID |
-| 6. Size | Keep fires of at least 500 ha | Area of the merged polygon in EPSG:3577, not the published `area_ha` |
+| 6. Victoria only (C5) | Keep fires with at least 50% of their area inside Victoria | Merged polygon against the union of all Vicmap LGA polygons, in EPSG:3577 |
+| 7. Size | Keep fires of at least 500 ha | Area of the merged polygon in EPSG:3577, not the published `area_ha` |
 
 ## Artefacts produced
 
@@ -58,11 +62,25 @@ All sources are keys in `reports/metrics/phase_02.json`. Hectares are in EPSG:35
 | Remove leakage exclusions | 340,504 | 375,689 |
 | Bushfire type only | 63,503 | 312,186 |
 | Seasons 2016–17 to 2023–24 | 268,683 | 43,503 |
-| Area of at least 500 ha | 2,197 | 41,306 |
+| At least 50% inside Victoria (C5) | 14 | 43,489 |
+| Area of at least 500 ha | 2,194 | 41,295 |
 
-Source: `filter_waterfall.steps`. It reconciles: 716,655 = 462 test + 674,887 dropped + 41,306 in candidates (`filter_waterfall.reconciliation`).
+Source: `filter_waterfall.steps`. It reconciles: 716,655 = 462 test + 674,898 dropped + 41,295 in candidates (`filter_waterfall.reconciliation`).
 
-**Grouping, shown separately** (`filter_waterfall.grouping`): the 43,503 in-scope records form 1,366 fires. 1,303 fires are below 500 ha and 63 are candidates.
+**Grouping, shown separately** (`filter_waterfall.grouping`): the 43,503 in-scope records form 1,366 fires. 7 are dropped by C5, 1,300 are below 500 ha, and 59 are candidates.
+
+### Fires dropped by the Victoria-only rule (C5)
+
+Seven fires, 14 records, 433,835.5 ha (`victoria_only_rule`). Four are 500 ha or larger, 433,517.1 ha together (`victoria_only_rule.dropped_at_or_above_min_fire_area`):
+
+| Fire ID | Name | Area (ha, EPSG:3577) | Inside Victoria |
+| --- | --- | --- | --- |
+| `2020-NK-c12d2827625f` | Dunns Rd (NSW) | 333,889.7 | 0% |
+| `2020-NK-7ca394a59c61` | Adaminaby Complex (NSW) | 91,665.3 | 0% |
+| `2019-W201936034` | Upper Murray 34 – Kosciuszko National Park – Possum Point | 6,589.6 | 0% |
+| `2019-NK-6ed36a1a302b` | NSW – KNP5 | 1,372.6 | 0% |
+
+The other three are below 500 ha, so they were never candidates: `2020-NK-abe389d30f5d` (0% inside), `2023-W2023001934861` (39.52%) and `2019-W201922007` (39.66%). All seven are in `dropped_fires.csv` with their share. The result does not depend on the exact 50% threshold: every candidate is at least 99.92% inside Victoria (`candidates.min_pct_in_victoria`).
 
 ### Test set and leakage
 
@@ -81,13 +99,11 @@ Source: `filter_waterfall.steps`. It reconciles: 716,655 = 462 test + 674,887 dr
 
 | Metric | Value | Source |
 | --- | --- | --- |
-| Candidate fires | 63 | `candidates.n` |
-| Total / median / largest area | 812,102.9 / 1,911.6 / 333,889.7 ha | `candidates.total_area_ha`, `median_area_ha`, `largest_area_ha` |
-| In Victoria | 59 fires, 378,585.8 ha | `candidates.in_victoria` |
-| Outside Victoria | 4 fires, 433,517.1 ha | `candidates.mostly_outside_victoria` |
-| By season, 2016–17 to 2023–24 | 8, 11, 14, 15, 4, 3, 1, 7 | `candidates.by_season` |
-| Median area of all in-scope bushfires | 6.2 ha | `in_scope_bushfire_events.median_area_ha` |
-| Share of in-scope burnt area held by candidates | 95.6% | `in_scope_bushfire_events.share_of_area_in_candidates_pct` |
+| Candidate fires | 59 | `candidates.n` |
+| Total / median / largest area | 378,585.8 / 1,573.6 / 105,360.8 ha | `candidates.total_area_ha`, `median_area_ha`, `largest_area_ha` |
+| By season, 2016–17 to 2023–24 | 8, 11, 12, 13, 4, 3, 1, 7 | `candidates.by_season` |
+| Median area of all in-scope bushfires in Victoria | 6.1 ha | `in_scope_bushfire_events.median_area_ha` |
+| Share of that burnt area held by candidates | 91.1% | `in_scope_bushfire_events.share_of_area_in_candidates_pct` |
 
 ### Dates (C2)
 
@@ -95,19 +111,17 @@ Source: `filter_waterfall.steps`. It reconciles: 716,655 = 462 test + 674,887 dr
 | --- | --- | --- | --- | --- |
 | All, after exclusion (375,689) | 98.66% | 0.68% | 99.86% | `c2_dates.all_records` |
 | In-scope bushfires (43,503) | 99.98% | **0.0%** | 100.0% | `c2_dates.in_scope_bushfire_records` |
-| Candidates (41,306) | 100.0% | **0.0%** | 100.0% | `c2_dates.candidate_records` |
+| Candidates (41,295) | 100.0% | **0.0%** | 100.0% | `c2_dates.candidate_records` |
 
 - There is no end date column. `uc_2_date` is the closest one. The published metadata does not define it, and I read it as "under control".
 - "End >= start" cannot be checked for in-scope fires. Of the 2,568 records that have both dates, 36 end before they start (`c2_dates.all_records`).
 - Two candidates have more than one start date (`c2_dates.n_candidates_with_several_start_dates`). The earliest is used.
 
-**Proposed Decision log entry (for Philip to add):**
-
-> **C2 date completeness** — Fire History has no usable end date: 0% of in-scope bushfire records have one, while 100% of candidate records have a start date. The C2 fallback therefore applies to every fire: the post-fire image must fall within 30 days after the **start** date. Applies from Phase 3.
-
-**Risk in that entry.** Large fires can burn for weeks. An image taken within 30 days of the start may show a fire that is still growing, while the label shows its final extent. The unburnt part would then be labelled as burnt. The data here cannot show how many candidates are affected.
+**What this means for C2.** A start-date anchor could image a large fire before it stopped growing, so unburnt land would be labelled as burnt. PRD C2 now estimates the end date from DEA Hotspots instead (see Resolved decisions).
 
 ### Other label checks
+
+Record-level checks cover all 43,503 in-scope bushfire records, before the C5 step.
 
 | Check | Finding | Source |
 | --- | --- | --- |
@@ -116,10 +130,10 @@ Source: `filter_waterfall.steps`. It reconciles: 716,655 = 462 test + 674,887 dr
 | Invalid geometries repaired | 0 | `after_exclusion.n_geometries_repaired` |
 | Same-season fires that overlap a candidate (sign of a split fire) | 0 | `candidates.n_same_season_overlapping_pairs` |
 | Candidates that mix several fire names (sign of a wrong merge) | 0 | `candidates.n_with_several_names` |
-| Planned burns as a share of events, by season | 44.2% to 73.8% | `planned_burns.share_by_season` |
-| Planned burns as a share of hectares, by season | 3.9% to 86.6% | same |
+| Planned burns as a share of events, by season | 44.5% to 73.8% | `planned_burns.share_by_season` |
+| Planned burns as a share of hectares, by season (C5 applied to bushfires only) | 14.2% to 86.6% | same |
 | Candidates with a planned burn in the bounding box, started within 30 days of the fire | 1 (`2021-W202122049`, 0.2% of the box) | `planned_burns.candidates_with_burns` |
-| Candidates with another bushfire in the bounding box, started within 30 days | 9; the largest share of the box is 22.23% (`2020-NK-7ca394a59c61`, NSW) | `candidate_bounding_boxes.with_other_bushfires` |
+| Candidates with another bushfire in the bounding box, started within 30 days | 7; the largest share of the box is 0.14% (`2018-NK-261d56637df7`). Fires outside Victoria are included in this check | `candidate_bounding_boxes.with_other_bushfires` |
 
 The full column audit (type, null %, examples) is in `after_exclusion.columns` and in section 1 of the notebook.
 
@@ -139,7 +153,7 @@ The full column audit (type, null %, examples) is in `after_exclusion.columns` a
 | Licence | CC BY 4.0 | CC BY 4.0 |
 | SHA-256 | `7ba67d5932e17900be3959a4027efa37405e99077a5e62c4170795c14d0452a1` | `ab329de562532433260cca52bdaa7d2883d41f18454264ea00b61073ca9c7dda` |
 
-Exact URLs are in `downloads`. Tests: 50 passed, 0 failed, 0 skipped (`pytest`).
+Exact URLs are in `downloads`. Tests: 57 passed, 0 failed, 0 skipped (`pytest`).
 
 ## Deviations from PRD
 
@@ -151,25 +165,23 @@ No PRD rule was changed. Choices that go beyond the letter of the prompt:
 4. **`test_fire_ids.csv` lists records, not fires.** The number of test *fires* is not reported. Column `n` is a running number, so its last value is the count.
 5. **The raw download is a folder of CSV pages**, because the server returns at most 5,000 records per request. The SHA-256 covers all pages joined in name order. CSV was chosen because the server's GeoJSON rounds coordinates to 6 decimals.
 
+## Resolved decisions
+
+Philip approved these in `PRD.md` (commit `d603cdc`).
+
+| Question | Decision | Where |
+| --- | --- | --- |
+| Four candidates were in NSW, with 53% of the candidate hectares | Fires with less than 50% of their area in Victoria are dropped | C5; `min_share_in_victoria_pct` |
+| No in-scope bushfire has an end date | The end date is the last MODIS or VIIRS detection in DEA Hotspots within the polygon plus 1 km, stopping at the first gap of more than 14 days. With no detections, the start date is used and the fire is flagged | C2; `imagery_anchors`, `hotspot_end_date` |
+| 5,509 records in the Test AOI are part of test fires but are not test IDs | In Phase 8, every 2019–20 bushfire record that intersects the AOI counts as burnt | C1 |
+
 ## Open issues
-
-**Decisions needed before Phase 3**
-
-1. **Four candidates are in NSW, 0% inside Victoria.** The PRD scope is "Victoria only", but FR-1 and the Phase 2 filter have no location step, so I kept them and did not add a rule. Their `lga` is blank in `candidate_fires.csv`. They hold 53% of the candidate hectares (433,517.1 of 812,102.9), so they would dominate training. Dropping them leaves 59 fires. **Recommendation:** drop them, by adding a location rule to the PRD.
-
-   | Fire ID | Name | Area (ha, EPSG:3577) |
-   | --- | --- | --- |
-   | `2020-NK-c12d2827625f` | Dunns Rd (NSW) | 333,889.7 |
-   | `2020-NK-7ca394a59c61` | Adaminaby Complex (NSW) | 91,665.3 |
-   | `2019-W201936034` | Upper Murray 34 – Kosciuszko National Park – Possum Point | 6,589.6 |
-   | `2019-NK-6ed36a1a302b` | NSW – KNP5 | 1,372.6 |
-
-2. **No end dates (C2).** Accept the start-date fallback as proposed above, or find another source of containment dates for the largest fires.
 
 **For later phases**
 
+- **Phase 3 fire end dates.** The C2 settings are in the config, but nothing uses them yet. Access to the DEA Hotspots archive still has to be verified.
 - **Phase 4 negatives.** Mask planned burns and other bushfires inside each fire's bounding box. Few candidates are affected, but the pixels would be burnt land labelled as unburnt.
-- **Season balance.** 2022–23 has one candidate, and 2018–19 and 2019–20 hold 29 of the 63. This matters for the grouped folds.
+- **Season balance.** 2022–23 has one candidate, and 2018–19 and 2019–20 hold 25 of the 59. The largest fire (`2020-W202034041`) holds 28% of the candidate hectares. This matters for sampling and the grouped folds.
 - **Generic fire keys.** A few keys (for example `W202321`) cover several small unrelated fires. None of them is a candidate.
 - **Catalogue text is out of date.** It says the data runs to season 2022–23, but the file holds seasons up to 2024–25 (`schema_check_full_file.season_values`).
 - **The source can change.** The WFS serves the current version only. A later download may give a different SHA-256 and different counts.

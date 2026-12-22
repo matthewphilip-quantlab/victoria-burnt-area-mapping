@@ -41674,6 +41674,13 @@ seasons in scope,event,2025-W20254775,1,season 2024-25 is outside 2016-17..2023-
 seasons in scope,event,2025-W20254782,1,season 2024-25 is outside 2016-17..2023-24
 seasons in scope,event,2025-W20254783,1,season 2024-25 is outside 2016-17..2023-24
 seasons in scope,event,2025-W20254784,1,season 2024-25 is outside 2016-17..2023-24
+Victoria-only rule (C5),event,2019-NK-6ed36a1a302b,1,"0.00% of its area is inside Victoria, below 50% (EPSG:3577)"
+Victoria-only rule (C5),event,2019-W201922007,1,"39.66% of its area is inside Victoria, below 50% (EPSG:3577)"
+Victoria-only rule (C5),event,2019-W201936034,7,"0.00% of its area is inside Victoria, below 50% (EPSG:3577)"
+Victoria-only rule (C5),event,2020-NK-7ca394a59c61,1,"0.00% of its area is inside Victoria, below 50% (EPSG:3577)"
+Victoria-only rule (C5),event,2020-NK-abe389d30f5d,1,"0.00% of its area is inside Victoria, below 50% (EPSG:3577)"
+Victoria-only rule (C5),event,2020-NK-c12d2827625f,2,"0.00% of its area is inside Victoria, below 50% (EPSG:3577)"
+Victoria-only rule (C5),event,2023-W2023001934861,1,"39.52% of its area is inside Victoria, below 50% (EPSG:3577)"
 minimum fire area,event,2017-NK-0fd81db68faa,1,area 1.75 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2017-NK-263f51fb9e81,1,area 395.71 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2017-NK-2d9445f7173f,1,area 53.83 ha is below 500 ha (EPSG:3577)
@@ -41982,7 +41989,6 @@ minimum fire area,event,2019-W201921150,1,area 1.00 ha is below 500 ha (EPSG:357
 minimum fire area,event,2019-W201921151,1,area 2.92 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2019-W201921167,1,area 2.99 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2019-W201922006,1,area 0.98 ha is below 500 ha (EPSG:3577)
-minimum fire area,event,2019-W201922007,1,area 0.98 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2019-W201922008,1,area 0.98 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2019-W201922049,1,area 8.96 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2019-W201922050,113,area 462.77 ha is below 500 ha (EPSG:3577)
@@ -42132,7 +42138,6 @@ minimum fire area,event,2020-NK-20787d3cbf95,1,area 7.58 ha is below 500 ha (EPS
 minimum fire area,event,2020-NK-564f617207bd,1,area 123.34 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2020-NK-674130b6504f,1,area 6.10 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2020-NK-97710bd2b78b,1,area 17.73 ha is below 500 ha (EPSG:3577)
-minimum fire area,event,2020-NK-abe389d30f5d,1,area 273.87 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2020-NK-bfb492713bc6,1,area 2.20 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2020-NK-dd5292478268,1,area 37.17 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2020-NK-f755ee2ddeac,1,area 10.04 ha is below 500 ha (EPSG:3577)
@@ -42587,7 +42592,6 @@ minimum fire area,event,2023-W2023001934359,1,area 17.25 ha is below 500 ha (EPS
 minimum fire area,event,2023-W2023001934494,1,area 0.37 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2023-W2023001934521,2,area 34.68 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2023-W2023001934858,1,area 2.72 ha is below 500 ha (EPSG:3577)
-minimum fire area,event,2023-W2023001934861,1,area 43.53 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2023-W2023001935101,1,area 37.80 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2023-W2023001935223,1,area 0.62 ha is below 500 ha (EPSG:3577)
 minimum fire area,event,2023-W2023001935453,1,area 141.33 ha is below 500 ha (EPSG:3577)

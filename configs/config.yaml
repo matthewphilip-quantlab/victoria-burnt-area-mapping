@@ -8,12 +8,20 @@ seed: 42
 # Fire filter (FR-1, Decision log: minimum fire size)
 min_fire_area_ha: 500
 
+# Victoria-only rule (C5): share of a fire's area that must lie inside the union of the LGA polygons
+min_share_in_victoria_pct: 50
+
 # Imagery date windows (FR-2, C2)
 imagery_window_days: 30
 imagery_anchors:
   pre: start_date          # pre-fire image: at most window_days before the fire start date
-  post: end_date           # post-fire image: at most window_days after the fire end date
-  post_fallback: start_date  # used as the post anchor when no end date is available
+  post: hotspot_end_date   # post-fire image: first qualifying image after this date, at most window_days later
+  post_fallback: start_date  # used as the post anchor, and flagged, when the fire has no hotspot detections
+
+# Fire end date estimated from DEA Hotspots, because Fire History has none (C2)
+hotspot_end_date:
+  buffer_m: 1000           # detections count inside the fire polygon plus this buffer
+  max_gap_days: 14         # counting from the start date, stop at the first gap longer than this
 
 # Label rasterisation (FR-4)
 grey_zone_m: 40            # 2 pixels at 20 m along polygon edges, ignored in training and evaluation

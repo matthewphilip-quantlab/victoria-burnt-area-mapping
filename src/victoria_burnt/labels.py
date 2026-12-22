@@ -37,6 +37,7 @@ STEP_TEST = "remove test fires"
 STEP_LEAKAGE = "remove leakage exclusions"
 STEP_TYPE = "bushfire type only"
 STEP_SEASON = "seasons in scope"
+STEP_VICTORIA = "Victoria-only rule (C5)"
 STEP_AREA = "minimum fire area"
 
 DROP_COLUMNS = ["step", "unit", "id", "n_records", "reason"]
@@ -282,7 +283,8 @@ class FilterResult:
     waterfall: pd.DataFrame  # step, records_dropped, records_left (record level)
     grouping: dict  # records -> events, shown separately from the waterfall
     dropped: pd.DataFrame  # DROP_COLUMNS
-    events: gpd.GeoDataFrame  # every in-scope bushfire event, dissolved, before the area filter
+    all_events: gpd.GeoDataFrame  # every bushfire event of the seasons in scope, dissolved, fires outside Victoria included
+    events: gpd.GeoDataFrame  # the events that pass the Victoria-only rule, before the area filter
     candidates: gpd.GeoDataFrame  # CANDIDATE_COLUMNS + n_records + geometry
 
 
@@ -334,6 +336,15 @@ def main_lga(events: gpd.GeoDataFrame, lga: gpd.GeoDataFrame, cfg: Config) -> pd
     return events["fire_id"].map(best)
 
 
+def share_in_victoria(events: gpd.GeoDataFrame, lga: gpd.GeoDataFrame, cfg: Config) -> pd.Series:
+    """Percentage of each event's area inside Victoria, the union of the LGA polygons (C5)."""
+    for frame, label in ((events, "events"), (lga, "LGA polygons")):
+        if frame.crs != cfg.area_crs:
+            raise LabelError(f"{label} must be in {cfg.area_crs}, got {frame.crs}")
+    state = shapely.union_all(lga.geometry.to_numpy())
+    return 100 * events.geometry.intersection(state).area / events.geometry.area
+
+
 def filter_candidates(labels: Labels, cfg: Config) -> FilterResult:
     """Apply FR-1 in order and log every dropped record or event."""
     col = cfg.labels.columns
@@ -368,27 +379,36 @@ def filter_candidates(labels: Labels, cfg: Config) -> FilterResult:
         "season " + season.map(season_label) + f" is outside {cfg.fire_seasons.first}..{cfg.fire_seasons.last}",
     )
 
-    events = dissolve_events(records, cfg)
-    big = events["area_ha"] >= cfg.min_fire_area_ha
-    small = events[~big]
-    drops.append(
-        pd.DataFrame(
-            {
-                "step": STEP_AREA,
-                "unit": "event",
-                "id": small["fire_id"],
-                "n_records": small["n_records"],
-                "reason": small["area_ha"].map(
-                    lambda ha: f"area {ha:.2f} ha is below {cfg.min_fire_area_ha} ha ({cfg.area_crs})"
-                ),
-            }
+    def keep_events(step: str, events: gpd.GeoDataFrame, keep: pd.Series, reason: pd.Series) -> gpd.GeoDataFrame:
+        gone = events[~keep]
+        drops.append(
+            pd.DataFrame(
+                {"step": step, "unit": "event", "id": gone["fire_id"], "n_records": gone["n_records"], "reason": reason[~keep]}
+            )
         )
+        n = int(gone["n_records"].sum())
+        steps.append((step, n, steps[-1][2] - n))
+        return events[keep].reset_index(drop=True)
+
+    all_events = dissolve_events(records, cfg)
+    all_events["pct_in_victoria"] = share_in_victoria(all_events, labels.lga, cfg)
+    events = keep_events(
+        STEP_VICTORIA,
+        all_events,
+        all_events["pct_in_victoria"] >= cfg.min_share_in_victoria_pct,
+        all_events["pct_in_victoria"].map(
+            lambda pct: f"{pct:.2f}% of its area is inside Victoria, below {cfg.min_share_in_victoria_pct}% ({cfg.area_crs})"
+        ),
     )
-    candidates = events[big].reset_index(drop=True)
-    n_small = int(small["n_records"].sum())
-    steps.append((STEP_AREA, n_small, steps[-1][2] - n_small))
+    candidates = keep_events(
+        STEP_AREA,
+        events,
+        events["area_ha"] >= cfg.min_fire_area_ha,
+        events["area_ha"].map(lambda ha: f"area {ha:.2f} ha is below {cfg.min_fire_area_ha} ha ({cfg.area_crs})"),
+    )
     if steps[-1][2] != candidates["n_records"].sum():
-        raise LabelError("The area step does not reconcile at record level")
+        raise LabelError("The event steps do not reconcile at record level")
+    dropped_records = {step: n for step, n, _ in steps}
 
     centroids = candidates.geometry.centroid.to_crs(CENTROID_CRS)
     candidates = candidates.assign(
@@ -400,15 +420,18 @@ def filter_candidates(labels: Labels, cfg: Config) -> FilterResult:
     return FilterResult(
         waterfall=pd.DataFrame(steps, columns=["step", "records_dropped", "records_left"]),
         grouping={
-            "records_grouped": int(events["n_records"].sum()),
-            "events": len(events),
-            "events_with_several_records": int((events["n_records"] > 1).sum()),
-            "events_dropped_by_area": len(small),
-            "records_in_events_dropped_by_area": n_small,
+            "records_grouped": int(all_events["n_records"].sum()),
+            "events": len(all_events),
+            "events_with_several_records": int((all_events["n_records"] > 1).sum()),
+            "events_dropped_outside_victoria": len(all_events) - len(events),
+            "records_in_events_dropped_outside_victoria": dropped_records[STEP_VICTORIA],
+            "events_dropped_by_area": len(events) - len(candidates),
+            "records_in_events_dropped_by_area": dropped_records[STEP_AREA],
             "candidate_events": len(candidates),
             "records_in_candidates": int(candidates["n_records"].sum()),
         },
         dropped=pd.concat(drops, ignore_index=True)[DROP_COLUMNS],
+        all_events=all_events,
         events=events,
         candidates=candidates,
     )

@@ -19,6 +19,7 @@ from victoria_burnt.download import read_provenance, read_schema
 from victoria_burnt.labels import (
     CANDIDATE_COLUMNS,
     REASON_TEST,
+    STEP_VICTORIA,
     filter_candidates,
     load_labels,
     write_test_lock,
@@ -52,10 +53,10 @@ def build(cfg: Config) -> dict:
     share = eda.planned_burn_share(records, events, burns)
     overlap = eda.planned_burn_overlap(candidates, burns, cfg)
     overlap = overlap[overlap["burns_in_bbox"] > 0]
-    risks = eda.negative_area_risks(candidates, events, labels.test.aoi, cfg)
-    vic = eda.share_in_victoria(candidates, labels.lga)
-    outside = candidates.assign(pct_in_victoria=vic)[vic < 50]
-    splits = eda.same_season_overlaps(candidates, events)
+    risks = eda.negative_area_risks(candidates, result.all_events, labels.test.aoi, cfg)
+    splits = eda.same_season_overlaps(candidates, result.all_events)
+    outside = result.all_events[~result.all_events["fire_id"].isin(events["fire_id"])]
+    outside_big = outside[outside["area_ha"] >= cfg.min_fire_area_ha].sort_values("area_ha", ascending=False)
 
     for figure, name in (
         (eda.plot_size_distribution(events, cfg, figures / "fire_size_distribution.png"), "size"),
@@ -115,13 +116,21 @@ def build(cfg: Config) -> dict:
             "n_with_several_names": int((candidates["n_names"] > 1).sum()),
             "ids_with_several_names": candidates.loc[candidates["n_names"] > 1, "fire_id"].tolist(),
             "n_same_season_overlapping_pairs": len(splits),
-            "in_victoria": {"n": len(candidates) - len(outside), "area_ha": round(float(candidates.loc[vic >= 50, "area_ha"].sum()), 1)},
-            "mostly_outside_victoria": {
-                "n": len(outside),
-                "area_ha": round(float(outside["area_ha"].sum()), 1),
-                "fires": records_json(outside[["fire_id", "name", "area_ha", "pct_in_victoria"]].round(1)),
+            "min_pct_in_victoria": round(float(candidates["pct_in_victoria"].min()), 2),
+        },
+        "victoria_only_rule": {
+            "step": STEP_VICTORIA,
+            "min_share_in_victoria_pct": cfg.min_share_in_victoria_pct,
+            "n_events_dropped": len(outside),
+            "n_records_dropped": int(outside["n_records"].sum()),
+            "area_ha_dropped": round(float(outside["area_ha"].sum()), 1),
+            "n_events_dropped_partly_in_victoria": int((outside["pct_in_victoria"] > 0).sum()),
+            "n_events_kept_partly_outside_victoria": int((events["pct_in_victoria"] < 99.9).sum()),
+            "dropped_at_or_above_min_fire_area": {
+                "n": len(outside_big),
+                "area_ha": round(float(outside_big["area_ha"].sum()), 1),
+                "fires": records_json(outside_big[["fire_id", "name", "season", "area_ha", "pct_in_victoria"]].round(1)),
             },
-            "n_partly_outside_victoria": int(((vic >= 50) & (vic < 99.9)).sum()),
         },
         "candidate_bounding_boxes": {
             "n_reaching_test_aoi": int((risks["bbox_overlap_with_aoi_pct"] > 0).sum()),

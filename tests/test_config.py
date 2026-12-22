@@ -27,15 +27,18 @@ def cfg():
     return load_config()
 
 
-# Values copied from PRD.md (Scope, Decision log, Clarifications C1-C4).
+# Values copied from PRD.md (Scope, Decision log, Clarifications C1-C5).
 # They are written out here on purpose: the test fails if config.yaml drifts from the PRD.
 def test_config_matches_prd(cfg):
     assert cfg.seed == 42
     assert cfg.min_fire_area_ha == 500
+    assert cfg.min_share_in_victoria_pct == 50
     assert cfg.imagery_window_days == 30
     assert cfg.imagery_anchors.pre == "start_date"
-    assert cfg.imagery_anchors.post == "end_date"
+    assert cfg.imagery_anchors.post == "hotspot_end_date"
     assert cfg.imagery_anchors.post_fallback == "start_date"
+    assert cfg.hotspot_end_date.buffer_m == 1000
+    assert cfg.hotspot_end_date.max_gap_days == 14
     assert cfg.grey_zone_m == 40
     assert cfg.resolution_m == 20
     assert cfg.grey_zone_m == 2 * cfg.resolution_m  # PRD: 40 m = 2 pixels
@@ -92,6 +95,9 @@ def test_path_outside_repo_is_rejected(tmp_path):
         {"seed": True},
         {"test_lock": "false"},
         {"fire_seasons.first": "2016-2017"},
+        {"min_share_in_victoria_pct": "50"},
+        {"hotspot_end_date.buffer_m": 1000.5},
+        {"hotspot_end_date.max_gap_days": True},
         {"unexpected_key": 1},
     ],
 )

@@ -50,6 +50,12 @@ class ImageryAnchors:
 
 
 @dataclass(frozen=True)
+class HotspotEndDate:
+    buffer_m: int
+    max_gap_days: int
+
+
+@dataclass(frozen=True)
 class FireSeasons:
     first: str
     last: str
@@ -139,8 +145,10 @@ class Paths:
 class Config:
     seed: int
     min_fire_area_ha: int
+    min_share_in_victoria_pct: int
     imagery_window_days: int
     imagery_anchors: ImageryAnchors
+    hotspot_end_date: HotspotEndDate
     grey_zone_m: int
     resolution_m: int
     area_crs: str

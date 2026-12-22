@@ -1,4 +1,4 @@
-"""Phase 2 checks: the test set stays out of the labels, and the filter follows PRD C1, C4 and FR-1.
+"""Phase 2 checks: the test set stays out of the labels, and the filter follows PRD C1, C4, C5 and FR-1.
 
 The first part uses small synthetic geometries. The last part checks the committed CSVs and,
 when data/interim exists locally, the real geometries.
@@ -21,6 +21,9 @@ from victoria_burnt.labels import (
     REASON_AOI,
     REASON_AOI_EVENT,
     REASON_TEST_EVENT,
+    STEP_AREA,
+    STEP_VICTORIA,
+    LabelError,
     Labels,
     TestFires,
     area_ha,
@@ -31,6 +34,7 @@ from victoria_burnt.labels import (
     schema_check,
     season_end_year,
     season_label,
+    share_in_victoria,
 )
 
 CFG = load_config()
@@ -228,6 +232,50 @@ def test_filter_keeps_only_large_in_scope_bushfires(labels):
     assert "below 500 ha (EPSG:3577)" in dropped["2018-SMALL"]
 
 
+@pytest.fixture()
+def border_labels(lga):
+    # The synthetic state ends at x = 900 km. Every fire is 900 ha unless noted.
+    frame = make_records(
+        [
+            record("T", square(50, 50), "TEST", 2020),
+            record("OUT", square(1000, 500), "OUT", 2018),  # fully outside
+            record("OUT_SMALL", square(1000, 600, 1), "OUT_SMALL", 2018),  # outside and below 500 ha
+            record("MOSTLY_OUT", square(899, 500), "MOSTLY_OUT", 2018),  # 1/3 inside
+            record("MOSTLY_IN", square(898, 600), "MOSTLY_IN", 2018),  # 2/3 inside
+            record("HALF", square(898.5, 700), "HALF", 2018),  # exactly 50% inside
+            record("PIECE_IN", square(896, 800), "PIECES", 2018),  # one fire, two pieces: the share is per fire
+            record("PIECE_OUT", square(901, 800, 2), "PIECES", 2018),
+        ]
+    )
+    test = identify_test_fires(frame, lga, CFG)
+    return Labels(exclude_test(frame, test, CFG), test, schema_check(frame, CFG), lga)
+
+
+def test_victoria_only_rule_drops_and_logs_fires_mostly_outside(border_labels):
+    result = filter_candidates(border_labels, CFG)
+    assert set(result.candidates["fire_id"]) == {"2018-MOSTLY_IN", "2018-HALF", "2018-PIECES"}
+    logged = result.dropped[result.dropped["step"] == STEP_VICTORIA].set_index("id")
+    assert set(logged.index) == {"2018-OUT", "2018-OUT_SMALL", "2018-MOSTLY_OUT"}
+    assert (logged["unit"] == "event").all() and (logged["n_records"] == 1).all()
+    assert logged.loc["2018-OUT", "reason"] == "0.00% of its area is inside Victoria, below 50% (EPSG:3577)"
+    assert logged.loc["2018-MOSTLY_OUT", "reason"].startswith("33.33% of its area")
+
+
+def test_victoria_only_rule_runs_before_the_area_filter(border_labels):
+    result = filter_candidates(border_labels, CFG)
+    assert result.waterfall["step"].tolist()[-2:] == [STEP_VICTORIA, STEP_AREA]
+    # A small fire outside Victoria is dropped once, by the first of the two steps.
+    assert result.dropped.loc[result.dropped["id"] == "2018-OUT_SMALL", "step"].tolist() == [STEP_VICTORIA]
+    assert set(result.all_events["fire_id"]) - set(result.events["fire_id"]) == {"2018-OUT", "2018-OUT_SMALL", "2018-MOSTLY_OUT"}
+    assert result.waterfall["records_left"].iloc[-1] == result.candidates["n_records"].sum() == 4
+
+
+def test_share_in_victoria_needs_the_equal_area_crs(border_labels):
+    events = filter_candidates(border_labels, CFG).all_events
+    with pytest.raises(LabelError, match="must be in EPSG:3577"):
+        share_in_victoria(events.to_crs("EPSG:3857"), border_labels.lga, CFG)
+
+
 def test_no_planned_burn_becomes_a_candidate(labels):
     result = filter_candidates(labels, CFG)
     burns = labels.records[labels.records[COL.fire_type] == CFG.labels.planned_burn_type]
@@ -240,7 +288,7 @@ def test_waterfall_reconciles_at_record_level(records, labels):
     assert len(records) == result.dropped["n_records"].sum() + result.candidates["n_records"].sum()
     by_step = result.dropped.groupby("step")["n_records"].sum()
     for row in result.waterfall.iloc[1:].itertuples():
-        assert row.records_dropped == by_step[row.step]
+        assert row.records_dropped == by_step.get(row.step, 0)  # a step may drop nothing
     assert result.waterfall["records_left"].iloc[-1] == result.candidates["n_records"].sum()
 
 
@@ -282,6 +330,15 @@ def test_real_candidates_are_not_test_or_leakage(outputs):
     assert outputs["test_fire_ids"]["test_id"].is_unique
     logged = dropped.loc[dropped["reason"] == "test fire (C1)", "id"]
     assert set(logged) == set(outputs["test_fire_ids"]["test_id"])
+
+
+def test_real_nsw_fires_are_dropped_by_the_victoria_only_rule(outputs):
+    # The four fires named in the Phase 2 audit. All of them are larger than 500 ha.
+    nsw = {"2020-NK-c12d2827625f", "2020-NK-7ca394a59c61", "2019-W201936034", "2019-NK-6ed36a1a302b"}
+    dropped = outputs["dropped_fires"]
+    assert nsw <= set(dropped.loc[dropped["step"] == STEP_VICTORIA, "id"])
+    assert nsw.isdisjoint(outputs["candidate_fires"]["fire_id"])
+    assert outputs["candidate_fires"]["lga"].notna().all()
 
 
 def test_real_waterfall_reconciles(outputs):

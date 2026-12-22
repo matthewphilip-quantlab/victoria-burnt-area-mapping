@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "generated_utc": "2026-12-22T11:15:08+00:00",
+  "generated_utc": "2026-12-22T11:32:03+00:00",
   "area_crs": "EPSG:3577",
   "downloads": {
     "fire_history": {
@@ -426,7 +426,7 @@
       "n_end_before_start": 0
     },
     "candidate_records": {
-      "n": 41306,
+      "n": 41295,
       "start_date_pct": 100.0,
       "end_date_pct": 0.0,
       "start_within_season_pct": 100.0,
@@ -465,36 +465,43 @@
         "records_left": 43503
       },
       {
+        "step": "Victoria-only rule (C5)",
+        "records_dropped": 14,
+        "records_left": 43489
+      },
+      {
         "step": "minimum fire area",
-        "records_dropped": 2197,
-        "records_left": 41306
+        "records_dropped": 2194,
+        "records_left": 41295
       }
     ],
     "grouping": {
       "records_grouped": 43503,
       "events": 1366,
       "events_with_several_records": 165,
-      "events_dropped_by_area": 1303,
-      "records_in_events_dropped_by_area": 2197,
-      "candidate_events": 63,
-      "records_in_candidates": 41306
+      "events_dropped_outside_victoria": 7,
+      "records_in_events_dropped_outside_victoria": 14,
+      "events_dropped_by_area": 1300,
+      "records_in_events_dropped_by_area": 2194,
+      "candidate_events": 59,
+      "records_in_candidates": 41295
     },
     "reconciliation": {
       "test_records": 462,
-      "dropped_records": 674887,
-      "records_in_candidates": 41306
+      "dropped_records": 674898,
+      "records_in_candidates": 41295
     }
   },
   "candidates": {
-    "n": 63,
-    "total_area_ha": 812102.9,
-    "median_area_ha": 1911.6,
-    "largest_area_ha": 333889.7,
+    "n": 59,
+    "total_area_ha": 378585.8,
+    "median_area_ha": 1573.6,
+    "largest_area_ha": 105360.8,
     "by_season": {
       "2016-17": 8,
       "2017-18": 11,
-      "2018-19": 14,
-      "2019-20": 15,
+      "2018-19": 12,
+      "2019-20": 13,
       "2020-21": 4,
       "2021-22": 3,
       "2022-23": 1,
@@ -503,47 +510,56 @@
     "n_with_several_names": 0,
     "ids_with_several_names": [],
     "n_same_season_overlapping_pairs": 0,
-    "in_victoria": {
-      "n": 59,
-      "area_ha": 378585.8
-    },
-    "mostly_outside_victoria": {
+    "min_pct_in_victoria": 99.92
+  },
+  "victoria_only_rule": {
+    "step": "Victoria-only rule (C5)",
+    "min_share_in_victoria_pct": 50,
+    "n_events_dropped": 7,
+    "n_records_dropped": 14,
+    "area_ha_dropped": 433835.5,
+    "n_events_dropped_partly_in_victoria": 2,
+    "n_events_kept_partly_outside_victoria": 9,
+    "dropped_at_or_above_min_fire_area": {
       "n": 4,
       "area_ha": 433517.1,
       "fires": [
         {
-          "fire_id": "2019-NK-6ed36a1a302b",
-          "name": "NSW - KNP5",
-          "area_ha": 1372.6,
-          "pct_in_victoria": 0.0
-        },
-        {
-          "fire_id": "2019-W201936034",
-          "name": "UPPER MURRAY 34 - KOSCIUSZKO NATIONAL PARK - POSSUM POINT",
-          "area_ha": 6589.6,
+          "fire_id": "2020-NK-c12d2827625f",
+          "name": "Dunns Rd (NSW)",
+          "season": "2019-20",
+          "area_ha": 333889.7,
           "pct_in_victoria": 0.0
         },
         {
           "fire_id": "2020-NK-7ca394a59c61",
           "name": "Adaminaby Complex (NSW)",
+          "season": "2019-20",
           "area_ha": 91665.3,
           "pct_in_victoria": 0.0
         },
         {
-          "fire_id": "2020-NK-c12d2827625f",
-          "name": "Dunns Rd (NSW)",
-          "area_ha": 333889.7,
+          "fire_id": "2019-W201936034",
+          "name": "UPPER MURRAY 34 - KOSCIUSZKO NATIONAL PARK - POSSUM POINT",
+          "season": "2018-19",
+          "area_ha": 6589.6,
+          "pct_in_victoria": 0.0
+        },
+        {
+          "fire_id": "2019-NK-6ed36a1a302b",
+          "name": "NSW - KNP5",
+          "season": "2018-19",
+          "area_ha": 1372.6,
           "pct_in_victoria": 0.0
         }
       ]
-    },
-    "n_partly_outside_victoria": 0
+    }
   },
   "candidate_bounding_boxes": {
     "n_reaching_test_aoi": 0,
     "reaching_test_aoi": [],
     "min_polygon_distance_to_aoi_km": 3.3,
-    "n_with_other_bushfires": 9,
+    "n_with_other_bushfires": 7,
     "with_other_bushfires": [
       {
         "fire_id": "2018-NK-261d56637df7",
@@ -556,18 +572,6 @@
         "other_bushfires_in_bbox": 1,
         "other_bushfire_ha_in_bbox": 32.4,
         "other_bushfire_pct_of_bbox": 0.12
-      },
-      {
-        "fire_id": "2020-NK-7ca394a59c61",
-        "other_bushfires_in_bbox": 1,
-        "other_bushfire_ha_in_bbox": 51682.3,
-        "other_bushfire_pct_of_bbox": 22.23
-      },
-      {
-        "fire_id": "2020-NK-c12d2827625f",
-        "other_bushfires_in_bbox": 1,
-        "other_bushfire_ha_in_bbox": 45262.6,
-        "other_bushfire_pct_of_bbox": 6.58
       },
       {
         "fire_id": "2020-W202014018",
@@ -602,9 +606,9 @@
     ]
   },
   "in_scope_bushfire_events": {
-    "n": 1366,
-    "median_area_ha": 6.2,
-    "share_of_area_in_candidates_pct": 95.6
+    "n": 1359,
+    "median_area_ha": 6.1,
+    "share_of_area_in_candidates_pct": 91.1
   },
   "source_area_check": {
     "n_records": 43503,
@@ -746,21 +750,21 @@
       },
       {
         "season": "2018-19",
-        "bushfire_events": 237,
-        "bushfire_ha": 170468.8,
+        "bushfire_events": 234,
+        "bushfire_ha": 162505.6,
         "planned_burn_events": 188,
         "planned_burn_ha": 44403.3,
-        "planned_burn_event_pct": 44.2,
-        "planned_burn_area_pct": 20.7
+        "planned_burn_event_pct": 44.5,
+        "planned_burn_area_pct": 21.5
       },
       {
         "season": "2019-20",
-        "bushfire_events": 162,
-        "bushfire_ha": 562083.5,
+        "bushfire_events": 159,
+        "bushfire_ha": 136254.7,
         "planned_burn_events": 227,
         "planned_burn_ha": 22605.3,
-        "planned_burn_event_pct": 58.4,
-        "planned_burn_area_pct": 3.9
+        "planned_burn_event_pct": 58.8,
+        "planned_burn_area_pct": 14.2
       },
       {
         "season": "2020-21",
@@ -782,12 +786,12 @@
       },
       {
         "season": "2022-23",
-        "bushfire_events": 113,
-        "bushfire_ha": 4235.0,
+        "bushfire_events": 112,
+        "bushfire_ha": 4191.5,
         "planned_burn_events": 223,
         "planned_burn_ha": 20247.4,
-        "planned_burn_event_pct": 66.4,
-        "planned_burn_area_pct": 82.7
+        "planned_burn_event_pct": 66.6,
+        "planned_burn_area_pct": 82.8
       },
       {
         "season": "2023-24",
@@ -815,8 +819,8 @@
     ]
   },
   "pytest": {
-    "total": 50,
-    "passed": 50,
+    "total": 57,
+    "passed": 57,
     "failed": 0,
     "skipped": 0
   }

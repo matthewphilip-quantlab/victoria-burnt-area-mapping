@@ -189,12 +189,6 @@ def negative_area_risks(candidates: gpd.GeoDataFrame, events: gpd.GeoDataFrame, 
     return pd.DataFrame(rows)
 
 
-def share_in_victoria(events: gpd.GeoDataFrame, lga: gpd.GeoDataFrame) -> pd.Series:
-    """Percentage of each event's area that lies inside any Victorian LGA polygon."""
-    state = shapely.union_all(lga.geometry.to_numpy())
-    return (100 * events.geometry.intersection(state).area / events.geometry.area).round(1)
-
-
 def same_season_overlaps(candidates: gpd.GeoDataFrame, events: gpd.GeoDataFrame, min_ha: float = 1) -> pd.DataFrame:
     """Pairs of events of one season that overlap: a sign that one fire was split into two events."""
     pairs = gpd.sjoin(candidates[["fire_id", "season", "geometry"]], events[["fire_id", "season", "geometry"]], predicate="intersects")
@@ -234,7 +228,7 @@ def plot_size_distribution(events: pd.DataFrame, cfg: Config, path: Path):
     big = events["area_ha"] >= cfg.min_fire_area_ha
     fig, ax = _axes(
         "Most bushfires are far smaller than the 500 ha cut-off",
-        f"Bushfire events, {cfg.fire_seasons.first} to {cfg.fire_seasons.last}, test and leakage fires removed. Area in {cfg.area_crs}.",
+        f"Bushfire events in Victoria, {cfg.fire_seasons.first} to {cfg.fire_seasons.last}, test and leakage fires removed. Area in {cfg.area_crs}.",
     )
     limit = np.log10(cfg.min_fire_area_ha)
     # Bin edges are aligned with the cut-off so that no bar straddles it.
