@@ -251,6 +251,14 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 ### C8. Validation folds
 - Five folds, grouped by fire. Fires whose bounding boxes lie within 5 km of each other share a fold, whatever their season. Folds are balanced by number of fires, then area, and fixed before any threshold or model is tuned.
 
+### C9. Baseline and validation protocol
+- Rule: a valid pixel is burnt when dNBR is above the threshold. No smoothing or other clean-up.
+- Threshold search: -0.20 to 0.80 in steps of 0.01. The chosen threshold has the highest mean per-fire IoU of the burnt class over the training fires. Ties take the lowest threshold.
+- Validation: for each fold, the threshold is tuned on the other four folds and scored on the held-out fold. Every fire is scored exactly once.
+- Primary score: the mean of the 45 per-fire validation IoUs, so that one very large fire does not dominate. Pooled scores are also reported.
+- Final baseline threshold: tuned with the same rule on all 45 fires, then frozen for Phase 8. Its score on those 45 fires is not a validation score.
+- Phase 6 and Phase 7 models use the same folds, valid pixels and primary score.
+
 ## Decision log
 
 Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; two items stay open until their phase.
@@ -273,6 +281,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C6 Qualifying image | At least 90% clear inside the polygon and 80% inside the bounding box, one acquisition date per image | Phase 3 |
 | C7 Valid pixels | Clear in both images, cloud and shadow grown by 100 m; 40 m grey zone on each side; other burnt land ignored | Phase 4 |
 | C8 Validation folds | Five folds grouped by fire; fires within 5 km share a fold | Phase 4 |
+| C9 Baseline and validation protocol | Burnt when dNBR is above the threshold with the highest mean per-fire IoU; tuned on four folds, scored on the fifth; primary score is the mean of the 45 per-fire validation IoUs (2026-12-23) | Phase 5 |
 
 **Still open**
 
