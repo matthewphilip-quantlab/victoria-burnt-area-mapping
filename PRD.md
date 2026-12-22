@@ -241,6 +241,16 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - Pre-fire: the latest qualifying date before the start date. Post-fire: the earliest qualifying date after the C2 end date. Both stay within the 30-day windows.
 - A date that fails the visual check (for example smoke the mask missed) is rejected with a reason, and the next qualifying date is used. If none is left, the fire is dropped and logged.
 
+### C7. Valid pixels and ignore mask
+- A pixel is used only if it has data and is clear in both images. Cloud, cloud shadow and snow in the DEA mask are excluded, and cloud and shadow are grown by 100 m because the mask misses their edges. Water in the pre-fire image is excluded.
+- The 40 m grey zone applies on each side of every polygon edge, including holes.
+- Land outside the fire polygon that another fire or planned burn covered, starting from 30 days before the pre-fire image up to the post-fire image, is ignored, not labelled unburnt. Records of the same season with no start date are treated the same way.
+- Leakage-excluded records may be read for this purpose only, and only outside the Test AOI. The code returns just an ignore mask, never polygons or attributes. Test fire records are never read for this.
+- The same valid-pixel, grey-zone and ignore rules apply in Phase 8, except that inside the Test AOI all 2019–20 bushfires are labelled burnt (C1).
+
+### C8. Validation folds
+- Five folds, grouped by fire. Fires whose bounding boxes lie within 5 km of each other share a fold, whatever their season. Folds are balanced by number of fires, then area, and fixed before any threshold or model is tuned.
+
 ## Decision log
 
 Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; two items stay open until their phase.
@@ -261,8 +271,10 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C4 Area CRS | EPSG:3577 for every hectare figure | Phase 4 |
 | C5 Victoria-only rule | At least 50% of the fire's area inside Victoria | Phase 2 |
 | C6 Qualifying image | At least 90% clear inside the polygon and 80% inside the bounding box, one acquisition date per image | Phase 3 |
+| C7 Valid pixels | Clear in both images, cloud and shadow grown by 100 m; 40 m grey zone on each side; other burnt land ignored | Phase 4 |
+| C8 Validation folds | Five folds grouped by fire; fires within 5 km share a fold | Phase 4 |
 
 **Still open**
 
-- [ ] Final list of training and validation fires (Phase 2)
+- [x] Final list of training and validation fires: 45 fires, 232,951.7 ha (reports/phase_03/image_pairs.csv)
 - [ ] U-Net go or no-go (end of Phase 6)
