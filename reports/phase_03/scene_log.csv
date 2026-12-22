@@ -274,7 +274,7 @@ fire_id,role,date,satellite,tiles,clear_pct_polygon,clear_pct_bbox,decision,reas
 2019-W201934107,pre,2019-03-09,sentinel-2a,55HDV,65.324,71.769,rejected,"polygon 65.32% clear, below 90%; bounding box 71.77% clear, below 80%",6,0.0,27.407,7.269,0.0
 2019-W201934107,pre,2019-03-14,sentinel-2b,55HDV,32.456,38.932,rejected,"polygon 32.46% clear, below 90%; bounding box 38.93% clear, below 80%",1,0.006,67.482,0.055,0.001
 2019-W201934107,post,2019-03-24,sentinel-2b,55HDV,91.875,92.16,rejected,visual check: cloud with large missed shadows and a haze veil over the western half of the polygon,3,0.121,7.134,0.87,0.001
-2019-W201934107,post,2019-03-29,sentinel-2a,55HDV,96.089,96.515,accepted,closest qualifying date to the anchor,8,0.28,1.82,1.811,0.0
+2019-W201934107,post,2019-03-29,sentinel-2a,55HDV,96.089,96.515,rejected,"visual check: last qualifying date: visible cloud and shadow plus the DEA mask obscure 11.8% of the polygon, above the 10% allowed by C6; one cloud and its shadow hide part of the scar in the centre; treated like 2018-NK-99cc0c42af1d",8,0.28,1.82,1.811,0.0
 2019-W201934107,post,2019-04-03,sentinel-2b,55HDV,65.462,66.849,rejected,"polygon 65.46% clear, below 90%; bounding box 66.85% clear, below 80%",13,0.482,27.72,6.336,0.0
 2019-W201934107,post,2019-04-08,sentinel-2a,55HDV,0.0,0.094,rejected,"polygon 0.00% clear, below 90%; bounding box 0.09% clear, below 80%",18,1.045,98.955,0.0,0.0
 2019-W201934107,post,2019-04-13,sentinel-2b,55HDV,17.544,23.455,rejected,"polygon 17.54% clear, below 90%; bounding box 23.46% clear, below 80%",23,2.025,79.124,1.307,0.024

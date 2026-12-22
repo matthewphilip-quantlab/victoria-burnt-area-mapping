@@ -176,6 +176,14 @@ class ImagerySource:
 
 
 @dataclass(frozen=True)
+class CloudOutlines:
+    cloud_band: str
+    shadow_band: str
+    images: list
+    sensitivity: dict
+
+
+@dataclass(frozen=True)
 class LabelColumns:
     record_id: str
     fire_key: str
@@ -233,6 +241,7 @@ class Config:
     sources: Sources
     hotspots: HotspotSource
     imagery: ImagerySource
+    cloud_outlines: CloudOutlines
     labels: LabelSpec
     paths: Paths
     repo_root: Path

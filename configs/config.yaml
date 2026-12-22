@@ -147,6 +147,35 @@ imagery:
   figure_false_colour: [nbart_swir_3, nbart_nir_1, nbart_red]
   figure_false_colour_max: 4000
 
+# Brightness outlines of cloud and shadow that the DEA mask missed (Phase 3 visual check). Measured by
+# scripts/measure_cloud_outlines.py. Thresholds are reflectance x 10,000, tuned by hand per image and checked by eye.
+# They support a visual verdict; they are not a cloud mask and play no part in the automatic C6 check.
+cloud_outlines:
+  cloud_band: nbart_blue     # cloud: above blue_above
+  shadow_band: nbart_nir_1   # shadow: below nir_below, except water
+  images:
+    - {fire_id: 2017-W201722024, role: post, date: "2017-01-14", blue_above: 1500, nir_below: 2000, used_for: reject}
+    - {fire_id: 2018-NK-261d56637df7, role: post, date: "2018-04-04", blue_above: 1200, nir_below: 1100, used_for: "not used: the shadow outline follows the dark scar"}
+    - {fire_id: 2018-NK-99cc0c42af1d, role: post, date: "2018-04-09", blue_above: 1200, nir_below: 1100, used_for: reject}
+    - {fire_id: 2018-NK-99cc0c42af1d, role: post, date: "2018-04-09", blue_above: 1000, nir_below: 950, used_for: reject}
+    - {fire_id: 2018-W201813013, role: pre, date: "2017-12-05", blue_above: 1000, nir_below: 1700, used_for: reject}
+    - {fire_id: 2018-W201822052, role: pre, date: "2018-01-14", blue_above: 1100, nir_below: 1500, used_for: reject}
+    - {fire_id: 2019-W201934107, role: post, date: "2019-03-29", blue_above: 900, nir_below: 1000, used_for: reject}
+    - {fire_id: 2019-W201953051, role: post, date: "2019-03-19", blue_above: 800, nir_below: 900, used_for: pass}
+    - {fire_id: 2020-W202034041, role: post, date: "2020-02-22", blue_above: 900, nir_below: 700, used_for: pass}
+    - {fire_id: 2021-W202113009, role: pre, date: "2020-11-14", blue_above: 1000, nir_below: 1500, used_for: reject}
+    - {fire_id: 2022-W20221315, role: post, date: "2022-01-13", blue_above: 1300, nir_below: 1000, used_for: "not used: first try, the shadow outline covers burnt ground"}
+    - {fire_id: 2022-W20221315, role: post, date: "2022-01-13", blue_above: 1300, nir_below: 600, used_for: pass}
+    - {fire_id: 2022-W20222243, role: pre, date: "2021-12-04", blue_above: 1400, nir_below: 1500, used_for: pass}
+    - {fire_id: 2024-W202415104, role: post, date: "2024-03-25", blue_above: 1100, nir_below: 1100, used_for: "not used: first try, replaced by the lower thresholds"}
+    - {fire_id: 2024-W202415104, role: post, date: "2024-03-25", blue_above: 1000, nir_below: 700, used_for: reject}
+  sensitivity:               # one image measured with every combination of these thresholds
+    fire_id: 2019-W201934107
+    role: post
+    date: "2019-03-29"
+    blue_above: [800, 900, 1000]
+    nir_below: [700, 800, 900, 1000, 1100]
+
 # Column names and values of the Fire History and LGA files (Phase 2 schema check)
 labels:
   workers: 6                     # parallel processes for reading the raw pages

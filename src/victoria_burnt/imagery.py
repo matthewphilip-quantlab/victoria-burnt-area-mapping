@@ -119,6 +119,36 @@ def threshold_failures(clear_polygon: float, clear_bbox: float, cfg: Config, min
     return failures
 
 
+# --- brightness outlines (support for the visual check) ---------------------------------------
+
+
+def _remove_specks(values: np.ndarray) -> np.ndarray:
+    """Binary opening with a 3 x 3 cross: single pixels and thin lines go, solid patches stay."""
+
+    def neighbours(array: np.ndarray) -> list[np.ndarray]:
+        p = np.pad(array, 1)
+        return [p[1:-1, 1:-1], p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]]
+
+    return np.logical_or.reduce(neighbours(np.logical_and.reduce(neighbours(values))))
+
+
+def outline_stats(reflectance: np.ndarray, fmask: np.ndarray, inside: np.ndarray, blue_above: float, nir_below: float, cfg: Config) -> dict[str, float]:
+    """Percentages of the polygon and the box hidden by visible cloud and shadow, unrounded.
+
+    ``combined`` is the brightness outline together with every pixel the DEA mask does not call clear.
+    """
+    names, spec = list(cfg.imagery.bands), cfg.imagery
+    blue, nir = (reflectance[names.index(b)] for b in (cfg.cloud_outlines.cloud_band, cfg.cloud_outlines.shadow_band))
+    mask = ~clear_mask(fmask, (reflectance != spec.reflectance_nodata).all(axis=0), cfg)
+    cloud = _remove_specks(blue > blue_above)
+    shadow = _remove_specks((nir > 0) & (nir < nir_below) & (fmask != spec.mask_classes["water"]))
+    areas = {
+        "mask": mask, "combined": mask | cloud | shadow, "cloud": cloud, "shadow": shadow & ~cloud,
+        "cloud_and_shadow": cloud | shadow, "mask_only": mask & ~cloud & ~shadow,
+    }  # fmt: skip
+    return {f"{k}_pct_{where}": 100 * float(v.mean()) for k, a in areas.items() for where, v in (("polygon", a[inside]), ("bbox", a))}
+
+
 # --- scene search -----------------------------------------------------------------------------
 
 

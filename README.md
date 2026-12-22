@@ -43,7 +43,7 @@ python scripts/run_phase_03.py --step select
 python scripts/run_phase_03.py --step finalise
 ```
 
-Every image was also checked by eye. The verdicts are in [reports/phase_03/visual_log.csv](reports/phase_03/visual_log.csv), and both steps read them, so rejected dates are skipped.
+Every image was also checked by eye. The verdicts are in [reports/phase_03/visual_log.csv](reports/phase_03/visual_log.csv), and both steps read them, so rejected dates are skipped. Where missed cloud was measured, `python scripts/measure_cloud_outlines.py` reproduces the numbers.
 
 **Data is not committed.** `data/raw`, `data/interim` and `data/processed` are git-ignored, as are rasters (`*.tif`, `*.nc`, `*.zarr`). Later phases download and build the data with scripts in this repo.
 

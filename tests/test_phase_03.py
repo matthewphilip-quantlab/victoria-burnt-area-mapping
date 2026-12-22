@@ -235,6 +235,39 @@ def test_sensitivity_changes_only_the_polygon_threshold():
     assert imagery.sensitivity(scenes, {("F1", "post", "b"): "smoke"}, CFG)[0]["n_fires_after_visual_rejections"] == 0
 
 
+# --- brightness outlines ----------------------------------------------------------------------
+
+
+def test_outline_finds_cloud_and_shadow_the_mask_missed():
+    bands, classes = list(CFG.imagery.bands), CFG.imagery.mask_classes
+    image = np.full((len(bands), 20, 20), 2000, dtype="int16")
+    blue, nir = image[bands.index("nbart_blue")], image[bands.index("nbart_nir_1")]
+    blue[:] = 500
+    mask = np.full((20, 20), classes["clear"], dtype="uint8")
+    blue[2:6, 2:6] = 3000  # cloud: the opening keeps a 4 x 4 block without its corners, 12 pixels
+    blue[10, 10] = 3000  # a single bright pixel is not cloud
+    nir[2:6, 10:14] = 300  # shadow, 12 pixels
+    nir[12:16, 2:6] = 300  # dark water is not shadow
+    mask[12:16, 2:6] = classes["water"]
+    mask[12:14, 12:16] = classes["cloud"]  # only in the mask, 8 pixels
+    inside = np.zeros((20, 20), dtype=bool)
+    inside[:10, :10] = True  # 100 pixels, holds the cloud only
+    stats = imagery.outline_stats(image, mask, inside, 1000, 1000, CFG)
+    assert {k: round(v, 6) for k, v in stats.items() if k.endswith("polygon")} == {
+        "mask_pct_polygon": 0, "combined_pct_polygon": 12, "cloud_pct_polygon": 12, "shadow_pct_polygon": 0,
+        "cloud_and_shadow_pct_polygon": 12, "mask_only_pct_polygon": 0,
+    }  # fmt: skip
+    assert stats["mask_pct_bbox"] == stats["mask_only_pct_bbox"] == 2
+    assert stats["cloud_pct_bbox"] == stats["shadow_pct_bbox"] == 3
+    assert stats["combined_pct_bbox"] == 8
+
+
+def test_outline_table_uses_the_thresholds_in_the_config():
+    path = CFG.paths.reports / "phase_03" / "visible_cloud_outlines.csv"
+    columns = ["fire_id", "role", "date", "blue_above", "nir_below", "used_for"]
+    assert pd.read_csv(path)[columns].to_dict("records") == [{c: i[c] for c in columns} for i in CFG.cloud_outlines.images]
+
+
 # --- grid and saved files ---------------------------------------------------------------------
 
 

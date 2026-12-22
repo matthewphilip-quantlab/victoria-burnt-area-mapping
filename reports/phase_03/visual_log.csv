@@ -107,7 +107,7 @@ fire_id,role,date,verdict,reason
 2024-W202444010,post,2023-10-11,pass,clear; complete scar that follows the label
 2017-W201722025,post,2017-01-11,pass,"replacement: clear; complete scar that follows the label"
 2018-W201822052,pre,2018-01-04,pass,"replacement: clear; no scar from this fire; older pale scars lie outside the label"
-2019-W201934107,post,2019-03-29,review,"replacement and last date: browned forest matches the label, but one cloud and its shadow hide part of the scar in the centre; at the C6 limit by eye (12% by brightness outline, about 2% of it wrongly masked, against 4% in the mask)"
+2019-W201934107,post,2019-03-29,reject,"last qualifying date: visible cloud and shadow plus the DEA mask obscure 11.8% of the polygon, above the 10% allowed by C6; one cloud and its shadow hide part of the scar in the centre; treated like 2018-NK-99cc0c42af1d"
 2019-W201944079,post,2019-02-27,pass,"replacement: clear; complete scar that matches the label; the flames and smoke of 2019-02-22 are gone"
 2020-W202034041,post,2020-02-22,pass,"replacement: no haze; complete scar that matches the label; small scattered clouds cover about 5% of the polygon and are mostly masked"
 2021-W202113009,pre,2020-11-09,pass,"replacement: clear; no scar and no flames before the suspect start date"
