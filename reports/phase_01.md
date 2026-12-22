@@ -41,15 +41,18 @@
 | --- | --- | --- |
 | Python version | 3.12.16 | `reports/metrics/phase_01.json` → `python_version` |
 | Pinned packages (21) match the installed versions | true | → `pinned_packages`, `pinned_match_installed` |
-| Packages in the rebuilt env | 296 (295 conda + editable `victoria-burnt`) | → `n_packages_installed` |
+| Packages in the rebuilt env | 296 (295 conda + editable `victoria-burnt`) | → `n_packages_installed`; the 295 conda packages are listed in `conda-osx-arm64.lock` |
+| GDAL version | 3.13.4 | → `native_libraries.GDAL` |
+| PROJ version | 9.9.1 | → `native_libraries.PROJ` |
 | pytest passed / failed / skipped | 33 / 0 / 0 | → `pytest` |
+| pytest time | 0.16 s | → `pytest.time_seconds` |
 | Smoke test exit code | 0 | → `smoke_test_exit_code` |
 | Rebuild time (lock → env + package install) | 21.4 s | → `rebuild_seconds` |
 | Code commit the numbers come from | `cce99f6ae6a9cd080fda49cafb11f68ec54203b8` | → `git_commit` |
 
-pytest summary line from the rebuild run: `============================== 33 passed in 0.16s ==============================`
+pytest summary line from the rebuild run: `33 passed in 0.16s` (→ `pytest.summary_line`).
 
-Native library versions printed by the smoke test: GDAL 3.13.4, PROJ 9.9.1.
+The JSON lists only the 21 pinned packages. The full package list (all 295 conda packages with build, URL and md5) is in the lock file, `conda-osx-arm64.lock`.
 
 ## Deviations from PRD
 
@@ -61,12 +64,13 @@ The PRD text itself is unchanged. Deviations from the Phase 1 prompt:
 4. **Extra pins.** I added `pip` and `setuptools` so that `pip install --no-build-isolation -e .` works from the lock file without reaching PyPI.
 5. **Config shape.** The 30-day rule is stored as `imagery_window_days: 30` plus an `imagery_anchors` mapping (`pre: start_date`, `post: end_date`, `post_fallback: start_date`), so C2 is explicit in the config.
 6. **The test-phase threshold is in code, not in the config.** `TEST_PHASE = 8` in `config.py` is deliberate: the guard must not be loosened by editing the config. Only `test_lock` is a config switch.
-7. **Two commits.** The metrics JSON cannot contain the hash of its own commit. `git_commit` is therefore the code commit the checks ran against (`cce99f6`), and the report and metrics are in the commit after it.
+7. **Two commits.** The metrics JSON cannot contain the hash of its own commit. `git_commit` is therefore the code commit the checks ran against (`cce99f6`), and the report and metrics were first committed in the commit after it.
+8. **Corrections after the audit** (`docs/audit/phase_01_audit.md`). The GDAL version, PROJ version and pytest time were in this report but not in `phase_01.json`. The metrics script now reads them from the smoke test and pytest output. The JSON was regenerated from the saved output of the same rebuild run (`cce99f6`), so no earlier number changed except `generated_utc`.
 
 ## Open issues
 
 - **Rebuild time used a warm conda package cache.** The 21.4 s includes no downloads. On a new machine, a cold-cache rebuild will take longer.
-- **The lock file covers osx-arm64 only.** Other platforms use `environment.yml`. Its `pip: -e .` step uses pip build isolation, so it fetches `setuptools` from PyPI.
+- **The lock file covers osx-arm64 only, and `environment.yml` is untested as a full build on any platform.** Other platforms have to use `environment.yml`, but it was only solved as a dry run on osx-arm64. No environment has been built from it, and its `pip install -e .` step is untested. That step uses pip build isolation, so it is expected to fetch `setuptools` from PyPI. To be checked by Phase 9.
 - **No remote yet.** The local folder is called `Victoria Burnt Mapping Satellite`. The PRD's repo name `victoria-burnt-area-mapping` applies when the GitHub repo is created; creating it and pushing is Philip's call.
 - PRD open items are unchanged: the training and validation fire list (Phase 2) and the U-Net go/no-go (Phase 6).
 
@@ -95,8 +99,10 @@ Regenerate the metrics JSON (inputs come from the commands above):
 
 ```bash
 conda list -n victoria-burnt --json > conda_list.json
-conda run -n victoria-burnt python -m pytest --junitxml=junit.xml
+conda run -n victoria-burnt python -m pytest --junitxml=junit.xml > pytest.txt
+conda run -n victoria-burnt python scripts/smoke_test.py > smoke.txt; echo $?   # smoke exit code
 conda run -n victoria-burnt python scripts/write_phase_01_metrics.py \
   --conda-list-json conda_list.json --junit-xml junit.xml \
+  --pytest-output pytest.txt --smoke-output smoke.txt \
   --smoke-exit-code 0 --rebuild-seconds <seconds> --git-commit "$(git rev-parse HEAD)"
 ```

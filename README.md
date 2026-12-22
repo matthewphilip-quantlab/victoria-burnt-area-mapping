@@ -13,7 +13,7 @@ conda create -y -n victoria-burnt --file conda-osx-arm64.lock
 conda run -n victoria-burnt python -m pip install --no-deps --no-build-isolation -e .
 ```
 
-On another platform, or if the lock file does not apply, use the pinned spec instead:
+On another platform, or if the lock file does not apply, use the pinned spec instead. **`environment.yml` is untested as a full build on any platform:** so far it has only been solved as a dry run on macOS arm64.
 
 ```bash
 conda env create -f environment.yml
