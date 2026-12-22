@@ -223,6 +223,7 @@ class Config:
     hotspot_end_date: HotspotEndDate
     local_timezone: str
     qualifying_image: QualifyingImage
+    report_size_classes_ha: list
     grey_zone_m: int
     resolution_m: int
     area_crs: str
@@ -236,6 +237,11 @@ class Config:
     paths: Paths
     repo_root: Path
     config_path: Path
+
+    def __post_init__(self) -> None:
+        edges = self.report_size_classes_ha
+        if not edges or edges[0] != self.min_fire_area_ha or sorted(set(edges)) != edges:
+            raise ConfigError(f"report_size_classes_ha: {edges} must rise and start at min_fire_area_ha")
 
 
 # Fields filled in by load_config() rather than read from the YAML file.

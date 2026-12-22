@@ -212,7 +212,16 @@ def test_visual_rejection_moves_to_the_next_date_then_drops_the_fire():
     both = {**first, ("F1", "post", "2020-01-28"): "still burning"}
     decided = imagery.decide(SCENES, both, CFG)
     assert imagery.selected_pairs(decided).empty
-    assert "2 rejected by eye" in imagery.missing_reason(decided, "F1", CFG)
+    reason = imagery.missing_reason(decided, "F1", CFG)
+    assert "2 rejected by eye" in reason and "2020-01-25 smoke" in reason and "2020-01-28 still burning" in reason
+
+
+def test_area_lost_by_season_and_size():
+    fires = pd.DataFrame({"fire_id": ["a", "b", "c"], "season": ["2016-17", "2016-17", "2017-18"], "area_ha": [500.0, 1500.0, 1000.0]})
+    table = imagery.area_lost(fires, {"b"}, CFG).set_index("value")
+    assert table.loc["2016-17", ["candidates", "dropped", "area_lost_pct"]].tolist() == [2, 1, 75.0]
+    assert table.loc["500 to 1,000 ha", "dropped"] == 0 and table.loc["1,000 to 5,000 ha", "candidates"] == 2  # lower edge included
+    assert table.loc["all candidates", ["candidate_area_ha", "dropped_area_ha", "area_lost_pct"]].tolist() == [3000.0, 1500.0, 50.0]
 
 
 def test_visual_rejection_of_an_unknown_date_is_an_error():
@@ -337,7 +346,7 @@ TABLES = CFG.paths.reports / "phase_03"
 def tables():
     if not (TABLES / "image_pairs.csv").exists():
         pytest.skip("Phase 3 tables are not built yet")
-    names = ("image_pairs", "dropped_fires", "scene_log", "fire_end_dates", "visual_check", "visual_log")
+    names = ("image_pairs", "dropped_fires", "scene_log", "fire_end_dates", "visual_check", "visual_log", "area_lost")
     return {n: pd.read_csv(TABLES / f"{n}.csv") for n in names}
 
 
@@ -352,7 +361,7 @@ def test_every_candidate_is_a_pair_or_dropped(tables):
 
 
 def test_final_pairs_follow_c2_and_c6(tables):
-    pairs = tables["image_pairs"]
+    pairs = tables["image_pairs"].copy()  # the fixture is shared: do not change it in place
     for column in ("start_date", "end_date", "pre_date", "post_date"):
         pairs[column] = pd.to_datetime(pairs[column])
     before, after = (pairs["start_date"] - pairs["pre_date"]).dt.days, (pairs["post_date"] - pairs["end_date"]).dt.days
@@ -371,6 +380,27 @@ def test_scene_log_agrees_with_the_pairs(tables):
     by_eye = log[log["reason"].str.startswith("visual check")]
     seen = tables["visual_log"].query("verdict == 'reject'")
     assert set(map(tuple, by_eye[["fire_id", "role", "date"]].values)) == set(map(tuple, seen[["fire_id", "role", "date"]].values))
+
+
+def test_every_final_image_was_inspected_and_every_rejection_has_a_figure(tables):
+    log = tables["visual_log"].set_index(["fire_id", "role", "date"])["verdict"]
+    figures = CFG.paths.figures / "phase_03"
+    for pair in tables["image_pairs"].itertuples():
+        verdicts = {log[pair.fire_id, "pre", pair.pre_date], log[pair.fire_id, "post", pair.post_date]}
+        assert verdicts <= {"pass", "review"}
+        assert pair.visual_verdict == ("review" if "review" in verdicts else "pass")
+        assert (figures / f"{pair.fire_id}.jpg").exists()
+    for fire_id, role, day in log[log == "reject"].index:
+        assert (figures / "rejected" / f"{fire_id}_{role}_{day}.jpg").exists()
+
+
+def test_area_lost_reconciles_with_the_candidates(tables):
+    lost, dropped = tables["area_lost"], tables["dropped_fires"]
+    candidates = pd.read_csv(CFG.paths.reports / "phase_02" / "candidate_fires.csv")
+    for _, rows in lost.groupby("group"):
+        assert rows["candidates"].sum() == len(candidates) and rows["dropped"].sum() == len(dropped)
+        assert rows["candidate_area_ha"].sum() == pytest.approx(candidates["area_ha"].sum(), abs=5)
+        assert rows["dropped_area_ha"].sum() == pytest.approx(dropped["area_ha"].sum(), abs=5)
 
 
 def test_run_script_imports():

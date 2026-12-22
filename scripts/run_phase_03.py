@@ -164,28 +164,29 @@ def verify(cfg: Config, fires, aoi) -> dict:
 def season_coverage(fires, aoi, cfg: Config) -> list[dict]:
     """C3 check: acquisition dates per season and satellite over two fires at opposite ends of the state."""
     first_year, last_year = int(cfg.fire_seasons.first[:4]), int(cfg.fire_seasons.last[:4])
-    out = []
-    for fire in fires[fires["fire_id"].isin(cfg.imagery.coverage_fires)].itertuples(index=False):
-        geobox = imagery.fire_geobox(fire.geometry, cfg)
-        for year in range(first_year, last_year + 1):
-            begin = date(year, cfg.labels.season_first_month, 1)
-            finish = date(year + 1, cfg.labels.season_first_month, 1) - timedelta(days=1)
-            items = imagery.search_items(geobox, begin, finish, aoi, cfg)
-            days = {(i.properties["platform"], imagery.item_date(i, cfg)) for i in items}
-            every = sorted({d for _, d in days})
-            out.append(
-                {
-                    "fire_id": fire.fire_id,
-                    "season": f"{year}-{(year + 1) % 100:02d}",
-                    "dates": len(every),
-                    "sentinel_2a": sum(p == "sentinel-2a" for p, _ in days),
-                    "sentinel_2b": sum(p == "sentinel-2b" for p, _ in days),
-                    "first": str(every[0]) if every else None,
-                    "last": str(every[-1]) if every else None,
-                    "longest_gap_days": max(((b - a).days for a, b in zip(every, every[1:])), default=None),
-                }
-            )
-    return out
+
+    def one(task) -> dict:
+        fire, year = task
+        begin = date(year, cfg.labels.season_first_month, 1)
+        finish = date(year + 1, cfg.labels.season_first_month, 1) - timedelta(days=1)
+        items = imagery.search_items(imagery.fire_geobox(fire.geometry, cfg), begin, finish, aoi, cfg)
+        days = {(i.properties["platform"], imagery.item_date(i, cfg)) for i in items}
+        every = sorted({d for _, d in days})
+        return {
+            "fire_id": fire.fire_id,
+            "season": f"{year}-{(year + 1) % 100:02d}",
+            "dates": len(every),
+            "sentinel_2a": sum(p == "sentinel-2a" for p, _ in days),
+            "sentinel_2b": sum(p == "sentinel-2b" for p, _ in days),
+            "first": str(every[0]) if every else None,
+            "last": str(every[-1]) if every else None,
+            "longest_gap_days": max(((b - a).days for a, b in zip(every, every[1:])), default=None),
+        }
+
+    chosen = fires[fires["fire_id"].isin(cfg.imagery.coverage_fires)]
+    tasks = [(fire, year) for fire in chosen.itertuples(index=False) for year in range(first_year, last_year + 1)]
+    with ThreadPoolExecutor(cfg.imagery.search_workers) as pool:
+        return list(pool.map(one, tasks))
 
 
 def finalise(cfg: Config, fires, aoi) -> dict:
@@ -251,6 +252,8 @@ def finalise(cfg: Config, fires, aoi) -> dict:
     pairs.to_csv(out / "image_pairs.csv", index=False)
     dropped.to_csv(out / "dropped_fires.csv", index=False)
     pd.DataFrame(visual).to_csv(out / "visual_check.csv", index=False)
+    lost = imagery.area_lost(fires, set(dropped["fire_id"]), cfg)
+    lost.to_csv(out / "area_lost.csv", index=False)
     coverage = hotspots.archive_coverage(aoi, cfg)
     coverage.to_csv(out / "hotspot_archive_coverage.csv", index=False)
 
@@ -299,10 +302,17 @@ def finalise(cfg: Config, fires, aoi) -> dict:
             "dropped_area_ha": round(float(fires.loc[fires["fire_id"].isin(dropped["fire_id"]), "area_ha"].sum()), 1),
             "pairs_by_season": pairs["season"].value_counts().sort_index().to_dict(),
             "dropped_ids": dropped["fire_id"].tolist(),
+            "dropped_after_visual_rejection_ids": [f for f in dropped["fire_id"] if any(k[0] == f for k in rejected)],
             "review_ids": pairs.loc[pairs["visual_verdict"] == imagery.VERDICT_REVIEW, "fire_id"].tolist(),
             "median_pre_days_before_start": float(pairs["pre_days_before_start"].median()),
             "median_post_days_after_end": float(pairs["post_days_after_end"].median()),
         },
+        "visual_check": {
+            "n_images_inspected": len(log),
+            "n_by_verdict": log["verdict"].value_counts().to_dict(),
+            "n_fires_with_rejected_image": len({k[0] for k in rejected}),
+        },
+        "area_lost": lost.to_dict(orient="records"),
         "checks_on_saved_images": {
             "n_pairs_checked": len(pairs),
             "crs": cfg.area_crs, "resolution_m": cfg.resolution_m,

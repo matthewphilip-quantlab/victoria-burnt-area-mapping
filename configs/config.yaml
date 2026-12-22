@@ -34,6 +34,9 @@ qualifying_image:
   min_clear_bbox_pct: 80
   sensitivity_polygon_pct: [80, 90, 95]  # information only: fires that would qualify at other polygon thresholds
 
+# Report tables only: lower edges of the fire size classes in hectares, last class open-ended
+report_size_classes_ha: [500, 1000, 5000, 20000]
+
 # Label rasterisation (FR-4)
 grey_zone_m: 40            # 2 pixels at 20 m along polygon edges, ignored in training and evaluation
 resolution_m: 20           # working grid, matches the Sentinel-2 SWIR band used by NBR

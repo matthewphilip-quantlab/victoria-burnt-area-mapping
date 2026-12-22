@@ -275,9 +275,38 @@ def missing_reason(scenes: pd.DataFrame, fire_id: str, cfg: Config) -> str:
             continue
         best = rows.loc[rows["clear_pct_polygon"].idxmax()]
         text = f"no qualifying {role}-fire image: {len(rows)} dates, clearest {best['date']} with {best['clear_pct_polygon']:.1f}% of the polygon and {best['clear_pct_bbox']:.1f}% of the box clear"
-        by_eye = int(rows["reason"].str.startswith("visual check").sum())
-        parts.append(f"{text}; {by_eye} rejected by eye" if by_eye else text)
+        seen = rows[rows["reason"].str.startswith("visual check")]
+        details = " / ".join(f"{r.date} {r.reason.removeprefix('visual check: ')}" for r in seen.itertuples())
+        parts.append(f"{text} by the mask; {len(seen)} rejected by eye: {details}" if len(seen) else text)
     return " | ".join(parts)
+
+
+def area_lost(fires: pd.DataFrame, dropped_ids: set[str], cfg: Config) -> pd.DataFrame:
+    """Fires and hectares (EPSG:3577) lost by season, by size class and in total."""
+    edges = cfg.report_size_classes_ha
+    names = [f"{low:,} to {high:,} ha" for low, high in zip(edges, edges[1:])] + [f"{edges[-1]:,} ha or more"]
+    table = pd.DataFrame(
+        {
+            "season": fires["season"].to_numpy(),
+            "size": pd.cut(fires["area_ha"], [*edges, np.inf], right=False, labels=names).astype(str).to_numpy(),
+            "area": fires["area_ha"].to_numpy(),
+            "lost": fires["fire_id"].isin(dropped_ids).to_numpy(),
+        }
+    )
+    groups = [("season", s, table[table["season"] == s]) for s in sorted(table["season"].unique())]
+    groups += [("size", n, table[table["size"] == n]) for n in names]
+    groups.append(("total", "all candidates", table))
+    return pd.DataFrame(
+        [
+            {
+                "group": group, "value": value, "candidates": len(rows), "dropped": int(rows["lost"].sum()),
+                "candidate_area_ha": round(rows["area"].sum(), 1), "dropped_area_ha": round(rows.loc[rows["lost"], "area"].sum(), 1),
+                "area_lost_pct": round(100 * rows.loc[rows["lost"], "area"].sum() / rows["area"].sum(), 1),
+            }
+            for group, value, rows in groups
+            if len(rows)
+        ]
+    )  # fmt: skip
 
 
 def sensitivity(scenes: pd.DataFrame, visual_rejects: dict, cfg: Config) -> list[dict]:

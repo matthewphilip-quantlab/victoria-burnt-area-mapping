@@ -43,6 +43,8 @@ python scripts/run_phase_03.py --step select
 python scripts/run_phase_03.py --step finalise
 ```
 
+Every image was also checked by eye. The verdicts are in [reports/phase_03/visual_log.csv](reports/phase_03/visual_log.csv), and both steps read them, so rejected dates are skipped.
+
 **Data is not committed.** `data/raw`, `data/interim` and `data/processed` are git-ignored, as are rasters (`*.tif`, `*.nc`, `*.zarr`). Later phases download and build the data with scripts in this repo.
 
 **Locked test set.** East Gippsland 2019–20 stays locked until Phase 8. Any code that touches it calls `victoria_burnt.config.assert_test_unlocked(phase)` first.
@@ -58,4 +60,4 @@ All sources are licensed under [Creative Commons Attribution 4.0 International (
 - [Fire History Records of Fires across Victoria](https://discover.data.vic.gov.au/dataset/fire-history-records-of-fires-across-victoria) © State of Victoria (Department of Energy, Environment and Climate Action), CC BY 4.0.
 - [Vicmap Admin – Local Government Area (LGA) Polygon Aligned to Property](https://discover.data.vic.gov.au/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property) © State of Victoria (Department of Transport and Planning), CC BY 4.0.
 - [DEA Hotspots](https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: MODIS and VIIRS detections near each fire were filtered and summarised into an estimated end date.
-- [Geoscience Australia Sentinel-2 Analysis Ready Data Collection 3](https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-sentinel-2a-msi/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: tiles were mosaicked per date, clipped to each fire and resampled to 20 m in EPSG:3577. Contains modified Copernicus Sentinel data 2016–2024.
+- [Geoscience Australia Sentinel-2 Analysis Ready Data Collection 3](https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-sentinel-2a-msi/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: tiles were mosaicked per date, clipped to each fire and resampled to 20 m in EPSG:3577. Contains modified Copernicus Sentinel data 2016–2024. This also applies to the image figures in `reports/figures/phase_03/`.

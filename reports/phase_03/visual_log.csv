@@ -1,0 +1,116 @@
+fire_id,role,date,verdict,reason
+2017-NK-1f8d245a4759,pre,2017-01-11,review,"suspect start date: curved burn edges that cut across paddocks already fill both label parts, three weeks before the recorded start"
+2017-NK-1f8d245a4759,post,2017-02-23,review,clear image but no new scar: the pattern seen in the pre-fire image has only faded and lightened
+2017-W201722017,pre,2016-11-15,reject,thick cloud covers almost the whole polygon; the mask counted it as clear
+2017-W201722017,post,2016-11-25,pass,clear; complete scar that follows the label outline
+2017-W201722023,pre,2016-12-08,pass,clear; no scar
+2017-W201722023,post,2016-12-18,pass,clear one day after the end date; complete scar that follows the label and its unburnt islands; no smoke or flames
+2017-W201722024,pre,2016-11-25,pass,clear; crop paddocks with normal colour differences and no scar
+2017-W201722024,post,2017-01-14,reject,cloud and shadow the mask missed cover about a fifth of the polygon (19% by brightness outline against 3% in the mask)
+2017-W201722025,pre,2016-12-25,pass,clear; crop paddocks and no scar
+2017-W201722025,post,2017-01-01,reject,broken thick cloud covers most of the polygon; the mask counted it as clear
+2017-W201722031,pre,2017-02-16,pass,clear one day before the start date; no scar
+2017-W201722031,post,2017-02-26,pass,clear; complete bright sandy scar that follows the label
+2017-W201744035,pre,2017-03-09,pass,clear; intact forest
+2017-W201744035,post,2017-04-18,pass,no cloud; small gaps in terrain shadow only; patchy browned forest that stops at the label edge
+2018-NK-261d56637df7,pre,2018-03-10,pass,clear; pasture without a scar
+2018-NK-261d56637df7,post,2018-04-04,pass,polygon free of cloud; dark scar matches the label; missed small clouds in the south-west corner of the box cover only a few percent of it
+2018-NK-99cc0c42af1d,pre,2018-03-10,pass,clear; pasture without a scar
+2018-NK-99cc0c42af1d,post,2018-04-09,reject,scattered cloud and shadow across the scar that the mask missed completely; 11 to 12% of the polygon by brightness outline and thin cloud comes on top
+2018-W201813013,pre,2017-12-05,reject,"cloud and shadow cover about a fifth of the polygon, mainly the north-west and north-east (20% by brightness outline against 8% in the mask)"
+2018-W201813013,post,2017-12-15,pass,clear; scar matches the label; the north-west forest block shows only a light burn
+2018-W201813035,pre,2018-01-14,pass,clear apart from a few tiny cloud shadows; stubble without a scar
+2018-W201813035,post,2018-01-24,pass,clear; complete dark scar that follows the label; it runs slightly past the eastern edge and the hole in the label is also partly burnt
+2018-W201822037,pre,2018-01-04,pass,clear; no scar
+2018-W201822037,post,2018-01-14,pass,clear; striped mallee scar that stays inside the label
+2018-W201822052,pre,2018-01-14,reject,scattered cloud and shadow cover about a fifth of the polygon (23% by brightness outline against 8% in the mask)
+2018-W201822052,post,2018-01-24,pass,clear; complete scar that follows the label in all three arms
+2018-W201834066,pre,2018-02-27,pass,clear one day before the start date; no scar
+2018-W201834066,post,2018-03-04,pass,"clear; grassland scar and light forest burn match the label; a few single hot pixels but no smoke, and the scar has the same extent on 2018-03-09"
+2018-W201834088,pre,2018-04-08,pass,clear with small gaps in terrain shadow; intact forest
+2018-W201834088,post,2018-04-18,pass,no cloud; gaps in terrain shadow; patchy browned forest inside the label; no visible change in the small detached south-eastern part
+2018-W201837050,pre,2017-11-12,pass,polygon clear; the image edge cuts the eastern side of the box; no scar
+2018-W201837050,post,2018-01-03,pass,clear; weak but uniform browning that stops at the label edge
+2018-W201844056,pre,2018-02-17,pass,clear; intact forest
+2018-W201844056,post,2018-04-18,pass,no cloud; gaps in terrain shadow; browned forest and red scars fill the label
+2019-W201915122,pre,2019-03-27,pass,clear two days before the start date; pasture without a scar
+2019-W201915122,post,2019-04-16,pass,clear; dark scar edges follow the label; burnt ground is already lighter in the centre
+2019-W201922051,pre,2018-10-31,pass,clear; no scar
+2019-W201922051,post,2018-11-10,pass,clear; patchy scar on the dunes that stays inside the label
+2019-W201934107,pre,2019-03-04,pass,clear; intact forest
+2019-W201934107,post,2019-03-24,reject,cloud with large missed shadows and a haze veil over the western half of the polygon
+2019-W201944040,pre,2018-12-24,pass,clear; intact forest and plantations
+2019-W201944040,post,2019-01-23,pass,clear; large complete scar that matches the label
+2019-W201944079,pre,2019-01-23,pass,clear; intact forest
+2019-W201944079,post,2019-02-22,reject,fire still burning: a cluster of flaming pixels with smoke plumes at the western edge of the polygon
+2019-W201947086,pre,2019-01-23,pass,clear two days before the start date; intact forest
+2019-W201947086,post,2019-02-22,pass,clear; browned forest fills the label; no smoke or flames
+2019-W201947126,pre,2019-02-27,pass,clear; no scar
+2019-W201947126,post,2019-03-24,pass,clear with tiny gaps in terrain shadow; scar matches the label
+2019-W201953051,pre,2019-02-27,pass,clear; intact forest
+2019-W201953051,post,2019-03-19,pass,browned forest matches the label; cloud and shadow at the north-east edge cover about 4% of the polygon; one hot pixel without smoke
+2020-NK-8ae643b0d1db,pre,2019-12-25,pass,clear; intact plantation
+2020-NK-8ae643b0d1db,post,2020-01-09,pass,light haze only; scar in the plantation matches the label with some unburnt blocks
+2020-W201937225,pre,2020-02-27,review,suspect start date: a browned area with the shape of the label is already visible before the recorded start
+2020-W201937225,post,2020-03-03,review,light haze; no new scar: the polygon looks the same as in the pre-fire image
+2020-W202013018,pre,2019-12-20,pass,clear one day before the start date; older pale scars lie mostly outside the label
+2020-W202013018,post,2019-12-25,pass,clear; complete scar that follows the label
+2020-W202014015,pre,2019-12-20,pass,clear; intact vegetation
+2020-W202014015,post,2020-01-09,pass,light haze only; scar fills the label
+2020-W202014017,pre,2019-12-20,pass,clear; intact forest
+2020-W202014017,post,2020-01-09,pass,light haze only; browned forest fills the label
+2020-W202014018,pre,2019-12-20,pass,clear; intact forest
+2020-W202014018,post,2020-01-09,pass,light haze only; darkened forest fills the label and stops at its edge
+2020-W202015030,pre,2019-12-17,pass,thin haze but the ground is visible everywhere; no scar
+2020-W202015030,post,2019-12-27,pass,clear; scar matches the label with some unburnt paddocks; no smoke or flames
+2020-W202015031,pre,2019-12-17,pass,thin haze but the ground is visible everywhere; no scar
+2020-W202015031,post,2019-12-22,pass,clear; complete black scar that follows the label
+2020-W202022069,pre,2019-12-25,pass,clear; no scar
+2020-W202022069,post,2020-01-04,pass,thin smoke haze and a few tiny cloud shadows but the ground is visible everywhere; complete scar that matches the label
+2020-W202022070,pre,2019-12-30,pass,thin haze but the ground is visible everywhere; no scar
+2020-W202022070,post,2020-01-02,pass,polygon clear; the image edge cuts the south-eastern side of the box; complete scar that matches the label
+2020-W202034020,pre,2019-11-19,pass,clear; intact forest
+2020-W202034020,post,2019-11-29,pass,"clear; scar matches the label; two isolated hot spots but no smoke, and the scar has the same extent on 2019-12-19"
+2020-W202034041,pre,2019-12-24,pass,clear apart from slight haze in the north-east; intact forest
+2020-W202034041,post,2020-02-07,reject,thick cloud in several places and a haze veil over the whole fire area; more than the mask shows
+2020-W202037079,pre,2019-12-29,pass,clear; intact forest
+2020-W202037079,post,2020-01-13,reject,fire area obscured: a bright white veil covers most of the polygon and hides the south-eastern parts in true colour; the mask called part of it snow
+2021-W202113008,pre,2020-11-09,pass,clear; no scar
+2021-W202113008,post,2020-11-24,pass,clear; complete scar that follows the label
+2021-W202113009,pre,2020-11-14,reject,scattered cloud and shadow cover about a third of the polygon (36% by brightness outline against 6% in the mask); no scar visible between the clouds
+2021-W202113009,post,2020-12-04,pass,clear; complete new scar that follows the label
+2021-W202122016,pre,2020-11-14,pass,clear one day before the start date; no scar
+2021-W202122016,post,2020-11-24,pass,"clear; scar fills the label and runs slightly past its western and eastern edges, so the label is drawn roughly"
+2021-W202122049,pre,2021-03-17,pass,clear one day before the start date; no scar
+2021-W202122049,post,2021-03-19,pass,clear one day after the end date; complete scar that follows the label; no smoke or flames
+2022-W20221315,pre,2022-01-03,review,suspect start date: the complete dark scar of this fire is already visible two days before the recorded start
+2022-W20221315,post,2022-01-13,review,no new scar: same extent as in the pre-fire image; small clouds cover about 5% of the polygon
+2022-W20222243,pre,2021-12-04,pass,one small cloud shadow inside the polygon and thin cloud outside; no scar
+2022-W20222243,post,2021-12-24,pass,clear; complete scar that follows the label
+2022-W20222249,pre,2021-12-29,pass,clear; no scar
+2022-W20222249,post,2022-01-03,pass,clear one day after the end date; complete scar that follows the label; no smoke or flames
+2023-W202338047,pre,2023-02-19,pass,clear; no scar
+2023-W202338047,post,2023-03-01,reject,many clouds and shadows the mask missed cover a large part of the polygon
+2024-W202413020,pre,2024-02-12,pass,clear one day before the start date; no scar
+2024-W202413020,post,2024-02-17,pass,clear; complete scar that follows the label
+2024-W202413021,pre,2024-02-12,pass,clear one day before the start date; no scar
+2024-W202413021,post,2024-02-17,pass,clear; scar matches the label with unburnt properties inside
+2024-W202415099,pre,2024-02-04,pass,clear; intact forest
+2024-W202415099,post,2024-02-19,pass,clear; browned forest matches the label
+2024-W202415104,pre,2024-02-19,pass,clear; no scar
+2024-W202415104,post,2024-03-25,reject,"cloud and shadow the mask missed cover about a fifth of the box, part of the southern scar and most of the detached south-eastern parts"
+2024-W202422032,pre,2023-09-30,pass,clear; no scar
+2024-W202422032,post,2023-10-08,pass,clear; complete dark scar that follows the label in detail
+2024-W202422048,pre,2023-11-19,reject,cloud veil over the polygon that the mask missed; tracks and the lake bed edge cannot be seen
+2024-W202422048,post,2023-12-04,pass,clear; complete scar that matches the label
+2024-W202444010,pre,2023-09-29,pass,clear; no scar
+2024-W202444010,post,2023-10-11,pass,clear; complete scar that follows the label
+2017-W201722025,post,2017-01-11,pass,"replacement: clear; complete scar that follows the label"
+2018-W201822052,pre,2018-01-04,pass,"replacement: clear; no scar from this fire; older pale scars lie outside the label"
+2019-W201934107,post,2019-03-29,review,"replacement and last date: browned forest matches the label, but one cloud and its shadow hide part of the scar in the centre; at the C6 limit by eye (12% by brightness outline, about 2% of it wrongly masked, against 4% in the mask)"
+2019-W201944079,post,2019-02-27,pass,"replacement: clear; complete scar that matches the label; the flames and smoke of 2019-02-22 are gone"
+2020-W202034041,post,2020-02-22,pass,"replacement: no haze; complete scar that matches the label; small scattered clouds cover about 5% of the polygon and are mostly masked"
+2021-W202113009,pre,2020-11-09,pass,"replacement: clear; no scar and no flames before the suspect start date"
+2023-W202338047,post,2023-03-03,pass,"replacement: clear; complete scar that matches the label; no smoke or flames"
+2024-W202415104,post,2024-03-30,pass,"replacement: clear with tiny gaps in terrain shadow; complete scar including the detached south-eastern parts"
+2024-W202422048,pre,2023-11-09,pass,"replacement: clear; no scar"

@@ -1,7 +1,7 @@
 {
   "phase": 3,
-  "status": "in progress: before the visual check",
-  "generated_utc": "2026-12-22T12:16:21+00:00",
+  "generated_utc": "2026-12-22T12:36:11+00:00",
+  "area_crs": "EPSG:3577",
   "hotspots": {
     "title": "Digital Earth Australia Hotspots",
     "url": "https://hotspots.dea.ga.gov.au/geoserver/public/wfs",
@@ -47,7 +47,212 @@
     "sha256": "370d261c53c64794cb3577f978755e4f734ddb824c085586be7c566a27d3a018",
     "sha256_of": "all per-fire CSV files concatenated in name order",
     "downloaded_utc_first": "2026-12-22T11:46:13+00:00",
-    "downloaded_utc_last": "2026-12-22T11:49:28+00:00"
+    "downloaded_utc_last": "2026-12-22T11:49:28+00:00",
+    "archive_check_months": 102,
+    "archive_check_months_without_detections": {
+      "MODIS": [],
+      "VIIRS": []
+    },
+    "archive_check_fewest_days_in_a_month": {
+      "MODIS": 10,
+      "VIIRS": 4
+    },
+    "archive_check_months_checked_over_wide_area": 5,
+    "archive_check_fewest_days_in_a_month_wide_area": {
+      "MODIS": 28,
+      "VIIRS": 15
+    }
+  },
+  "stac": {
+    "url": "https://explorer.dea.ga.gov.au/stac",
+    "collections": [
+      "ga_s2am_ard_3",
+      "ga_s2bm_ard_3"
+    ],
+    "licence": "CC BY 4.0",
+    "bands": {
+      "nbart_blue": "average",
+      "nbart_green": "average",
+      "nbart_red": "average",
+      "nbart_red_edge_1": "bilinear",
+      "nbart_red_edge_2": "bilinear",
+      "nbart_red_edge_3": "bilinear",
+      "nbart_nir_1": "average",
+      "nbart_nir_2": "bilinear",
+      "nbart_swir_2": "bilinear",
+      "nbart_swir_3": "bilinear"
+    },
+    "mask_band": "oa_fmask",
+    "mask_classes": {
+      "nodata": 0,
+      "clear": 1,
+      "cloud": 2,
+      "shadow": 3,
+      "snow": 4,
+      "water": 5
+    },
+    "season_coverage": [
+      {
+        "fire_id": "2018-W201822037",
+        "season": "2016-17",
+        "dates": 56,
+        "sentinel_2a": 56,
+        "sentinel_2b": 0,
+        "first": "2016-07-01",
+        "last": "2017-06-26",
+        "longest_gap_days": 10
+      },
+      {
+        "fire_id": "2018-W201822037",
+        "season": "2017-18",
+        "dates": 124,
+        "sentinel_2a": 59,
+        "sentinel_2b": 65,
+        "first": "2017-07-01",
+        "last": "2018-06-28",
+        "longest_gap_days": 7
+      },
+      {
+        "fire_id": "2018-W201822037",
+        "season": "2018-19",
+        "dates": 142,
+        "sentinel_2a": 70,
+        "sentinel_2b": 72,
+        "first": "2018-07-01",
+        "last": "2019-06-28",
+        "longest_gap_days": 5
+      },
+      {
+        "fire_id": "2018-W201822037",
+        "season": "2019-20",
+        "dates": 146,
+        "sentinel_2a": 73,
+        "sentinel_2b": 73,
+        "first": "2019-07-01",
+        "last": "2020-06-30",
+        "longest_gap_days": 5
+      },
+      {
+        "fire_id": "2018-W201822037",
+        "season": "2020-21",
+        "dates": 146,
+        "sentinel_2a": 72,
+        "sentinel_2b": 74,
+        "first": "2020-07-02",
+        "last": "2021-06-30",
+        "longest_gap_days": 3
+      },
+      {
+        "fire_id": "2018-W201822037",
+        "season": "2021-22",
+        "dates": 144,
+        "sentinel_2a": 73,
+        "sentinel_2b": 71,
+        "first": "2021-07-02",
+        "last": "2022-06-30",
+        "longest_gap_days": 5
+      },
+      {
+        "fire_id": "2018-W201822037",
+        "season": "2022-23",
+        "dates": 145,
+        "sentinel_2a": 71,
+        "sentinel_2b": 74,
+        "first": "2022-07-02",
+        "last": "2023-06-30",
+        "longest_gap_days": 5
+      },
+      {
+        "fire_id": "2018-W201822037",
+        "season": "2023-24",
+        "dates": 146,
+        "sentinel_2a": 74,
+        "sentinel_2b": 72,
+        "first": "2023-07-02",
+        "last": "2024-06-29",
+        "longest_gap_days": 3
+      },
+      {
+        "fire_id": "2018-W201834088",
+        "season": "2016-17",
+        "dates": 23,
+        "sentinel_2a": 23,
+        "sentinel_2b": 0,
+        "first": "2016-07-12",
+        "last": "2017-06-17",
+        "longest_gap_days": 20
+      },
+      {
+        "fire_id": "2018-W201834088",
+        "season": "2017-18",
+        "dates": 55,
+        "sentinel_2a": 25,
+        "sentinel_2b": 30,
+        "first": "2017-07-02",
+        "last": "2018-06-27",
+        "longest_gap_days": 15
+      },
+      {
+        "fire_id": "2018-W201834088",
+        "season": "2018-19",
+        "dates": 71,
+        "sentinel_2a": 35,
+        "sentinel_2b": 36,
+        "first": "2018-07-07",
+        "last": "2019-06-27",
+        "longest_gap_days": 10
+      },
+      {
+        "fire_id": "2018-W201834088",
+        "season": "2019-20",
+        "dates": 73,
+        "sentinel_2a": 36,
+        "sentinel_2b": 37,
+        "first": "2019-07-02",
+        "last": "2020-06-26",
+        "longest_gap_days": 5
+      },
+      {
+        "fire_id": "2018-W201834088",
+        "season": "2020-21",
+        "dates": 72,
+        "sentinel_2a": 36,
+        "sentinel_2b": 36,
+        "first": "2020-07-01",
+        "last": "2021-06-26",
+        "longest_gap_days": 10
+      },
+      {
+        "fire_id": "2018-W201834088",
+        "season": "2021-22",
+        "dates": 73,
+        "sentinel_2a": 36,
+        "sentinel_2b": 37,
+        "first": "2021-07-01",
+        "last": "2022-06-26",
+        "longest_gap_days": 5
+      },
+      {
+        "fire_id": "2018-W201834088",
+        "season": "2022-23",
+        "dates": 70,
+        "sentinel_2a": 35,
+        "sentinel_2b": 35,
+        "first": "2022-07-01",
+        "last": "2023-06-26",
+        "longest_gap_days": 10
+      },
+      {
+        "fire_id": "2018-W201834088",
+        "season": "2023-24",
+        "dates": 74,
+        "sentinel_2a": 37,
+        "sentinel_2b": 37,
+        "first": "2023-07-01",
+        "last": "2024-06-30",
+        "longest_gap_days": 5
+      }
+    ]
   },
   "pilot": {
     "fires": [
@@ -89,45 +294,335 @@
     "projected_image_bytes": 611754128
   },
   "end_dates": {
+    "n_from_hotspots": 47,
+    "n_from_start_date": 12,
+    "median_duration_days": 2.0,
+    "max_duration_days": 45,
     "n_flagged_no_detections": 12,
-    "n_flagged_early_detections": 2
+    "n_flagged_early_detections": 2,
+    "flagged": [
+      {
+        "fire_id": "2017-NK-1f8d245a4759",
+        "start_date": "2017-02-02",
+        "end_date": "2017-02-02",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2017-W201722017",
+        "start_date": "2016-11-21",
+        "end_date": "2016-11-21",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2017-W201722024",
+        "start_date": "2016-12-25",
+        "end_date": "2016-12-25",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2017-W201722025",
+        "start_date": "2016-12-28",
+        "end_date": "2016-12-28",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2017-W201722036",
+        "start_date": "2017-04-08",
+        "end_date": "2017-04-08",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2018-W201813013",
+        "start_date": "2017-12-13",
+        "end_date": "2017-12-13",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2018-W201813035",
+        "start_date": "2018-01-19",
+        "end_date": "2018-01-19",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2019-W201952027",
+        "start_date": "2018-12-07",
+        "end_date": "2018-12-07",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2020-W201937225",
+        "start_date": "2020-03-01",
+        "end_date": "2020-03-01",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2021-W202113009",
+        "start_date": "2020-11-19",
+        "end_date": "2020-11-19",
+        "flags": "no detections: start date used as the post-fire anchor; detections before the recorded start date",
+        "n_early_detections": "642",
+        "first_early_date": "2020-11-16"
+      },
+      {
+        "fire_id": "2022-W20221315",
+        "start_date": "2022-01-05",
+        "end_date": "2022-01-09",
+        "flags": "detections before the recorded start date",
+        "n_early_detections": "3667",
+        "first_early_date": "2021-12-31"
+      },
+      {
+        "fire_id": "2024-W202422032",
+        "start_date": "2023-10-03",
+        "end_date": "2023-10-03",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      },
+      {
+        "fire_id": "2024-W202422048",
+        "start_date": "2023-11-24",
+        "end_date": "2023-11-24",
+        "flags": "no detections: start date used as the post-fire anchor",
+        "n_early_detections": "0",
+        "first_early_date": null
+      }
+    ]
   },
   "scenes": {
-    "n_dates_considered": 829
+    "n_dates_considered": 829,
+    "n_accepted": 107,
+    "n_qualifying_by_mask": 350,
+    "n_rejected_by_eye": 14,
+    "maturity": {
+      "final": 829
+    }
   },
-  "before_visual_check": {
+  "result": {
     "n_candidates": 59,
-    "n_with_pair": 53,
-    "n_without_pair": 6,
-    "n_images_verified": 106,
+    "n_pairs": 48,
+    "n_dropped": 11,
+    "pairs_area_ha": 238671.8,
+    "dropped_area_ha": 139914.0,
+    "pairs_by_season": {
+      "2016-17": 5,
+      "2017-18": 8,
+      "2018-19": 8,
+      "2019-20": 12,
+      "2020-21": 4,
+      "2021-22": 3,
+      "2022-23": 1,
+      "2023-24": 7
+    },
+    "dropped_ids": [
+      "2017-W201722017",
+      "2017-W201722024",
+      "2017-W201722036",
+      "2018-NK-99cc0c42af1d",
+      "2018-W201812048",
+      "2018-W201813013",
+      "2019-W201944091",
+      "2019-W201944097",
+      "2019-W201952027",
+      "2019-W201953049",
+      "2020-W202037079"
+    ],
+    "dropped_after_visual_rejection_ids": [
+      "2017-W201722017",
+      "2017-W201722024",
+      "2018-NK-99cc0c42af1d",
+      "2018-W201813013",
+      "2020-W202037079"
+    ],
+    "review_ids": [
+      "2017-NK-1f8d245a4759",
+      "2019-W201934107",
+      "2020-W201937225",
+      "2022-W20221315"
+    ],
+    "median_pre_days_before_start": 3.0,
+    "median_post_days_after_end": 5.0
+  },
+  "visual_check": {
+    "n_images_inspected": 115,
+    "n_by_verdict": {
+      "pass": 94,
+      "reject": 14,
+      "review": 7
+    },
+    "n_fires_with_rejected_image": 14
+  },
+  "area_lost": [
+    {
+      "group": "season",
+      "value": "2016-17",
+      "candidates": 8,
+      "dropped": 3,
+      "candidate_area_ha": 9863.9,
+      "dropped_area_ha": 3450.8,
+      "area_lost_pct": 35.0
+    },
+    {
+      "group": "season",
+      "value": "2017-18",
+      "candidates": 11,
+      "dropped": 3,
+      "candidate_area_ha": 33392.0,
+      "dropped_area_ha": 11694.8,
+      "area_lost_pct": 35.0
+    },
+    {
+      "group": "season",
+      "value": "2018-19",
+      "candidates": 12,
+      "dropped": 4,
+      "candidate_area_ha": 157628.6,
+      "dropped_area_ha": 121258.5,
+      "area_lost_pct": 76.9
+    },
+    {
+      "group": "season",
+      "value": "2019-20",
+      "candidates": 13,
+      "dropped": 1,
+      "candidate_area_ha": 129260.7,
+      "dropped_area_ha": 3509.9,
+      "area_lost_pct": 2.7
+    },
+    {
+      "group": "season",
+      "value": "2020-21",
+      "candidates": 4,
+      "dropped": 0,
+      "candidate_area_ha": 5939.5,
+      "dropped_area_ha": 0.0,
+      "area_lost_pct": 0.0
+    },
+    {
+      "group": "season",
+      "value": "2021-22",
+      "candidates": 3,
+      "dropped": 0,
+      "candidate_area_ha": 8619.7,
+      "dropped_area_ha": 0.0,
+      "area_lost_pct": 0.0
+    },
+    {
+      "group": "season",
+      "value": "2022-23",
+      "candidates": 1,
+      "dropped": 0,
+      "candidate_area_ha": 1008.5,
+      "dropped_area_ha": 0.0,
+      "area_lost_pct": 0.0
+    },
+    {
+      "group": "season",
+      "value": "2023-24",
+      "candidates": 7,
+      "dropped": 0,
+      "candidate_area_ha": 32873.0,
+      "dropped_area_ha": 0.0,
+      "area_lost_pct": 0.0
+    },
+    {
+      "group": "size",
+      "value": "500 to 1,000 ha",
+      "candidates": 23,
+      "dropped": 3,
+      "candidate_area_ha": 15695.7,
+      "dropped_area_ha": 2483.5,
+      "area_lost_pct": 15.8
+    },
+    {
+      "group": "size",
+      "value": "1,000 to 5,000 ha",
+      "candidates": 23,
+      "dropped": 4,
+      "candidate_area_ha": 53491.7,
+      "dropped_area_ha": 10803.3,
+      "area_lost_pct": 20.2
+    },
+    {
+      "group": "size",
+      "value": "5,000 to 20,000 ha",
+      "candidates": 9,
+      "dropped": 2,
+      "candidate_area_ha": 77266.9,
+      "dropped_area_ha": 21168.1,
+      "area_lost_pct": 27.4
+    },
+    {
+      "group": "size",
+      "value": "20,000 ha or more",
+      "candidates": 4,
+      "dropped": 2,
+      "candidate_area_ha": 232131.6,
+      "dropped_area_ha": 105459.1,
+      "area_lost_pct": 45.4
+    },
+    {
+      "group": "total",
+      "value": "all candidates",
+      "candidates": 59,
+      "dropped": 11,
+      "candidate_area_ha": 378585.8,
+      "dropped_area_ha": 139914.0,
+      "area_lost_pct": 37.0
+    }
+  ],
+  "checks_on_saved_images": {
+    "n_pairs_checked": 48,
+    "crs": "EPSG:3577",
+    "resolution_m": 20,
     "min_clear_pct_polygon": 91.79,
-    "min_clear_pct_bbox": 86.37
+    "min_clear_pct_bbox": 86.37,
+    "max_difference_from_scene_log_pct": 2.7624,
+    "min_distance_box_to_test_aoi_km": 3.31
   },
   "sensitivity_polygon_threshold": [
     {
       "min_clear_polygon_pct": 80,
       "n_fires_by_mask": 55,
-      "n_fires_after_visual_rejections": 55
+      "n_fires_after_visual_rejections": 51
     },
     {
       "min_clear_polygon_pct": 90,
       "n_fires_by_mask": 53,
-      "n_fires_after_visual_rejections": 53
+      "n_fires_after_visual_rejections": 48
     },
     {
       "min_clear_polygon_pct": 95,
       "n_fires_by_mask": 49,
-      "n_fires_after_visual_rejections": 49
+      "n_fires_after_visual_rejections": 46
     }
   ],
   "disk_bytes": {
-    "imagery": 474443966,
+    "imagery": 616494541,
     "hotspots": 321839035
   },
   "pytest": {
-    "total": 94,
-    "passed": 91,
+    "total": 97,
+    "passed": 97,
     "failed": 0,
-    "skipped": 3
+    "skipped": 0
   }
 }

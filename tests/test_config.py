@@ -39,6 +39,7 @@ def test_config_matches_prd(cfg):
     assert cfg.imagery_anchors.post_fallback == "start_date"
     assert cfg.hotspot_end_date.buffer_m == 1000
     assert cfg.hotspot_end_date.max_gap_days == 14
+    assert cfg.report_size_classes_ha[0] == cfg.min_fire_area_ha
     assert cfg.grey_zone_m == 40
     assert cfg.resolution_m == 20
     assert cfg.grey_zone_m == 2 * cfg.resolution_m  # PRD: 40 m = 2 pixels
