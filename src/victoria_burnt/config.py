@@ -75,6 +75,57 @@ class TestSpec:
 
 
 @dataclass(frozen=True)
+class SourceSpec:
+    title: str
+    catalogue_url: str
+    layer: str
+    folder: str
+    licence: str
+    licence_url: str
+    custodian: str
+
+
+@dataclass(frozen=True)
+class Sources:
+    wfs_url: str
+    srs: str
+    page_size: int
+    workers: int
+    timeout_s: int
+    retries: int
+    fire_history: SourceSpec
+    lga: SourceSpec
+
+
+@dataclass(frozen=True)
+class LabelColumns:
+    record_id: str
+    fire_key: str
+    fire_no: str
+    name: str
+    fire_type: str
+    season: str
+    start_date: str
+    severity: str
+    area_ha: str
+    under_control_date: str
+    deeca_id: str
+    cfa_id: str
+    geometry: str
+
+
+@dataclass(frozen=True)
+class LabelSpec:
+    workers: int
+    columns: LabelColumns
+    bushfire_type: str
+    planned_burn_type: str
+    season_first_month: int
+    lga_name_column: str
+    area_outlier_pct: int
+
+
+@dataclass(frozen=True)
 class Paths:
     raw: Path
     interim: Path
@@ -96,6 +147,8 @@ class Config:
     fire_seasons: FireSeasons
     test: TestSpec
     test_lock: bool
+    sources: Sources
+    labels: LabelSpec
     paths: Paths
     repo_root: Path
     config_path: Path

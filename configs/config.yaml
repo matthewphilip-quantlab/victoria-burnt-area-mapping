@@ -37,6 +37,55 @@ test:
 # Guard for the test set. Only set to false in Phase 8 (see assert_test_unlocked).
 test_lock: true
 
+# Source datasets, downloaded by scripts/download_labels.py (CC BY 4.0, attributed in README.md).
+# CSV is used because it keeps full coordinate precision and full column names.
+sources:
+  wfs_url: "https://opendata.maps.vic.gov.au/geoserver/wfs"
+  srs: "EPSG:7844"         # CRS requested from the server, which is also the layer's default (GDA2020)
+  page_size: 5000          # server maximum number of records per request
+  workers: 6               # parallel page requests
+  timeout_s: 180
+  retries: 4
+  fire_history:
+    title: "Fire History Records of Fires across Victoria"
+    catalogue_url: "https://discover.data.vic.gov.au/dataset/fire-history-records-of-fires-across-victoria"
+    layer: "open-data-platform:fire_history"
+    folder: fire_history   # inside paths.raw
+    licence: "CC BY 4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    custodian: "Department of Energy, Environment and Climate Action (DEECA), State of Victoria"
+  lga:
+    title: "Vicmap Admin - Local Government Area (LGA) Polygon Aligned to Property"
+    catalogue_url: "https://discover.data.vic.gov.au/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property"
+    layer: "open-data-platform:lga_polygon"
+    folder: lga            # inside paths.raw
+    licence: "CC BY 4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    custodian: "Department of Transport and Planning (Vicmap), State of Victoria"
+
+# Column names and values of the Fire History and LGA files (Phase 2 schema check)
+labels:
+  workers: 6                     # parallel processes for reading the raw pages
+  columns:
+    record_id: globalid          # unique per record
+    fire_key: firekey            # shared by the records of one fire; blank for some records
+    fire_no: fire_no
+    name: name
+    fire_type: firetype
+    season: season               # integer end year: 2020 is season 2019-20
+    start_date: start_date
+    severity: fire_severity
+    area_ha: area_ha
+    under_control_date: uc_2_date  # the only column that could stand in for an end date
+    deeca_id: dse_id             # 0 when the record has no DEECA (formerly DSE) fire database ID
+    cfa_id: cfa_id               # 0 when the record has no CFA fire database ID
+    geometry: geom
+  bushfire_type: "Bushfire"      # the only type that can become a positive label
+  planned_burn_type: "Burn"      # planned burns, never a positive label
+  season_first_month: 7          # a fire season runs from 1 July to 30 June
+  lga_name_column: lga_name
+  area_outlier_pct: 5            # EDA: source area that differs from EPSG:3577 by more than this is an outlier
+
 # Paths, relative to the repo root
 paths:
   raw: data/raw

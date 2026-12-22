@@ -1,0 +1,823 @@
+{
+  "phase": 2,
+  "generated_utc": "2026-12-22T11:15:08+00:00",
+  "area_crs": "EPSG:3577",
+  "downloads": {
+    "fire_history": {
+      "title": "Fire History Records of Fires across Victoria",
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform:fire_history&outputFormat=csv&srsName=EPSG:7844",
+      "paging": "startIndex=0..715000 step 5000, count=5000",
+      "catalogue_url": "https://discover.data.vic.gov.au/dataset/fire-history-records-of-fires-across-victoria",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "downloaded_utc": "2026-12-22T11:04:11+00:00",
+      "n_records": 716655,
+      "n_files": 144,
+      "size_bytes": 2509903397,
+      "sha256": "7ba67d5932e17900be3959a4027efa37405e99077a5e62c4170795c14d0452a1",
+      "sha256_of": "all page_*.csv files concatenated in name order",
+      "path": "data/raw/fire_history"
+    },
+    "lga": {
+      "title": "Vicmap Admin - Local Government Area (LGA) Polygon Aligned to Property",
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform:lga_polygon&outputFormat=csv&srsName=EPSG:7844",
+      "paging": "startIndex=0..0 step 5000, count=5000",
+      "catalogue_url": "https://discover.data.vic.gov.au/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "downloaded_utc": "2026-12-22T10:57:06+00:00",
+      "n_records": 87,
+      "n_files": 1,
+      "size_bytes": 26637257,
+      "sha256": "ab329de562532433260cca52bdaa7d2883d41f18454264ea00b61073ca9c7dda",
+      "sha256_of": "all page_*.csv files concatenated in name order",
+      "path": "data/raw/lga"
+    }
+  },
+  "schema_check_full_file": {
+    "n_records": 716655,
+    "source_crs": "EPSG:7844",
+    "fire_type_values": [
+      "Burn",
+      "Bushfire",
+      "Other",
+      "Unknown"
+    ],
+    "season_values": [
+      1903,
+      1927,
+      1932,
+      1936,
+      1938,
+      1939,
+      1940,
+      1942,
+      1943,
+      1944,
+      1945,
+      1946,
+      1947,
+      1948,
+      1949,
+      1950,
+      1951,
+      1952,
+      1953,
+      1954,
+      1955,
+      1956,
+      1957,
+      1958,
+      1959,
+      1960,
+      1961,
+      1962,
+      1963,
+      1964,
+      1965,
+      1966,
+      1967,
+      1968,
+      1969,
+      1970,
+      1971,
+      1972,
+      1973,
+      1974,
+      1975,
+      1976,
+      1977,
+      1978,
+      1979,
+      1980,
+      1981,
+      1982,
+      1983,
+      1984,
+      1985,
+      1986,
+      1987,
+      1988,
+      1989,
+      1990,
+      1991,
+      1992,
+      1993,
+      1994,
+      1995,
+      1996,
+      1997,
+      1998,
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "record_id_unique": true,
+    "n_records_without_fire_key": 51007,
+    "n_season_fire_key_groups": 7389,
+    "n_events": 17729,
+    "n_events_with_several_records": 4676,
+    "max_records_per_event": 204988,
+    "columns": {
+      "firetype": "string",
+      "season": "int",
+      "fire_no": "string",
+      "name": "string",
+      "start_date": "date-time",
+      "start_date_int": "int",
+      "treatment_type": "string",
+      "fire_severity": "string",
+      "fire_cover": "string",
+      "firekey": "string",
+      "create_date": "date-time",
+      "update_date": "date-time",
+      "area_ha": "number",
+      "method": "string",
+      "method_comments": "string",
+      "accuracy": "string",
+      "dse_id": "int",
+      "cfa_id": "int",
+      "district_id": "string",
+      "uc_2_date": "date-time",
+      "cause": "string",
+      "lead_agency": "string",
+      "region": "string",
+      "globalid": "string",
+      "geom": "MultiPolygon"
+    }
+  },
+  "test_set": {
+    "n_test_ids": 462,
+    "id_unit": "record (globalid)",
+    "aoi_bounds_epsg3577": [
+      1345869.7,
+      -4240394.4,
+      1606238.4,
+      -4077621.6
+    ],
+    "n_leakage_records": 340504,
+    "leakage_records_by_reason": {
+      "same fire event as a record that intersects the Test AOI": 177561,
+      "intersects the Test AOI": 138255,
+      "same fire event as a test record": 19179,
+      "intersects the Test AOI; same fire event as a test record": 5509
+    }
+  },
+  "after_exclusion": {
+    "n_records": 375689,
+    "n_geometries_repaired": 0,
+    "by_fire_type": [
+      {
+        "firetype": "Burn",
+        "records": 63126,
+        "events": 9267,
+        "first": "1960-61",
+        "last": "2024-25"
+      },
+      {
+        "firetype": "Bushfire",
+        "records": 312186,
+        "events": 4400,
+        "first": "1902-03",
+        "last": "2024-25"
+      },
+      {
+        "firetype": "Other",
+        "records": 159,
+        "events": 57,
+        "first": "2012-13",
+        "last": "2012-13"
+      },
+      {
+        "firetype": "Unknown",
+        "records": 218,
+        "events": 158,
+        "first": "1970-71",
+        "last": "2002-03"
+      }
+    ],
+    "columns": [
+      {
+        "column": "FID",
+        "type": "string (server feature ID)",
+        "null_pct": 0.0,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "fire_history.1 | fire_history.2 | fire_history.3"
+      },
+      {
+        "column": "firetype",
+        "type": "string",
+        "null_pct": 0.0,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "Bushfire | Burn | Other"
+      },
+      {
+        "column": "season",
+        "type": "int",
+        "null_pct": 0.0,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "2025 | 2024 | 2023"
+      },
+      {
+        "column": "fire_no",
+        "type": "string",
+        "null_pct": 0.15,
+        "null_pct_in_scope_bushfires": 0.43,
+        "examples": "20 | 30 | 31"
+      },
+      {
+        "column": "name",
+        "type": "string",
+        "null_pct": 71.03,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "MURRAY GOLDFIELDS 20 - BENWELL - PEARCES | MURRAY GOLDFIELDS 30 - WAANYARRA - WAANY | MURRAY GOLDFIELDS 31 - SPRING GULLY - FU"
+      },
+      {
+        "column": "start_date",
+        "type": "date-time",
+        "null_pct": 1.34,
+        "null_pct_in_scope_bushfires": 0.02,
+        "examples": "2024-10-11T00:00:00 | 2024-11-03T00:00:00 | 2024-11-06T00:00:00"
+      },
+      {
+        "column": "start_date_int",
+        "type": "int",
+        "null_pct": 0.0,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "20241011 | 20241103 | 20241106"
+      },
+      {
+        "column": "treatment_type",
+        "type": "string",
+        "null_pct": 0.39,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "FIRE - NOT A PLANNED BURN ACTIVITY | FUEL REDUCTION | TRADITIONAL OWNER"
+      },
+      {
+        "column": "fire_severity",
+        "type": "string",
+        "null_pct": 0.11,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "BURNT_UNKNOWN | BURNT_3 | BURNT_2P"
+      },
+      {
+        "column": "fire_cover",
+        "type": "string",
+        "null_pct": 0.27,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "70-89 | 50-69 | 30-49"
+      },
+      {
+        "column": "firekey",
+        "type": "string",
+        "null_pct": 9.97,
+        "null_pct_in_scope_bushfires": 0.73,
+        "examples": "W202521020 | W202521030 | W202521031"
+      },
+      {
+        "column": "create_date",
+        "type": "date-time",
+        "null_pct": 79.54,
+        "null_pct_in_scope_bushfires": 4.39,
+        "examples": "2024-10-18T00:00:00 | 2024-11-04T00:00:00 | 2024-11-06T00:00:00"
+      },
+      {
+        "column": "update_date",
+        "type": "date-time",
+        "null_pct": 29.21,
+        "null_pct_in_scope_bushfires": 94.28,
+        "examples": "2024-10-18T00:00:00 | 2024-12-04T00:00:00 | 2024-12-20T00:00:00"
+      },
+      {
+        "column": "area_ha",
+        "type": "number",
+        "null_pct": 0.0,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "6.214833 | 1.676343 | 0.175746"
+      },
+      {
+        "column": "method",
+        "type": "string",
+        "null_pct": 5.08,
+        "null_pct_in_scope_bushfires": 13.74,
+        "examples": "Ground Observation - Unknown | Unknown | Satellite Image - automated interpretati"
+      },
+      {
+        "column": "method_comments",
+        "type": "string",
+        "null_pct": 99.46,
+        "null_pct_in_scope_bushfires": 100.0,
+        "examples": "Actual fire cover 60-90% | Burn cover 80-90% | Fire cover 70-100%"
+      },
+      {
+        "column": "accuracy",
+        "type": "string",
+        "null_pct": 0.48,
+        "null_pct_in_scope_bushfires": 0.41,
+        "examples": "Unknown | Medium - 26m to 100m | High - 25m or less"
+      },
+      {
+        "column": "dse_id",
+        "type": "int",
+        "null_pct": 0.0,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "1000382 | 1000625 | 1000779"
+      },
+      {
+        "column": "cfa_id",
+        "type": "int",
+        "null_pct": 0.08,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "0 | 184088 | 183929"
+      },
+      {
+        "column": "district_id",
+        "type": "string",
+        "null_pct": 79.07,
+        "null_pct_in_scope_bushfires": 3.36,
+        "examples": "Loddon Mallee - Murray Goldfields | Hume - Ovens | Hume - Murrindindi"
+      },
+      {
+        "column": "uc_2_date",
+        "type": "date-time",
+        "null_pct": 99.32,
+        "null_pct_in_scope_bushfires": 100.0,
+        "examples": "2024-10-15T00:00:00 | 2024-11-06T00:00:00 | 2024-11-07T00:00:00"
+      },
+      {
+        "column": "cause",
+        "type": "string",
+        "null_pct": 98.96,
+        "null_pct_in_scope_bushfires": 100.0,
+        "examples": "Unknown | Burning Off, Stubble, Grass, Scrub | Exhaust, Other"
+      },
+      {
+        "column": "lead_agency",
+        "type": "string",
+        "null_pct": 99.35,
+        "null_pct_in_scope_bushfires": 100.0,
+        "examples": "FFMVic | CFA | FRV"
+      },
+      {
+        "column": "region",
+        "type": "string",
+        "null_pct": 99.26,
+        "null_pct_in_scope_bushfires": 100.0,
+        "examples": "Loddon Mallee | Hume | Hume "
+      },
+      {
+        "column": "globalid",
+        "type": "string",
+        "null_pct": 0.0,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "{36DCF974-BDFB-4604-ACBF-AF1B29D6A7A9} | {DE061A9E-B750-4EFA-ABA4-A64734FFE37C} | {0700A47A-7091-4BEC-A86F-0DC0E54BA9BD}"
+      },
+      {
+        "column": "geom",
+        "type": "MultiPolygon",
+        "null_pct": 0.0,
+        "null_pct_in_scope_bushfires": 0.0,
+        "examples": "(not shown)"
+      }
+    ]
+  },
+  "c2_dates": {
+    "end_date_column_tested": "uc_2_date",
+    "all_records": {
+      "n": 375689,
+      "start_date_pct": 98.66,
+      "end_date_pct": 0.68,
+      "start_within_season_pct": 99.86,
+      "n_start_outside_season": 532,
+      "n_with_both_dates": 2568,
+      "n_end_before_start": 36
+    },
+    "in_scope_bushfire_records": {
+      "n": 43503,
+      "start_date_pct": 99.98,
+      "end_date_pct": 0.0,
+      "start_within_season_pct": 100.0,
+      "n_start_outside_season": 0,
+      "n_with_both_dates": 0,
+      "n_end_before_start": 0
+    },
+    "candidate_records": {
+      "n": 41306,
+      "start_date_pct": 100.0,
+      "end_date_pct": 0.0,
+      "start_within_season_pct": 100.0,
+      "n_start_outside_season": 0,
+      "n_with_both_dates": 0,
+      "n_end_before_start": 0
+    },
+    "n_candidates_with_several_start_dates": 2
+  },
+  "filter_waterfall": {
+    "all_records": 716655,
+    "steps": [
+      {
+        "step": "all records",
+        "records_dropped": 0,
+        "records_left": 716655
+      },
+      {
+        "step": "remove test fires",
+        "records_dropped": 462,
+        "records_left": 716193
+      },
+      {
+        "step": "remove leakage exclusions",
+        "records_dropped": 340504,
+        "records_left": 375689
+      },
+      {
+        "step": "bushfire type only",
+        "records_dropped": 63503,
+        "records_left": 312186
+      },
+      {
+        "step": "seasons in scope",
+        "records_dropped": 268683,
+        "records_left": 43503
+      },
+      {
+        "step": "minimum fire area",
+        "records_dropped": 2197,
+        "records_left": 41306
+      }
+    ],
+    "grouping": {
+      "records_grouped": 43503,
+      "events": 1366,
+      "events_with_several_records": 165,
+      "events_dropped_by_area": 1303,
+      "records_in_events_dropped_by_area": 2197,
+      "candidate_events": 63,
+      "records_in_candidates": 41306
+    },
+    "reconciliation": {
+      "test_records": 462,
+      "dropped_records": 674887,
+      "records_in_candidates": 41306
+    }
+  },
+  "candidates": {
+    "n": 63,
+    "total_area_ha": 812102.9,
+    "median_area_ha": 1911.6,
+    "largest_area_ha": 333889.7,
+    "by_season": {
+      "2016-17": 8,
+      "2017-18": 11,
+      "2018-19": 14,
+      "2019-20": 15,
+      "2020-21": 4,
+      "2021-22": 3,
+      "2022-23": 1,
+      "2023-24": 7
+    },
+    "n_with_several_names": 0,
+    "ids_with_several_names": [],
+    "n_same_season_overlapping_pairs": 0,
+    "in_victoria": {
+      "n": 59,
+      "area_ha": 378585.8
+    },
+    "mostly_outside_victoria": {
+      "n": 4,
+      "area_ha": 433517.1,
+      "fires": [
+        {
+          "fire_id": "2019-NK-6ed36a1a302b",
+          "name": "NSW - KNP5",
+          "area_ha": 1372.6,
+          "pct_in_victoria": 0.0
+        },
+        {
+          "fire_id": "2019-W201936034",
+          "name": "UPPER MURRAY 34 - KOSCIUSZKO NATIONAL PARK - POSSUM POINT",
+          "area_ha": 6589.6,
+          "pct_in_victoria": 0.0
+        },
+        {
+          "fire_id": "2020-NK-7ca394a59c61",
+          "name": "Adaminaby Complex (NSW)",
+          "area_ha": 91665.3,
+          "pct_in_victoria": 0.0
+        },
+        {
+          "fire_id": "2020-NK-c12d2827625f",
+          "name": "Dunns Rd (NSW)",
+          "area_ha": 333889.7,
+          "pct_in_victoria": 0.0
+        }
+      ]
+    },
+    "n_partly_outside_victoria": 0
+  },
+  "candidate_bounding_boxes": {
+    "n_reaching_test_aoi": 0,
+    "reaching_test_aoi": [],
+    "min_polygon_distance_to_aoi_km": 3.3,
+    "n_with_other_bushfires": 9,
+    "with_other_bushfires": [
+      {
+        "fire_id": "2018-NK-261d56637df7",
+        "other_bushfires_in_bbox": 1,
+        "other_bushfire_ha_in_bbox": 32.6,
+        "other_bushfire_pct_of_bbox": 0.14
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "other_bushfires_in_bbox": 1,
+        "other_bushfire_ha_in_bbox": 32.4,
+        "other_bushfire_pct_of_bbox": 0.12
+      },
+      {
+        "fire_id": "2020-NK-7ca394a59c61",
+        "other_bushfires_in_bbox": 1,
+        "other_bushfire_ha_in_bbox": 51682.3,
+        "other_bushfire_pct_of_bbox": 22.23
+      },
+      {
+        "fire_id": "2020-NK-c12d2827625f",
+        "other_bushfires_in_bbox": 1,
+        "other_bushfire_ha_in_bbox": 45262.6,
+        "other_bushfire_pct_of_bbox": 6.58
+      },
+      {
+        "fire_id": "2020-W202014018",
+        "other_bushfires_in_bbox": 1,
+        "other_bushfire_ha_in_bbox": 12.5,
+        "other_bushfire_pct_of_bbox": 0.09
+      },
+      {
+        "fire_id": "2020-W202034041",
+        "other_bushfires_in_bbox": 2,
+        "other_bushfire_ha_in_bbox": 24.6,
+        "other_bushfire_pct_of_bbox": 0.01
+      },
+      {
+        "fire_id": "2022-W20221315",
+        "other_bushfires_in_bbox": 1,
+        "other_bushfire_ha_in_bbox": 17.6,
+        "other_bushfire_pct_of_bbox": 0.1
+      },
+      {
+        "fire_id": "2024-W202415104",
+        "other_bushfires_in_bbox": 1,
+        "other_bushfire_ha_in_bbox": 3.5,
+        "other_bushfire_pct_of_bbox": 0.0
+      },
+      {
+        "fire_id": "2024-W202444010",
+        "other_bushfires_in_bbox": 1,
+        "other_bushfire_ha_in_bbox": 0.8,
+        "other_bushfire_pct_of_bbox": 0.01
+      }
+    ]
+  },
+  "in_scope_bushfire_events": {
+    "n": 1366,
+    "median_area_ha": 6.2,
+    "share_of_area_in_candidates_pct": 95.6
+  },
+  "source_area_check": {
+    "n_records": 43503,
+    "source_total_ha": 850895.8,
+    "epsg3577_total_ha": 850868.8,
+    "median_diff_pct": -0.03,
+    "within_1_pct_share": 99.75,
+    "outlier_threshold_pct": 5,
+    "n_outliers": 54,
+    "largest_outlier_ha": 7e-06,
+    "largest_outliers": [
+      {
+        "record_id": "{975CC84F-0B0B-44B0-AE72-9DFA7F49CEBC}",
+        "event_id": "2020-W202022065",
+        "source_ha": 3e-06,
+        "epsg3577_ha": 2e-06,
+        "diff_pct": 20.059958,
+        "diff_ha": 1e-06
+      },
+      {
+        "record_id": "{875D868A-DB31-45C8-95A1-902329B4C8F1}",
+        "event_id": "2020-W202022065",
+        "source_ha": 4e-06,
+        "epsg3577_ha": 4e-06,
+        "diff_pct": 14.06056,
+        "diff_ha": 0.0
+      },
+      {
+        "record_id": "{E53616B6-7579-4415-9FD2-7904D0666E5D}",
+        "event_id": "2020-W202022065",
+        "source_ha": 1e-06,
+        "epsg3577_ha": 1e-06,
+        "diff_pct": 94.502167,
+        "diff_ha": 0.0
+      },
+      {
+        "record_id": "{65A2B403-29D3-4A9C-88FB-66295F801736}",
+        "event_id": "2019-NK-c16b0385386e",
+        "source_ha": 0.0,
+        "epsg3577_ha": 0.0,
+        "diff_pct": -100.0,
+        "diff_ha": 0.0
+      },
+      {
+        "record_id": "{5ECBFE01-E2C5-4947-B56C-42733D9C9A46}",
+        "event_id": "2020-W202022065",
+        "source_ha": 4e-06,
+        "epsg3577_ha": 4e-06,
+        "diff_pct": 13.478784,
+        "diff_ha": 0.0
+      },
+      {
+        "record_id": "{554AB529-3284-4B1B-9F53-4B2293186DB0}",
+        "event_id": "2017-NK-daf08b49fb3e",
+        "source_ha": 5e-06,
+        "epsg3577_ha": 5e-06,
+        "diff_pct": -8.629985,
+        "diff_ha": 0.0
+      },
+      {
+        "record_id": "{54BF94A4-DBCA-4527-90F6-D8563E2AB385}",
+        "event_id": "2017-NK-daf08b49fb3e",
+        "source_ha": 5e-06,
+        "epsg3577_ha": 5e-06,
+        "diff_pct": -8.44012,
+        "diff_ha": 0.0
+      },
+      {
+        "record_id": "{4C3DA524-681D-425D-929E-28693EBFF087}",
+        "event_id": "2020-W202022065",
+        "source_ha": 4e-06,
+        "epsg3577_ha": 4e-06,
+        "diff_pct": -10.246028,
+        "diff_ha": 0.0
+      },
+      {
+        "record_id": "{D515CCB6-C07F-4767-80CD-0D2694A7C802}",
+        "event_id": "2020-W202022065",
+        "source_ha": 0.0,
+        "epsg3577_ha": 0.0,
+        "diff_pct": -100.0,
+        "diff_ha": 0.0
+      },
+      {
+        "record_id": "{508FA2A1-0EC5-4AFC-AFF1-D30C56FDF5BF}",
+        "event_id": "2019-W201915020",
+        "source_ha": 0.0,
+        "epsg3577_ha": 0.0,
+        "diff_pct": -100.0,
+        "diff_ha": 0.0
+      }
+    ]
+  },
+  "source_agency_proxy": [
+    {
+      "agency_id": "CFA ID only",
+      "records": 500,
+      "events": 435,
+      "area_ha": 20092.1
+    },
+    {
+      "agency_id": "DEECA ID only",
+      "records": 42765,
+      "events": 744,
+      "area_ha": 396542.7
+    },
+    {
+      "agency_id": "both IDs",
+      "records": 183,
+      "events": 162,
+      "area_ha": 5831.8
+    },
+    {
+      "agency_id": "no agency ID",
+      "records": 55,
+      "events": 28,
+      "area_ha": 428402.1
+    }
+  ],
+  "planned_burns": {
+    "share_by_season": [
+      {
+        "season": "2016-17",
+        "bushfire_events": 89,
+        "bushfire_ha": 13128.6,
+        "planned_burn_events": 196,
+        "planned_burn_ha": 27268.3,
+        "planned_burn_event_pct": 68.8,
+        "planned_burn_area_pct": 67.5
+      },
+      {
+        "season": "2017-18",
+        "bushfire_events": 160,
+        "bushfire_ha": 37779.7,
+        "planned_burn_events": 242,
+        "planned_burn_ha": 32304.0,
+        "planned_burn_event_pct": 60.2,
+        "planned_burn_area_pct": 46.1
+      },
+      {
+        "season": "2018-19",
+        "bushfire_events": 237,
+        "bushfire_ha": 170468.8,
+        "planned_burn_events": 188,
+        "planned_burn_ha": 44403.3,
+        "planned_burn_event_pct": 44.2,
+        "planned_burn_area_pct": 20.7
+      },
+      {
+        "season": "2019-20",
+        "bushfire_events": 162,
+        "bushfire_ha": 562083.5,
+        "planned_burn_events": 227,
+        "planned_burn_ha": 22605.3,
+        "planned_burn_event_pct": 58.4,
+        "planned_burn_area_pct": 3.9
+      },
+      {
+        "season": "2020-21",
+        "bushfire_events": 123,
+        "bushfire_ha": 9100.7,
+        "planned_burn_events": 346,
+        "planned_burn_ha": 58612.5,
+        "planned_burn_event_pct": 73.8,
+        "planned_burn_area_pct": 86.6
+      },
+      {
+        "season": "2021-22",
+        "bushfire_events": 174,
+        "bushfire_ha": 13367.1,
+        "planned_burn_events": 395,
+        "planned_burn_ha": 38048.2,
+        "planned_burn_event_pct": 69.4,
+        "planned_burn_area_pct": 74.0
+      },
+      {
+        "season": "2022-23",
+        "bushfire_events": 113,
+        "bushfire_ha": 4235.0,
+        "planned_burn_events": 223,
+        "planned_burn_ha": 20247.4,
+        "planned_burn_event_pct": 66.4,
+        "planned_burn_area_pct": 82.7
+      },
+      {
+        "season": "2023-24",
+        "bushfire_events": 308,
+        "bushfire_ha": 39231.4,
+        "planned_burn_events": 493,
+        "planned_burn_ha": 50183.5,
+        "planned_burn_event_pct": 61.5,
+        "planned_burn_area_pct": 56.1
+      }
+    ],
+    "window_days": 30,
+    "n_candidates_with_burns_in_bbox": 1,
+    "n_candidates_with_burns_touching_polygon": 1,
+    "n_burn_candidate_pairs_in_bbox": 1,
+    "max_burn_pct_of_bbox": 0.2,
+    "candidates_with_burns": [
+      {
+        "fire_id": "2021-W202122049",
+        "burns_in_bbox": 1,
+        "burn_ha_in_bbox": 2.7,
+        "burn_pct_of_bbox": 0.2,
+        "burns_touching_polygon": 1
+      }
+    ]
+  },
+  "pytest": {
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0
+  }
+}
