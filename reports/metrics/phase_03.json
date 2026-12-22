@@ -1,6 +1,6 @@
 {
   "phase": 3,
-  "generated_utc": "2026-12-22T12:36:11+00:00",
+  "generated_utc": "2026-12-22T12:44:50+00:00",
   "area_crs": "EPSG:3577",
   "hotspots": {
     "title": "Digital Earth Australia Hotspots",
@@ -409,30 +409,31 @@
   },
   "scenes": {
     "n_dates_considered": 829,
-    "n_accepted": 107,
+    "n_accepted": 105,
     "n_qualifying_by_mask": 350,
-    "n_rejected_by_eye": 14,
+    "n_rejected_by_eye": 20,
     "maturity": {
       "final": 829
     }
   },
   "result": {
     "n_candidates": 59,
-    "n_pairs": 48,
-    "n_dropped": 11,
-    "pairs_area_ha": 238671.8,
-    "dropped_area_ha": 139914.0,
+    "n_pairs": 46,
+    "n_dropped": 13,
+    "pairs_area_ha": 235624.2,
+    "dropped_area_ha": 142961.6,
     "pairs_by_season": {
-      "2016-17": 5,
+      "2016-17": 4,
       "2017-18": 8,
       "2018-19": 8,
-      "2019-20": 12,
+      "2019-20": 11,
       "2020-21": 4,
       "2021-22": 3,
       "2022-23": 1,
       "2023-24": 7
     },
     "dropped_ids": [
+      "2017-NK-1f8d245a4759",
       "2017-W201722017",
       "2017-W201722024",
       "2017-W201722036",
@@ -443,42 +444,42 @@
       "2019-W201944097",
       "2019-W201952027",
       "2019-W201953049",
+      "2020-W201937225",
       "2020-W202037079"
     ],
     "dropped_after_visual_rejection_ids": [
+      "2017-NK-1f8d245a4759",
       "2017-W201722017",
       "2017-W201722024",
       "2018-NK-99cc0c42af1d",
       "2018-W201813013",
+      "2020-W201937225",
       "2020-W202037079"
     ],
     "review_ids": [
-      "2017-NK-1f8d245a4759",
-      "2019-W201934107",
-      "2020-W201937225",
-      "2022-W20221315"
+      "2019-W201934107"
     ],
     "median_pre_days_before_start": 3.0,
     "median_post_days_after_end": 5.0
   },
   "visual_check": {
-    "n_images_inspected": 115,
+    "n_images_inspected": 119,
     "n_by_verdict": {
-      "pass": 94,
-      "reject": 14,
-      "review": 7
+      "pass": 96,
+      "reject": 20,
+      "review": 3
     },
-    "n_fires_with_rejected_image": 14
+    "n_fires_with_rejected_image": 17
   },
   "area_lost": [
     {
       "group": "season",
       "value": "2016-17",
       "candidates": 8,
-      "dropped": 3,
+      "dropped": 4,
       "candidate_area_ha": 9863.9,
-      "dropped_area_ha": 3450.8,
-      "area_lost_pct": 35.0
+      "dropped_area_ha": 4318.8,
+      "area_lost_pct": 43.8
     },
     {
       "group": "season",
@@ -502,10 +503,10 @@
       "group": "season",
       "value": "2019-20",
       "candidates": 13,
-      "dropped": 1,
+      "dropped": 2,
       "candidate_area_ha": 129260.7,
-      "dropped_area_ha": 3509.9,
-      "area_lost_pct": 2.7
+      "dropped_area_ha": 5689.4,
+      "area_lost_pct": 4.4
     },
     {
       "group": "season",
@@ -547,19 +548,19 @@
       "group": "size",
       "value": "500 to 1,000 ha",
       "candidates": 23,
-      "dropped": 3,
+      "dropped": 4,
       "candidate_area_ha": 15695.7,
-      "dropped_area_ha": 2483.5,
-      "area_lost_pct": 15.8
+      "dropped_area_ha": 3351.5,
+      "area_lost_pct": 21.4
     },
     {
       "group": "size",
       "value": "1,000 to 5,000 ha",
       "candidates": 23,
-      "dropped": 4,
+      "dropped": 5,
       "candidate_area_ha": 53491.7,
-      "dropped_area_ha": 10803.3,
-      "area_lost_pct": 20.2
+      "dropped_area_ha": 12982.9,
+      "area_lost_pct": 24.3
     },
     {
       "group": "size",
@@ -583,14 +584,14 @@
       "group": "total",
       "value": "all candidates",
       "candidates": 59,
-      "dropped": 11,
+      "dropped": 13,
       "candidate_area_ha": 378585.8,
-      "dropped_area_ha": 139914.0,
-      "area_lost_pct": 37.0
+      "dropped_area_ha": 142961.6,
+      "area_lost_pct": 37.8
     }
   ],
   "checks_on_saved_images": {
-    "n_pairs_checked": 48,
+    "n_pairs_checked": 46,
     "crs": "EPSG:3577",
     "resolution_m": 20,
     "min_clear_pct_polygon": 91.79,
@@ -602,21 +603,21 @@
     {
       "min_clear_polygon_pct": 80,
       "n_fires_by_mask": 55,
-      "n_fires_after_visual_rejections": 51
+      "n_fires_after_visual_rejections": 50
     },
     {
       "min_clear_polygon_pct": 90,
       "n_fires_by_mask": 53,
-      "n_fires_after_visual_rejections": 48
+      "n_fires_after_visual_rejections": 46
     },
     {
       "min_clear_polygon_pct": 95,
       "n_fires_by_mask": 49,
-      "n_fires_after_visual_rejections": 46
+      "n_fires_after_visual_rejections": 44
     }
   ],
   "disk_bytes": {
-    "imagery": 616494541,
+    "imagery": 627220559,
     "hotspots": 321839035
   },
   "pytest": {

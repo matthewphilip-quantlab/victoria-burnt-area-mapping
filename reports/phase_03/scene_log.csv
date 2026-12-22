@@ -1,6 +1,6 @@
 fire_id,role,date,satellite,tiles,clear_pct_polygon,clear_pct_bbox,decision,reason,days_from_anchor,missing_pct_polygon,cloud_pct_polygon,shadow_pct_polygon,snow_pct_polygon
 2017-NK-1f8d245a4759,pre,2017-01-04,sentinel-2a,54HXE; 54HXF,23.561,31.417,rejected,"polygon 23.56% clear, below 90%; bounding box 31.42% clear, below 80%",29,0.0,30.778,45.661,0.0
-2017-NK-1f8d245a4759,pre,2017-01-11,sentinel-2a,54HXE; 54HXF,100.0,100.0,accepted,closest qualifying date to the anchor,22,0.0,0.0,0.0,0.005
+2017-NK-1f8d245a4759,pre,2017-01-11,sentinel-2a,54HXE; 54HXF,100.0,100.0,rejected,"visual check: pre-fire image already shows this fire's scar: curved burn edges that cut across paddocks already fill both label parts, three weeks before the recorded start",22,0.0,0.0,0.0,0.005
 2017-NK-1f8d245a4759,pre,2017-01-14,sentinel-2a,54HXE; 54HXF,76.674,73.187,rejected,"polygon 76.67% clear, below 90%; bounding box 73.19% clear, below 80%",19,0.0,18.929,4.397,0.0
 2017-NK-1f8d245a4759,post,2017-02-13,sentinel-2a,54HXE; 54HXF,66.419,63.689,rejected,"polygon 66.42% clear, below 90%; bounding box 63.69% clear, below 80%",11,0.0,29.76,3.821,0.0
 2017-NK-1f8d245a4759,post,2017-02-20,sentinel-2a,54HXE; 54HXF,56.192,46.74,rejected,"polygon 56.19% clear, below 90%; bounding box 46.74% clear, below 80%",18,0.0,15.855,27.953,0.0
@@ -412,11 +412,11 @@ fire_id,role,date,satellite,tiles,clear_pct_polygon,clear_pct_bbox,decision,reas
 2020-NK-8ae643b0d1db,post,2020-01-29,sentinel-2a,54HWC,100.0,100.0,rejected,"qualifies, but a qualifying date closer to the anchor is used",25,0.0,0.0,0.0,0.0
 2020-NK-8ae643b0d1db,post,2020-02-03,sentinel-2b,54HWC,0.0,0.009,rejected,"polygon 0.00% clear, below 90%; bounding box 0.01% clear, below 80%",30,0.0,99.698,0.302,0.0
 2020-W201937225,pre,2020-02-02,sentinel-2a,55HDU,16.856,28.4,rejected,"polygon 16.86% clear, below 90%; bounding box 28.40% clear, below 80%",28,0.0,82.825,0.319,0.828
-2020-W201937225,pre,2020-02-07,sentinel-2b,55HDU,100.0,100.0,rejected,"qualifies, but a qualifying date closer to the anchor is used",23,0.0,0.0,0.0,15.481
-2020-W201937225,pre,2020-02-12,sentinel-2a,55HDU,98.647,96.951,rejected,"qualifies, but a qualifying date closer to the anchor is used",18,0.0,0.239,1.114,0.0
+2020-W201937225,pre,2020-02-07,sentinel-2b,55HDU,100.0,100.0,rejected,"visual check: pre-fire image already shows this fire's scar: the same burnt patches along the ridges are visible in the short-wave infrared, 23 days before the recorded start; haze covers the true-colour image",23,0.0,0.0,0.0,15.481
+2020-W201937225,pre,2020-02-12,sentinel-2a,55HDU,98.647,96.951,rejected,"visual check: pre-fire image already shows this fire's scar: the same browned area with the shape of the label, 18 days before the recorded start; a few small clouds do not hide it",18,0.0,0.239,1.114,0.0
 2020-W201937225,pre,2020-02-17,sentinel-2b,55HDU,87.272,88.878,rejected,"polygon 87.27% clear, below 90%",13,0.0,8.184,4.544,0.002
-2020-W201937225,pre,2020-02-22,sentinel-2a,55HDU,98.322,99.214,rejected,"qualifies, but a qualifying date closer to the anchor is used",8,0.0,0.82,0.857,0.0
-2020-W201937225,pre,2020-02-27,sentinel-2b,55HDU,100.0,100.0,accepted,closest qualifying date to the anchor,3,0.0,0.0,0.0,0.0
+2020-W201937225,pre,2020-02-22,sentinel-2a,55HDU,98.322,99.214,rejected,"visual check: pre-fire image already shows this fire's scar: the same browned area with the shape of the label as on 2020-02-27, eight days before the recorded start",8,0.0,0.82,0.857,0.0
+2020-W201937225,pre,2020-02-27,sentinel-2b,55HDU,100.0,100.0,rejected,visual check: pre-fire image already shows this fire's scar: a browned area with the shape of the label is already visible before the recorded start,3,0.0,0.0,0.0,0.0
 2020-W201937225,post,2020-03-03,sentinel-2a,55HDU,97.79,98.385,accepted,closest qualifying date to the anchor,2,0.0,0.0,2.21,0.0
 2020-W201937225,post,2020-03-08,sentinel-2b,55HDU,0.738,1.535,rejected,"polygon 0.74% clear, below 90%; bounding box 1.53% clear, below 80%",7,0.0,99.262,0.0,0.446
 2020-W201937225,post,2020-03-13,sentinel-2a,55HDU,0.0,0.0,rejected,"polygon 0.00% clear, below 90%; bounding box 0.00% clear, below 80%",12,0.007,99.993,0.0,0.0
@@ -630,8 +630,8 @@ fire_id,role,date,satellite,tiles,clear_pct_polygon,clear_pct_bbox,decision,reas
 2022-W20221315,pre,2021-12-09,sentinel-2a,54HVD; 54HWD,16.088,22.298,rejected,"polygon 16.09% clear, below 90%; bounding box 22.30% clear, below 80%",27,0.0,83.555,0.357,0.01
 2022-W20221315,pre,2021-12-19,sentinel-2a,54HVD; 54HWD,8.065,12.967,rejected,"polygon 8.06% clear, below 90%; bounding box 12.97% clear, below 80%",17,0.0,91.866,0.07,0.027
 2022-W20221315,pre,2021-12-24,sentinel-2b,54HVD; 54HWD,100.0,100.0,rejected,"qualifies, but a qualifying date closer to the anchor is used",12,0.0,0.0,0.0,0.154
-2022-W20221315,pre,2021-12-29,sentinel-2a,54HVD; 54HWD,100.0,100.0,rejected,"qualifies, but a qualifying date closer to the anchor is used",7,0.0,0.0,0.0,0.147
-2022-W20221315,pre,2022-01-03,sentinel-2b,54HVD; 54HWD,99.912,99.727,accepted,closest qualifying date to the anchor,2,0.0,0.033,0.055,0.162
+2022-W20221315,pre,2021-12-29,sentinel-2a,54HVD; 54HWD,100.0,100.0,accepted,closest qualifying date to the anchor,7,0.0,0.0,0.0,0.147
+2022-W20221315,pre,2022-01-03,sentinel-2b,54HVD; 54HWD,99.912,99.727,rejected,visual check: pre-fire image already shows this fire's scar: the complete dark scar is already visible two days before the recorded start,2,0.0,0.033,0.055,0.162
 2022-W20221315,post,2022-01-13,sentinel-2b,54HVD; 54HWD,96.569,94.404,accepted,closest qualifying date to the anchor,4,0.0,2.756,0.675,0.144
 2022-W20221315,post,2022-01-18,sentinel-2a,54HVD; 54HWD,9.27,8.16,rejected,"polygon 9.27% clear, below 90%; bounding box 8.16% clear, below 80%",9,0.0,89.611,1.119,0.014
 2022-W20221315,post,2022-01-23,sentinel-2b,54HVD; 54HWD,0.0,0.0,rejected,"polygon 0.00% clear, below 90%; bounding box 0.00% clear, below 80%",14,0.0,100.0,0.0,0.0

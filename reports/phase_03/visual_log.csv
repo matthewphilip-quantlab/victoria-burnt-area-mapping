@@ -1,5 +1,5 @@
 fire_id,role,date,verdict,reason
-2017-NK-1f8d245a4759,pre,2017-01-11,review,"suspect start date: curved burn edges that cut across paddocks already fill both label parts, three weeks before the recorded start"
+2017-NK-1f8d245a4759,pre,2017-01-11,reject,"pre-fire image already shows this fire's scar: curved burn edges that cut across paddocks already fill both label parts, three weeks before the recorded start"
 2017-NK-1f8d245a4759,post,2017-02-23,review,clear image but no new scar: the pattern seen in the pre-fire image has only faded and lightened
 2017-W201722017,pre,2016-11-15,reject,thick cloud covers almost the whole polygon; the mask counted it as clear
 2017-W201722017,post,2016-11-25,pass,clear; complete scar that follows the label outline
@@ -51,7 +51,7 @@ fire_id,role,date,verdict,reason
 2019-W201953051,post,2019-03-19,pass,browned forest matches the label; cloud and shadow at the north-east edge cover about 4% of the polygon; one hot pixel without smoke
 2020-NK-8ae643b0d1db,pre,2019-12-25,pass,clear; intact plantation
 2020-NK-8ae643b0d1db,post,2020-01-09,pass,light haze only; scar in the plantation matches the label with some unburnt blocks
-2020-W201937225,pre,2020-02-27,review,suspect start date: a browned area with the shape of the label is already visible before the recorded start
+2020-W201937225,pre,2020-02-27,reject,pre-fire image already shows this fire's scar: a browned area with the shape of the label is already visible before the recorded start
 2020-W201937225,post,2020-03-03,review,light haze; no new scar: the polygon looks the same as in the pre-fire image
 2020-W202013018,pre,2019-12-20,pass,clear one day before the start date; older pale scars lie mostly outside the label
 2020-W202013018,post,2019-12-25,pass,clear; complete scar that follows the label
@@ -83,8 +83,8 @@ fire_id,role,date,verdict,reason
 2021-W202122016,post,2020-11-24,pass,"clear; scar fills the label and runs slightly past its western and eastern edges, so the label is drawn roughly"
 2021-W202122049,pre,2021-03-17,pass,clear one day before the start date; no scar
 2021-W202122049,post,2021-03-19,pass,clear one day after the end date; complete scar that follows the label; no smoke or flames
-2022-W20221315,pre,2022-01-03,review,suspect start date: the complete dark scar of this fire is already visible two days before the recorded start
-2022-W20221315,post,2022-01-13,review,no new scar: same extent as in the pre-fire image; small clouds cover about 5% of the polygon
+2022-W20221315,pre,2022-01-03,reject,pre-fire image already shows this fire's scar: the complete dark scar is already visible two days before the recorded start
+2022-W20221315,post,2022-01-13,pass,"judged against the replacement pre-fire image: complete new scar that follows the label; small clouds and shadows cover 5 to 9% of the polygon (5% by brightness outline, which misses part of one shadow; 9% if the whole area around that shadow is counted)"
 2022-W20222243,pre,2021-12-04,pass,one small cloud shadow inside the polygon and thin cloud outside; no scar
 2022-W20222243,post,2021-12-24,pass,clear; complete scar that follows the label
 2022-W20222249,pre,2021-12-29,pass,clear; no scar
@@ -114,3 +114,7 @@ fire_id,role,date,verdict,reason
 2023-W202338047,post,2023-03-03,pass,"replacement: clear; complete scar that matches the label; no smoke or flames"
 2024-W202415104,post,2024-03-30,pass,"replacement: clear with tiny gaps in terrain shadow; complete scar including the detached south-eastern parts"
 2024-W202422048,pre,2023-11-09,pass,"replacement: clear; no scar"
+2020-W201937225,pre,2020-02-22,reject,"pre-fire image already shows this fire's scar: the same browned area with the shape of the label as on 2020-02-27, eight days before the recorded start"
+2020-W201937225,pre,2020-02-12,reject,"pre-fire image already shows this fire's scar: the same browned area with the shape of the label, 18 days before the recorded start; a few small clouds do not hide it"
+2020-W201937225,pre,2020-02-07,reject,"pre-fire image already shows this fire's scar: the same burnt patches along the ridges are visible in the short-wave infrared, 23 days before the recorded start; haze covers the true-colour image"
+2022-W20221315,pre,2021-12-29,pass,replacement: clear; no scar
