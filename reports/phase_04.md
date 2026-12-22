@@ -117,7 +117,7 @@ Each pixel is counted under the first reason that applies: grey zone, no data, c
 
 None. Where C7 and C8 leave room, these readings were used:
 
-1. **Pieces of test fires in the ignore mask.** Some leakage-excluded records belong to the same fire event as a test record but are not test records themselves. C7 allows leakage-excluded records and forbids test fire records, so these pieces are used and every record with a test ID is removed first. A stricter reading would leave them out. Only the 11 training fires of 2019–20 could change. No count is given, because it would describe the pieces of test fires.
+1. **Pieces of test fires in the ignore mask.** Some leakage-excluded records belong to the same fire event as a test record but are not test records themselves. C7 allows leakage-excluded records and forbids test fire records, so these pieces are used and every record with a test ID is removed first. **Decision (Philip, 2026-12-23): keep as built.** A stricter reading would have left them out. Only the 11 training fires of 2019–20 are affected by this choice. No count is given, because it would describe the pieces of test fires.
 2. The grey zone follows the edges of the fire's own polygon, not those of other burns in the box.
 3. All recorded fire types, planned burns included, count as other burnt land. None is ever a positive label.
 4. The bounding box for the 5 km rule is the image grid of the fire, which is the polygon box snapped outward to whole pixels.
@@ -129,7 +129,6 @@ Added beyond the task list: `label_slits.csv`, `residual_cloud.csv` and `dnbr_me
 
 **For Philip to decide**
 
-- **Test-fire pieces in the ignore mask:** is reading 1 above what C7 means? If not, it needs one filter and a rebuild.
 - **Slits:** should holes narrower than a set width be left out of the grey zone? As written, "every polygon edge, including holes" costs `2020-W202014018` 12,466 burnt pixels and `2018-W201834088` 2,846, equal to 9.3% and 31.5% of the burnt pixels they have left (`reports/phase_04/label_slits.csv`). The slits look like digitising gaps, not unburnt ground.
 - **The 13 `review` fires:** keep all of them for Phase 5, or correct or exclude some? The three scars that run past the label put wrong labels into the unburnt class.
 
