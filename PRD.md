@@ -236,6 +236,11 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 ### C5. Victoria-only rule
 - A candidate fire must have at least 50% of its area (EPSG:3577) inside Victoria, defined as the union of the Vicmap LGA polygons. Other fires are dropped and logged.
 
+### C6. Qualifying image rule
+- One image is one acquisition date, with all Sentinel-2 tiles from that date mosaicked. It qualifies when at least 90% of pixels inside the fire polygon and at least 80% of pixels inside its bounding box are clear. Missing pixels, cloud and cloud shadow count as not clear, using the DEA cloud mask.
+- Pre-fire: the latest qualifying date before the start date. Post-fire: the earliest qualifying date after the C2 end date. Both stay within the 30-day windows.
+- A date that fails the visual check (for example smoke the mask missed) is rejected with a reason, and the next qualifying date is used. If none is left, the fire is dropped and logged.
+
 ## Decision log
 
 Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; two items stay open until their phase.
@@ -255,6 +260,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C3 Sentinel-2 season range | Fire seasons 2016–17 to 2023–24, confirmed against DEA STAC | Phase 3 |
 | C4 Area CRS | EPSG:3577 for every hectare figure | Phase 4 |
 | C5 Victoria-only rule | At least 50% of the fire's area inside Victoria | Phase 2 |
+| C6 Qualifying image | At least 90% clear inside the polygon and 80% inside the bounding box, one acquisition date per image | Phase 3 |
 
 **Still open**
 
