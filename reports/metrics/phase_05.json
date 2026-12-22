@@ -1,0 +1,279 @@
+{
+  "phase": 5,
+  "generated_utc": "2026-12-22T14:04:53+00:00",
+  "area_crs": "EPSG:3577",
+  "hectares_cover": "valid pixels only (label 0 or 1), 0.04 ha per pixel",
+  "n_fires": 45,
+  "n_valid_pixels": 13867536,
+  "search": {
+    "min": -0.2,
+    "max": 0.8,
+    "step": 0.01,
+    "n_thresholds": 101
+  },
+  "fold_thresholds": {
+    "by_fold": {
+      "1": 0.07,
+      "2": 0.08,
+      "3": 0.07,
+      "4": 0.08,
+      "5": 0.08
+    },
+    "min": 0.07,
+    "max": 0.08,
+    "range": 0.01,
+    "std": 0.0055
+  },
+  "validation": {
+    "n_fires": 45,
+    "mean_iou": 0.8227,
+    "median_iou": 0.8683,
+    "lowest_iou": 0.3424,
+    "lowest_iou_fire": "2017-W201722025",
+    "highest_iou": 0.9999,
+    "highest_iou_fire": "2021-W202122049",
+    "mean_f1": 0.8911,
+    "mean_precision": 0.8975,
+    "mean_recall": 0.9171,
+    "median_abs_difference_pct": 7.7,
+    "pooled": {
+      "n_fires": 45,
+      "iou": 0.7354,
+      "f1": 0.8475,
+      "precision": 0.7678,
+      "recall": 0.9457,
+      "label_ha": 208587.6,
+      "predicted_ha": 256928.7,
+      "difference_ha": 48341.1,
+      "difference_pct": 23.2
+    },
+    "mean_iou_by_fold": {
+      "1": 0.8076,
+      "2": 0.8786,
+      "3": 0.8288,
+      "4": 0.7404,
+      "5": 0.8582
+    },
+    "pooled_without_dominant_fire": {
+      "left_out": [
+        "2020-W202034041"
+      ],
+      "n_fires": 44,
+      "iou": 0.698,
+      "f1": 0.8222,
+      "precision": 0.7307,
+      "recall": 0.9398,
+      "label_ha": 114523.2,
+      "predicted_ha": 147286.2,
+      "difference_ha": 32762.9,
+      "difference_pct": 28.6
+    },
+    "mean_iou_without_review_fires": 0.8748,
+    "mean_iou_review_fires_only": 0.6946,
+    "n_review_fires": 13,
+    "fires_above_suspicious_iou": [
+      "2017-W201722023",
+      "2018-W201813035",
+      "2018-W201822037",
+      "2018-W201822052",
+      "2019-W201922051",
+      "2020-W202013018",
+      "2020-W202022070",
+      "2021-W202122049",
+      "2022-W20222249",
+      "2024-W202444010"
+    ]
+  },
+  "references": {
+    "dnbr_above_0.10": {
+      "n_fires": 45,
+      "mean_iou": 0.8179,
+      "median_iou": 0.8703,
+      "lowest_iou": 0.2028,
+      "lowest_iou_fire": "2022-W20222243",
+      "highest_iou": 0.9999,
+      "highest_iou_fire": "2021-W202122049",
+      "mean_f1": 0.8847,
+      "mean_precision": 0.9227,
+      "mean_recall": 0.8871,
+      "median_abs_difference_pct": 6.6,
+      "pooled": {
+        "n_fires": 45,
+        "iou": 0.775,
+        "f1": 0.8732,
+        "precision": 0.828,
+        "recall": 0.9236,
+        "label_ha": 208587.6,
+        "predicted_ha": 232668.8,
+        "difference_ha": 24081.2,
+        "difference_pct": 11.5
+      },
+      "pooled_without_dominant_fire": {
+        "n_fires": 44,
+        "iou": 0.7383,
+        "f1": 0.8494,
+        "precision": 0.7906,
+        "recall": 0.9177,
+        "label_ha": 114523.2,
+        "predicted_ha": 132925.8,
+        "difference_ha": 18402.6,
+        "difference_pct": 16.1
+      },
+      "mean_iou_without_review_fires": 0.877,
+      "n_fires_where_baseline_iou_is_higher": 21,
+      "fires_where_baseline_iou_is_not_higher": [
+        "2017-W201722023",
+        "2017-W201722025",
+        "2018-W201813035",
+        "2018-W201834066",
+        "2018-W201837050",
+        "2019-W201944040",
+        "2019-W201944079",
+        "2019-W201947126",
+        "2020-W202014015",
+        "2020-W202014017",
+        "2020-W202014018",
+        "2020-W202015031",
+        "2020-W202022070",
+        "2020-W202034041",
+        "2021-W202113008",
+        "2021-W202113009",
+        "2021-W202122049",
+        "2022-W20221315",
+        "2024-W202413020",
+        "2024-W202413021",
+        "2024-W202415104",
+        "2024-W202422032",
+        "2024-W202422048",
+        "2024-W202444010"
+      ]
+    },
+    "dnbr_above_0.27": {
+      "n_fires": 45,
+      "mean_iou": 0.5298,
+      "median_iou": 0.5582,
+      "lowest_iou": 0.0002,
+      "lowest_iou_fire": "2017-W201722031",
+      "highest_iou": 0.9794,
+      "highest_iou_fire": "2024-W202444010",
+      "mean_f1": 0.6391,
+      "mean_precision": 0.9783,
+      "mean_recall": 0.5356,
+      "median_abs_difference_pct": 40.4,
+      "pooled": {
+        "n_fires": 45,
+        "iou": 0.6402,
+        "f1": 0.7806,
+        "precision": 0.9728,
+        "recall": 0.6519,
+        "label_ha": 208587.6,
+        "predicted_ha": 139775.6,
+        "difference_ha": -68812.0,
+        "difference_pct": -33.0
+      },
+      "pooled_without_dominant_fire": {
+        "n_fires": 44,
+        "iou": 0.6483,
+        "f1": 0.7866,
+        "precision": 0.9762,
+        "recall": 0.6587,
+        "label_ha": 114523.2,
+        "predicted_ha": 77274.3,
+        "difference_ha": -37248.9,
+        "difference_pct": -32.5
+      },
+      "mean_iou_without_review_fires": 0.585,
+      "n_fires_where_baseline_iou_is_higher": 39,
+      "fires_where_baseline_iou_is_not_higher": [
+        "2017-W201722025",
+        "2019-W201944040",
+        "2020-W202014015",
+        "2022-W20221315",
+        "2024-W202415104",
+        "2024-W202422032"
+      ]
+    },
+    "everything_burnt": {
+      "n_fires": 45,
+      "mean_iou": 0.4195,
+      "median_iou": 0.4404,
+      "lowest_iou": 0.1347,
+      "lowest_iou_fire": "2018-NK-261d56637df7",
+      "highest_iou": 0.677,
+      "highest_iou_fire": "2020-NK-8ae643b0d1db",
+      "mean_f1": 0.58,
+      "mean_precision": 0.4195,
+      "mean_recall": 1.0,
+      "median_abs_difference_pct": 127.1,
+      "pooled": {
+        "n_fires": 45,
+        "iou": 0.376,
+        "f1": 0.5465,
+        "precision": 0.376,
+        "recall": 1.0,
+        "label_ha": 208587.6,
+        "predicted_ha": 554701.4,
+        "difference_ha": 346113.8,
+        "difference_pct": 165.9
+      },
+      "pooled_without_dominant_fire": {
+        "n_fires": 44,
+        "iou": 0.3538,
+        "f1": 0.5227,
+        "precision": 0.3538,
+        "recall": 1.0,
+        "label_ha": 114523.2,
+        "predicted_ha": 323657.4,
+        "difference_ha": 209134.2,
+        "difference_pct": 182.6
+      },
+      "mean_iou_without_review_fires": 0.4332,
+      "n_fires_where_baseline_iou_is_higher": 44,
+      "fires_where_baseline_iou_is_not_higher": [
+        "2022-W20222243"
+      ]
+    }
+  },
+  "frozen_baseline_for_phase_8": {
+    "rule": "a valid pixel is burnt when dNBR is above the threshold",
+    "threshold": 0.07,
+    "tuned_on_n_fires": 45,
+    "tuning_mean_iou": 0.8276,
+    "note": "tuning_mean_iou is not a validation score"
+  },
+  "error_review": {
+    "lowest_iou": [
+      "2017-W201722025",
+      "2022-W20222243",
+      "2024-W202415104",
+      "2017-W201722031",
+      "2020-W202014018"
+    ],
+    "low_dnbr_difference": [
+      "2017-W201722031",
+      "2019-W201915122",
+      "2022-W20222243"
+    ]
+  },
+  "high_iou_check": {
+    "largest_recount_difference": 0.0,
+    "n_above_suspicious_iou": 10,
+    "traced_ids": [
+      "2018-W201822037",
+      "2018-W201822052",
+      "2019-W201922051",
+      "2021-W202122049",
+      "2024-W202422032"
+    ],
+    "n_above_suspicious_iou_not_traced": 6,
+    "mean_iou_without_traced_fires": 0.8021,
+    "n_fires_without_traced_fires": 40,
+    "mean_iou_with_grey_zone": 0.7899
+  },
+  "pytest": {
+    "total": 164,
+    "passed": 164,
+    "failed": 0,
+    "skipped": 0
+  }
+}

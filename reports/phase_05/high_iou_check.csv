@@ -1,0 +1,46 @@
+fire_id,iou,recount_iou,iou_with_grey_zone,ignored_pct,ignored_pct_not_grey_zone,dnbr_burnt_p1,dnbr_unburnt_p99,edges_on_grid_pct,traced_from_raster,label_method
+2021-W202122049,0.9999,0.9999,0.9689,20.8,0.3,0.216,0.034,100.0,True,Satellite Image - manual interpretation
+2018-W201822037,0.9994,0.9994,0.956,16.0,0.0,0.122,0.017,100.0,True,Satellite Image - unknown method
+2019-W201922051,0.9988,0.9988,0.904,21.8,0.0,0.099,0.036,100.0,True,Satellite Image - manual interpretation
+2018-W201822052,0.995,0.995,0.9571,8.2,0.0,0.108,0.041,99.7,True,Satellite Image - unknown method
+2024-W202444010,0.9845,0.9845,0.9538,40.7,36.4,0.177,0.088,2.7,False,Air Observation - visual interpretation
+2020-W202013018,0.9842,0.9842,0.9487,7.9,0.0,0.065,0.046,3.3,False,Aerial Photograph Interpretation Unknown
+2022-W20222249,0.9835,0.9835,0.9365,11.8,0.0,0.068,0.018,5.2,False,Firescan or Linescan
+2017-W201722023,0.9833,0.9833,0.8716,23.4,0.3,0.141,0.068,4.1,False,Satellite Image - unknown method
+2020-W202022070,0.9761,0.9761,0.9404,40.4,34.8,0.089,0.082,4.0,False,Ground Observation - GPS Tracked
+2018-W201813035,0.9569,0.9569,0.9092,11.1,0.0,0.114,0.276,4.2,False,Aerial Photograph Interpretation Unknown
+2024-W202413020,0.9474,0.9474,0.926,8.0,0.0,0.059,0.138,2.4,False,Satellite Image - manual interpretation
+2024-W202422032,0.9468,0.9468,0.8634,27.2,0.0,0.231,0.081,96.5,True,Satellite Image - manual interpretation
+2018-W201834066,0.9416,0.9416,0.8952,10.2,0.0,0.07,0.097,4.4,False,Air Observation - Unknown; Unknown
+2020-W202015031,0.9408,0.9408,0.8628,9.0,2.5,0.072,0.083,2.9,False,Observation from AIG platform
+2019-W201944079,0.932,0.932,0.9036,5.6,0.1,0.066,0.122,4.0,False,not recorded
+2021-W202113009,0.9248,0.9248,0.9046,4.8,0.0,0.037,0.109,4.8,False,Air Observation - visual interpretation
+2017-W201744035,0.9092,0.9092,0.8339,15.1,1.4,0.001,0.046,2.6,False,Aerial Photograph Interpretation Unknown
+2019-W201944040,0.9061,0.9061,0.8933,3.8,0.1,0.056,0.248,11.5,False,not recorded
+2020-W202015030,0.9022,0.9022,0.8745,6.3,0.0,-0.009,0.109,5.1,False,Unknown
+2019-W201947086,0.8994,0.8994,0.8438,10.1,4.3,0.009,0.073,0.7,False,not recorded
+2023-W202338047,0.8927,0.8927,0.8655,8.8,0.0,0.005,0.084,3.1,False,Satellite Image - manual interpretation
+2020-NK-8ae643b0d1db,0.8921,0.8921,0.8582,8.7,0.0,0.04,0.178,5.1,False,Air Observation - visual interpretation
+2020-W202034020,0.8683,0.8683,0.8194,10.2,0.0,-0.012,0.142,3.5,False,Firescan or Linescan
+2024-W202413021,0.8673,0.8673,0.8402,6.1,0.0,0.011,0.103,3.1,False,Satellite Image - manual interpretation
+2020-W202022069,0.867,0.867,0.8287,7.4,0.4,-0.014,0.032,2.9,False,Ground Observation - GPS Tracked
+2020-W202014017,0.8619,0.8619,0.8501,5.8,1.0,0.106,0.278,3.9,False,not recorded
+2021-W202113008,0.8534,0.8534,0.8254,6.3,0.2,0.07,0.279,4.4,False,Air Observation - visual interpretation; Firescan or Linescan
+2021-W202122016,0.8529,0.8529,0.8209,8.3,0.0,0.023,0.224,3.5,False,not recorded
+2024-W202415099,0.8499,0.8499,0.8166,7.3,0.0,0.029,0.137,2.5,False,Satellite Image - manual interpretation
+2020-W202034041,0.7859,0.7859,0.7767,15.3,13.7,-0.002,0.295,4.9,False,Satellite Image - automated interpretation
+2019-W201953051,0.7841,0.7841,0.7377,17.8,4.2,0.005,0.152,3.5,False,not recorded
+2019-W201947126,0.7813,0.7813,0.7453,10.0,0.3,-0.003,0.177,2.4,False,GPS Collected Data
+2022-W20221315,0.7714,0.7714,0.7561,15.0,10.8,0.037,0.176,3.6,False,Satellite Image - manual interpretation
+2018-W201844056,0.7597,0.7597,0.7318,15.1,8.5,-0.046,0.159,0.4,False,Aerial Photograph Interpretation Unknown; Firescan or Linescan
+2018-W201837050,0.7522,0.7522,0.7302,21.8,13.2,0.08,0.403,5.7,False,Unknown
+2020-W202014015,0.7511,0.7511,0.7336,9.5,0.0,0.151,0.385,4.2,False,not recorded
+2024-W202422048,0.687,0.687,0.6685,9.8,0.0,0.133,0.209,4.2,False,Satellite Image - manual interpretation
+2018-NK-261d56637df7,0.6457,0.6457,0.6184,2.8,0.3,-0.056,0.142,4.1,False,Firescan or Linescan
+2018-W201834088,0.6271,0.6271,0.6049,25.8,6.4,-0.043,0.022,33.7,False,Satellite Image - automated interpretation; Satellite Image - unknown method
+2019-W201915122,0.596,0.596,0.5875,5.4,0.3,-0.06,0.084,3.6,False,Air Observation - visual interpretation
+2020-W202014018,0.5886,0.5886,0.6095,8.9,0.5,0.115,0.368,2.1,False,not recorded
+2017-W201722031,0.459,0.459,0.4702,12.2,0.0,-0.002,0.039,4.2,False,Satellite Image - unknown method
+2024-W202415104,0.4153,0.4153,0.4203,2.9,0.3,0.019,0.295,2.0,False,Satellite Image - manual interpretation
+2022-W20222243,0.3589,0.3589,0.3291,15.9,1.9,-0.044,0.103,3.0,False,Firescan or Linescan
+2017-W201722025,0.3424,0.3424,0.3519,5.2,0.0,0.115,0.189,3.9,False,Unknown

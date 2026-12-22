@@ -64,6 +64,24 @@ folds:
   n_folds: 5
   group_distance_m: 5000                   # fires whose bounding boxes are this close share a fold
 
+# dNBR baseline (FR-5, C9): a valid pixel is burnt when dNBR is above the threshold
+baseline:
+  threshold_min: -0.20                     # search range, both ends included
+  threshold_max: 0.80
+  threshold_step: 0.01
+  tie_tolerance: 1.0e-12                   # mean IoUs this close are equal (rounding only); the lowest threshold wins
+  # Untuned references. Low severity starts at +100 and moderate-low severity at +270 (dNBR x 1,000) in table LA-2,
+  # page LA-38, of Key and Benson (2006), Landscape Assessment, USDA Forest Service RMRS-GTR-164-CD.
+  reference_thresholds: [0.10, 0.27]
+  pooled_without: [2020-W202034041]        # pooled scores are also given without this fire (45% of the burnt pixels)
+  n_lowest_iou: 5                          # fires shown in the error review, next to the fires with a low dNBR difference
+  suspicious_iou: 0.95                     # a score above this is investigated before it is reported
+  # Investigation: a label whose edges are whole multiples of 10 m was traced from a 10 m satellite raster
+  label_method_column: method              # Fire History column that says how a polygon was mapped
+  traced_edge_m: 10
+  traced_edge_tolerance_m: 0.2
+  traced_min_share_pct: 90                 # share of a label's edges that must fit
+
 # Phase 4 alignment check. Information only: no fire is dropped and nothing is tuned with these values.
 alignment:
   slit_width_m: 10                         # holes in a label narrower than this are counted as slits

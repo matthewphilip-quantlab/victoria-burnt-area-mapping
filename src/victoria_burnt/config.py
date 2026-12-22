@@ -94,6 +94,26 @@ class FoldSpec:
 
 
 @dataclass(frozen=True)
+class BaselineSpec:
+    threshold_min: float
+    threshold_max: float
+    threshold_step: float
+    tie_tolerance: float
+    reference_thresholds: list
+    pooled_without: list
+    n_lowest_iou: int
+    suspicious_iou: float
+    label_method_column: str
+    traced_edge_m: int
+    traced_edge_tolerance_m: float
+    traced_min_share_pct: int
+
+    def __post_init__(self) -> None:
+        if not (self.threshold_min < self.threshold_max and self.threshold_step > 0):
+            raise ConfigError("baseline: the threshold range must rise and the step must be positive")
+
+
+@dataclass(frozen=True)
 class AlignmentSpec:
     slit_width_m: int
     low_dnbr_difference: float
@@ -271,6 +291,7 @@ class Config:
     other_burnt_lookback_days: int
     features: FeatureSpec
     folds: FoldSpec
+    baseline: BaselineSpec
     alignment: AlignmentSpec
     area_crs: str
     fire_seasons: FireSeasons

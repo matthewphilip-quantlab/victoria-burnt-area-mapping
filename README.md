@@ -59,6 +59,15 @@ Each fire has a folder `data/processed/<fire_id>/` with two rasters on the same 
 
 Ignored pixels are never used for training or metrics: cloud and shadow with a 100 m buffer, snow, water before the fire, a 40 m grey zone on each side of the label edge, and land that another recorded fire or planned burn burnt in the same period. The label outline of every fire was checked by eye against its image. The verdicts are in [reports/phase_04/alignment_check.csv](reports/phase_04/alignment_check.csv).
 
+**Run the dNBR baseline.** This tunes and validates the threshold on the five folds in about a minute, then checks the scores that look too good:
+
+```bash
+python scripts/run_phase_05.py --step baseline
+python scripts/run_phase_05.py --step check
+```
+
+The baseline reaches a mean per-fire validation IoU of 0.823 over 45 fires. The final rule, dNBR above 0.07, is frozen for Phase 8. See [reports/phase_05.md](reports/phase_05.md).
+
 **Data is not committed.** `data/raw`, `data/interim` and `data/processed` are git-ignored, as are rasters (`*.tif`, `*.nc`, `*.zarr`). Later phases download and build the data with scripts in this repo.
 
 **Locked test set.** East Gippsland 2019–20 stays locked until Phase 8. Any code that touches it calls `victoria_burnt.config.assert_test_unlocked(phase)` first.
@@ -72,6 +81,7 @@ Labels are always loaded with `victoria_burnt.labels.load_labels()`, which remov
 - **The fires that were lost are not a random sample.** 14 of 59 candidate fires, 38.5% of the candidate area, have no usable image pair, mostly because of cloud. In 2018–19 the loss is 78.6% of the area. See [reports/phase_03.md](reports/phase_03.md).
 - **One fire dominates.** `2020-W202034041` holds 45% of the remaining area.
 - **Labels are not perfect.** In some grass fires the scar runs past the mapped outline, and some missed cloud and shadow remains in the valid pixels. See [reports/phase_04.md](reports/phase_04.md).
+- **Some labels are not independent of the imagery.** Five fire outlines were traced from a 10 m satellite raster, and four of them give the four highest baseline scores. Without these five the baseline's mean IoU is 0.802. See [reports/phase_05.md](reports/phase_05.md).
 
 ## Data sources and attribution
 
