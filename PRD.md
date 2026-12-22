@@ -72,6 +72,7 @@ All data sources are free. Victorian labels are licensed CC BY 4.0 and must be a
 | [DEA data and products](https://ga.gov.au/scientific-topics/dea/dea-data-and-products) | Landsat and Sentinel-2 imagery calibrated for Australian conditions | Pre- and post-fire imagery |
 | [DEA Bushfire Burnt Area NRT](https://www.dea.ga.gov.au/products/dea-bushfire-burnt-area-near-real-time-services) | Official burnt area product | Model benchmark in Phase 8 |
 | [Sen2Fire](https://zenodo.org/records/10881058) (optional) | 2,466 Sentinel-2 13-band patches, active fire in NSW 2019–20, 6.3 GB | Warm-up only, not a project label |
+| [DEA Hotspots](https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/) (Geoscience Australia, CC BY 4.0) | Satellite active-fire detections since 2002 | Estimating fire end dates for the post-fire image window (C2) |
 
 **Key notes on the Victorian labels**
 
@@ -214,11 +215,12 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - Test fires: all bushfire polygons from the DataVic Fire History dataset for the 2019–20 fire season whose geometry intersects the East Gippsland Shire boundary, including fires only partly inside it. Evaluation is clipped to the Test AOI.
 - Test AOI: the bounding box of these test polygons, expanded by a 5 km buffer.
 - Leakage rule: any training fire whose polygon intersects the Test AOI is excluded from training and validation. Excluded fires are listed in the phase report with their IDs and the reason.
+- Evaluation labels: test fires are identified at record level. In Phase 8, the positive label inside the Test AOI is the union of all 2019–20 bushfire records that intersect the AOI, clipped to it, including pieces that do not touch the shire. Other fires are not counted as unburnt by mistake.
 
 ### C2. Imagery date windows (30-day rule)
 
 - Pre-fire image: acquired no more than 30 days before the fire start date.
-- Post-fire image: acquired no more than 30 days after the fire end date. If no end date is available, the fire start date is the anchor instead.
+- Post-fire image: the first qualifying image after the fire end date, and no more than 30 days after it. Fire History has no end date for in-scope bushfires, so the end date is estimated as the date of the last MODIS or VIIRS detection in DEA Hotspots inside the fire polygon plus a 1 km buffer, counting from the start date and stopping at the first gap of more than 14 days. If a fire has no detections, the start date is the anchor and the fire is flagged. The same rule applies to the test fires in Phase 8.
 - The available date columns in Fire History (start, end, and their completeness) are verified in Phase 2, and the result is recorded in the Decision log.
 
 ### C3. Sentinel-2 temporal range
@@ -230,6 +232,9 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 
 - All area calculations (hectares) use EPSG:3577 (GDA94 / Australian Albers, equal-area).
 - Data may be processed in other CRSs, but geometries and rasters are reprojected to EPSG:3577 before any area is computed. Reports state the CRS used for every area figure.
+
+### C5. Victoria-only rule
+- A candidate fire must have at least 50% of its area (EPSG:3577) inside Victoria, defined as the union of the Vicmap LGA polygons. Other fires are dropped and logged.
 
 ## Decision log
 
@@ -245,9 +250,11 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | Language | README, PRD and code comments in English | Phase 1 |
 | Repo name | `victoria-burnt-area-mapping` | Phase 1 |
 | C1 Test area and leakage rule | 2019–20 bushfires intersecting East Gippsland Shire; AOI = bounding box + 5 km; training fires touching the AOI excluded and listed | Phase 2 |
-| C2 30-day anchors | Pre: within 30 days before start date. Post: within 30 days after end date (start date if no end date) | Phase 3 |
+| C1 Evaluation labels | All 2019–20 bushfire records inside the Test AOI count as burnt in Phase 8 | Phase 8 |
+| C2 30-day anchors | Pre: within 30 days before start date. Post: within 30 days after the end date estimated from DEA Hotspots (start date if no detections). Phase 2 found 0% end dates for in-scope bushfires | Phase 3 |
 | C3 Sentinel-2 season range | Fire seasons 2016–17 to 2023–24, confirmed against DEA STAC | Phase 3 |
 | C4 Area CRS | EPSG:3577 for every hectare figure | Phase 4 |
+| C5 Victoria-only rule | At least 50% of the fire's area inside Victoria | Phase 2 |
 
 **Still open**
 
