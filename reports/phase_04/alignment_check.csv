@@ -1,0 +1,46 @@
+fire_id,verdict,reason
+2017-W201722023,pass,scar and unburnt islands match the outline; two false cloud patches at the eastern edge are ignored
+2017-W201722025,review,scar runs past the label: a burnt strip and tongue in the notch south of the main scar are used as unburnt
+2017-W201722031,pass,bright sandy scar matches the outline and its islands; the change in dNBR is weak
+2017-W201744035,pass,patchy forest scar stops at the outline; gaps in terrain shadow are ignored as no data
+2018-NK-261d56637df7,review,missed cloud and shadow in the south-west of the box are used as unburnt; dark patches outside the label also look burnt but have no matching record
+2018-W201813035,review,"scar runs past the label at the eastern spur and the south-western edge, so burnt ground is used as unburnt"
+2018-W201822037,pass,striped scar stays inside the outline
+2018-W201822052,pass,all arms of the scar match the outline
+2018-W201834066,pass,grass and forest scar match the outline
+2018-W201834088,review,"wrong mask: hairline slits inside the label count as edges, so the grey zone covers much burnt ground; outline and scar agree"
+2018-W201837050,pass,weak but even browning stops at the outline; the image edge is ignored as no data
+2018-W201844056,pass,"scar matches the outline; clear ground along the eastern edge is masked as cloud, which costs pixels but gives no wrong labels"
+2019-W201915122,review,a paddock on the northern edge changed strongly on both sides of the outline; whether its outer half burnt cannot be told from the images
+2019-W201922051,pass,patchy dune scar stays inside the outline
+2019-W201944040,pass,scar matches the outline and the unburnt island
+2019-W201944079,pass,"scar matches the outline, spot fires included"
+2019-W201947086,pass,scar matches the outline; the reservoir is ignored as water; a cloud patch in the north-east lies over clear ground
+2019-W201947126,pass,scar matches the outline
+2019-W201953051,review,parts of the cloud shadows at the north-east edge and one shadow at the eastern box edge are not masked
+2020-NK-8ae643b0d1db,pass,plantation scar lies inside the outline; the label includes some unburnt blocks
+2020-W202013018,pass,scar matches the outline; one small dark spot beside the unburnt island has a normal dNBR
+2020-W202014015,pass,scar matches the outline; paddocks to the south-west dried out but show no scar
+2020-W202014017,pass,scar matches the outline; the cloud shadow outside is masked
+2020-W202014018,review,"wrong mask: hairline slits inside the label count as edges, so the grey zone covers burnt ground; outline and scar agree"
+2020-W202015030,pass,scar matches the outline; the label includes unburnt paddocks
+2020-W202015031,pass,"black scar follows the label; the outline is drawn roughly, about two pixels off in places, which the grey zone covers"
+2020-W202022069,review,small cloud shadows and thin haze in the post-fire image are only partly masked
+2020-W202022070,pass,scar matches the outline; thin pre-fire haze is masked generously and the image edge is ignored as no data
+2020-W202034020,pass,scar matches the outline; two hot spots are single pixels
+2020-W202034041,review,whole cloud shadows and small clouds in the east are not masked; the outline matches and the neighbouring burn in the south-east is masked
+2021-W202113008,review,two paddocks at the southern box edge changed from green to dark brown with a very high dNBR and are used as unburnt; burning or ploughing cannot be told apart
+2021-W202113009,pass,scar matches the outline
+2021-W202122016,review,"scar runs past the label on the western and eastern sides, so burnt ground is used as unburnt"
+2021-W202122049,pass,scar matches the outline and its islands; the neighbouring burn at the eastern edge is masked
+2022-W20221315,review,"cloud and shadow are only partly masked, north of the scar and along its southern edge; outline and scar agree"
+2022-W20222243,review,"a cloud, its shadow and thin cloud in the pre-fire image are not masked, inside and outside the label; the change in dNBR is weak"
+2022-W20222249,pass,scar matches the outline
+2023-W202338047,pass,scar matches the outline
+2024-W202413020,pass,scar matches the outline in detail
+2024-W202413021,pass,"scar matches the outline, with unburnt properties cut out"
+2024-W202415099,pass,"browned forest matches the outline, with the detached south-western part"
+2024-W202415104,pass,"scar matches the outline, detached parts included; cropland dried out between the images"
+2024-W202422032,pass,scar matches the very detailed outline; the grey zone removes most of the narrow fingers
+2024-W202422048,pass,scar matches the outline; the surroundings also dried out
+2024-W202444010,pass,scar matches the outline and the unburnt wedge; bright shallow water is masked as snow

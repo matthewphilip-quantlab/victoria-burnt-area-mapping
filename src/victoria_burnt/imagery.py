@@ -132,16 +132,21 @@ def _remove_specks(values: np.ndarray) -> np.ndarray:
     return np.logical_or.reduce(neighbours(np.logical_and.reduce(neighbours(values))))
 
 
+def visible_outline(reflectance: np.ndarray, fmask: np.ndarray, blue_above: float, nir_below: float, cfg: Config) -> tuple[np.ndarray, np.ndarray]:
+    """Visible cloud and shadow by brightness, for thresholds that were tuned by hand for one image."""
+    names = list(cfg.imagery.bands)
+    blue, nir = (reflectance[names.index(b)] for b in (cfg.cloud_outlines.cloud_band, cfg.cloud_outlines.shadow_band))
+    shadow = (nir > 0) & (nir < nir_below) & (fmask != cfg.imagery.mask_classes["water"])
+    return _remove_specks(blue > blue_above), _remove_specks(shadow)
+
+
 def outline_stats(reflectance: np.ndarray, fmask: np.ndarray, inside: np.ndarray, blue_above: float, nir_below: float, cfg: Config) -> dict[str, float]:
     """Percentages of the polygon and the box hidden by visible cloud and shadow, unrounded.
 
     ``combined`` is the brightness outline together with every pixel the DEA mask does not call clear.
     """
-    names, spec = list(cfg.imagery.bands), cfg.imagery
-    blue, nir = (reflectance[names.index(b)] for b in (cfg.cloud_outlines.cloud_band, cfg.cloud_outlines.shadow_band))
-    mask = ~clear_mask(fmask, (reflectance != spec.reflectance_nodata).all(axis=0), cfg)
-    cloud = _remove_specks(blue > blue_above)
-    shadow = _remove_specks((nir > 0) & (nir < nir_below) & (fmask != spec.mask_classes["water"]))
+    mask = ~clear_mask(fmask, (reflectance != cfg.imagery.reflectance_nodata).all(axis=0), cfg)
+    cloud, shadow = visible_outline(reflectance, fmask, blue_above, nir_below, cfg)
     areas = {
         "mask": mask, "combined": mask | cloud | shadow, "cloud": cloud, "shadow": shadow & ~cloud,
         "cloud_and_shadow": cloud | shadow, "mask_only": mask & ~cloud & ~shadow,

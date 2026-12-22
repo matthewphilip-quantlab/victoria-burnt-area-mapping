@@ -1,9 +1,12 @@
 """Fire History labels: test-fire identification, leakage exclusion and the candidate filter.
 
 Rules this module enforces (PRD C1, NFR-4, CLAUDE.md):
-  - Only ``schema_check``, ``identify_test_fires`` and ``exclude_test`` see the raw records.
+  - Only ``schema_check``, ``identify_test_fires``, ``exclude_test`` and ``other_burnt_masks``
+    see the raw records.
   - ``identify_test_fires`` returns record IDs, reasons and the Test AOI box. Never test
     polygons or their attributes.
+  - ``other_burnt_masks`` (PRD C7) may use leakage-excluded records outside the Test AOI. It returns
+    boolean masks only, and removes the test records before anything is drawn.
   - Every other step, here and in later phases, starts from ``load_labels()``, which has
     already removed test and leakage records.
   - All geometry is held in ``cfg.area_crs`` (EPSG:3577), so every hectare is equal-area.
@@ -14,14 +17,18 @@ from __future__ import annotations
 import hashlib
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import rasterio.features
 import shapely
+from odc.geo.geobox import GeoBox
 from pyproj import Transformer
 
+from victoria_burnt.areas import assert_outside_test_aoi
 from victoria_burnt.config import Config, load_config
 
 M2_PER_HA = 10_000
@@ -273,6 +280,53 @@ def write_test_lock(test: TestFires, cfg: Config, phase_dir: Path) -> None:
     gpd.GeoDataFrame({"name": ["test_aoi"]}, geometry=[test.aoi], crs=cfg.area_crs).to_file(
         cfg.paths.interim / "test_aoi.gpkg", driver="GPKG"
     )
+
+
+# --- other burnt land (C7) --------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class IgnoreRequest:
+    """What ``other_burnt_masks`` needs to know about one training fire."""
+
+    fire_id: str
+    season: str
+    pre_date: date
+    post_date: date
+    polygon: shapely.Geometry
+    geobox: GeoBox
+
+
+def other_burnt_masks(requests: list[IgnoreRequest], cfg: Config) -> dict[str, np.ndarray]:
+    """Per fire, a boolean mask of land outside its polygon that another fire or planned burn covered (PRD C7).
+
+    A record counts when it starts from ``other_burnt_lookback_days`` before the pre-fire image to the
+    post-fire image, or when it has no start date and belongs to the same season. This is the only code
+    that may use leakage-excluded records. Test records are removed first, every grid must lie outside
+    the Test AOI, and nothing but the masks is returned. All fires are handled in one call because
+    reading the raw records takes minutes.
+    """
+    col = cfg.labels.columns
+    records = _read_raw_records(cfg)
+    test = identify_test_fires(records, load_lga(cfg), cfg)
+    for request in requests:
+        assert_outside_test_aoi(shapely.box(*request.geobox.boundingbox), test.aoi, f"ignore mask of {request.fire_id}")
+    records = records[~records[col.record_id].isin(test.test_ids)]
+    start = pd.to_datetime(records[col.start_date].str[:10], format="%Y-%m-%d")
+
+    masks = {}
+    for request in requests:
+        first = pd.Timestamp(request.pre_date - timedelta(days=cfg.other_burnt_lookback_days))
+        in_time = start.between(first, pd.Timestamp(request.post_date))
+        undated = start.isna() & (records[col.season] == season_end_year(request.season))
+        others = records.geometry[(in_time | undated) & (records["event_id"] != request.fire_id)]
+        others = others[others.intersects(shapely.box(*request.geobox.boundingbox))]
+        # Only pixels of this grid are drawn, so no part of a record inside the Test AOI is used.
+        grid = {"out_shape": request.geobox.shape, "transform": request.geobox.transform, "invert": True}
+        inside = rasterio.features.geometry_mask([request.polygon], **grid)
+        burnt = rasterio.features.geometry_mask(others, **grid) if len(others) else np.zeros_like(inside)
+        masks[request.fire_id] = burnt & ~inside
+    return masks
 
 
 # --- filter pipeline (FR-1) -------------------------------------------------------------------

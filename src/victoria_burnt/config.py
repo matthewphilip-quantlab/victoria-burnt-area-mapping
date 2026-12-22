@@ -70,6 +70,39 @@ class QualifyingImage:
 
 
 @dataclass(frozen=True)
+class ValidPixels:
+    excluded_classes: list
+    grown_classes: list
+    grow_m: int
+    pre_fire_excluded_classes: list
+
+    def __post_init__(self) -> None:
+        if not set(self.grown_classes) <= set(self.excluded_classes):
+            raise ConfigError("valid_pixels: every grown class must also be excluded")
+
+
+@dataclass(frozen=True)
+class FeatureSpec:
+    reflectance_scale: int
+    indices: dict
+
+
+@dataclass(frozen=True)
+class FoldSpec:
+    n_folds: int
+    group_distance_m: int
+
+
+@dataclass(frozen=True)
+class AlignmentSpec:
+    slit_width_m: int
+    low_dnbr_difference: float
+    figure_dnbr_max: float
+    figure_max_pixels: int
+    figure_detail_pixels: int
+
+
+@dataclass(frozen=True)
 class FireSeasons:
     first: str
     last: str
@@ -234,6 +267,11 @@ class Config:
     report_size_classes_ha: list
     grey_zone_m: int
     resolution_m: int
+    valid_pixels: ValidPixels
+    other_burnt_lookback_days: int
+    features: FeatureSpec
+    folds: FoldSpec
+    alignment: AlignmentSpec
     area_crs: str
     fire_seasons: FireSeasons
     test: TestSpec
@@ -251,6 +289,12 @@ class Config:
         edges = self.report_size_classes_ha
         if not edges or edges[0] != self.min_fire_area_ha or sorted(set(edges)) != edges:
             raise ConfigError(f"report_size_classes_ha: {edges} must rise and start at min_fire_area_ha")
+        classes = {*self.valid_pixels.excluded_classes, *self.valid_pixels.pre_fire_excluded_classes}
+        if not classes <= set(self.imagery.mask_classes):
+            raise ConfigError(f"valid_pixels: {sorted(classes - set(self.imagery.mask_classes))} not in imagery.mask_classes")
+        for name, pair in self.features.indices.items():
+            if len(pair) != 2 or not set(pair) <= set(self.imagery.bands):
+                raise ConfigError(f"features.indices.{name}: {pair} must be two bands from imagery.bands")
 
 
 # Fields filled in by load_config() rather than read from the YAML file.

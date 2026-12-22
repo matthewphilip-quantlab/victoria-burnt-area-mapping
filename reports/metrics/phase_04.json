@@ -1,0 +1,270 @@
+{
+  "phase": 4,
+  "generated_utc": "2026-12-22T13:39:54+00:00",
+  "area_crs": "EPSG:3577",
+  "n_fires": 45,
+  "features": {
+    "n": 39,
+    "names": [
+      "pre_nbart_blue",
+      "pre_nbart_green",
+      "pre_nbart_red",
+      "pre_nbart_red_edge_1",
+      "pre_nbart_red_edge_2",
+      "pre_nbart_red_edge_3",
+      "pre_nbart_nir_1",
+      "pre_nbart_nir_2",
+      "pre_nbart_swir_2",
+      "pre_nbart_swir_3",
+      "post_nbart_blue",
+      "post_nbart_green",
+      "post_nbart_red",
+      "post_nbart_red_edge_1",
+      "post_nbart_red_edge_2",
+      "post_nbart_red_edge_3",
+      "post_nbart_nir_1",
+      "post_nbart_nir_2",
+      "post_nbart_swir_2",
+      "post_nbart_swir_3",
+      "pre_nbr",
+      "pre_ndvi",
+      "pre_ndmi",
+      "post_nbr",
+      "post_ndvi",
+      "post_ndmi",
+      "dnbr",
+      "dndvi",
+      "dndmi",
+      "d_nbart_blue",
+      "d_nbart_green",
+      "d_nbart_red",
+      "d_nbart_red_edge_1",
+      "d_nbart_red_edge_2",
+      "d_nbart_red_edge_3",
+      "d_nbart_nir_1",
+      "d_nbart_nir_2",
+      "d_nbart_swir_2",
+      "d_nbart_swir_3"
+    ]
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "n_fires": 9,
+      "n_groups": 7,
+      "area_ha": 121318.9,
+      "largest_fire_ha": 105360.8,
+      "seasons": {
+        "2017-18": 2,
+        "2018-19": 1,
+        "2019-20": 3,
+        "2021-22": 1,
+        "2023-24": 2
+      }
+    },
+    {
+      "fold": 2,
+      "n_fires": 9,
+      "n_groups": 7,
+      "area_ha": 25432.3,
+      "largest_fire_ha": 9766.1,
+      "seasons": {
+        "2017-18": 2,
+        "2018-19": 2,
+        "2019-20": 2,
+        "2022-23": 1,
+        "2023-24": 2
+      }
+    },
+    {
+      "fold": 3,
+      "n_fires": 9,
+      "n_groups": 8,
+      "area_ha": 52868.5,
+      "largest_fire_ha": 21311.6,
+      "seasons": {
+        "2017-18": 3,
+        "2018-19": 2,
+        "2019-20": 2,
+        "2023-24": 2
+      }
+    },
+    {
+      "fold": 4,
+      "n_fires": 9,
+      "n_groups": 7,
+      "area_ha": 17266.9,
+      "largest_fire_ha": 6289.9,
+      "seasons": {
+        "2016-17": 2,
+        "2019-20": 1,
+        "2020-21": 3,
+        "2021-22": 2,
+        "2023-24": 1
+      }
+    },
+    {
+      "fold": 5,
+      "n_fires": 9,
+      "n_groups": 7,
+      "area_ha": 16065.1,
+      "largest_fire_ha": 6389.6,
+      "seasons": {
+        "2016-17": 2,
+        "2017-18": 1,
+        "2018-19": 2,
+        "2019-20": 3,
+        "2020-21": 1
+      }
+    }
+  ],
+  "n_groups": 36,
+  "groups_with_several_fires": {
+    "G01": [
+      "2017-W201722023",
+      "2017-W201722031"
+    ],
+    "G07": [
+      "2018-W201822052",
+      "2020-W202022069",
+      "2020-W202022070"
+    ],
+    "G09": [
+      "2018-W201834088",
+      "2020-W202034020",
+      "2020-W202034041"
+    ],
+    "G12": [
+      "2019-W201915122",
+      "2020-W202015031"
+    ],
+    "G24": [
+      "2020-W202015030",
+      "2024-W202415104"
+    ],
+    "G25": [
+      "2021-W202113008",
+      "2021-W202113009"
+    ],
+    "G26": [
+      "2021-W202122016",
+      "2022-W20222243"
+    ]
+  },
+  "pixels": {
+    "total_pixels": 15676203,
+    "burnt": 5214690,
+    "unburnt": 8652846,
+    "ignored": 1808667,
+    "ignored_by_reason": {
+      "grey_zone": 626853,
+      "no_data": 37639,
+      "cloud_or_shadow": 921302,
+      "snow": 13987,
+      "water": 115218,
+      "other_burnt_land": 93668,
+      "undefined_index": 0
+    },
+    "ignored_pct": 11.5,
+    "burnt_pct_of_valid": 37.6,
+    "min_valid_burnt_per_fire": 8510,
+    "min_valid_unburnt_per_fire": 9470,
+    "valid_with_reflectance_below_0": 0,
+    "valid_with_reflectance_above_1": 0
+  },
+  "valid_pixels_called_water_post_fire": {
+    "burnt": 111852,
+    "unburnt": 3773
+  },
+  "label_ha": {
+    "polygon_ha": 232951.7,
+    "label_ha_before_masking": 232951.8,
+    "label_ha_after_masking": 208587.9,
+    "kept_pct": 89.5
+  },
+  "alignment": {
+    "n_by_verdict": {
+      "pass": 32,
+      "review": 13
+    },
+    "review_ids": [
+      "2017-W201722025",
+      "2018-NK-261d56637df7",
+      "2018-W201813035",
+      "2018-W201834088",
+      "2019-W201915122",
+      "2019-W201953051",
+      "2020-W202014018",
+      "2020-W202022069",
+      "2020-W202034041",
+      "2021-W202113008",
+      "2021-W202122016",
+      "2022-W20221315",
+      "2022-W20222243"
+    ]
+  },
+  "dnbr": {
+    "low_difference_ids": [
+      "2017-W201722031",
+      "2019-W201915122",
+      "2022-W20222243"
+    ],
+    "median_difference_over_fires": 0.282
+  },
+  "label_slits": {
+    "n_fires_with_slits": 12,
+    "grey_pixels_from_slits": 22869
+  },
+  "residual_cloud": [
+    {
+      "fire_id": "2019-W201953051",
+      "role": "post",
+      "date": "2019-03-19",
+      "outline_pixels": 3979,
+      "left_in_burnt": 700,
+      "left_in_unburnt": 266,
+      "pct_of_burnt": 1.48,
+      "pct_of_unburnt": 0.63
+    },
+    {
+      "fire_id": "2020-W202034041",
+      "role": "post",
+      "date": "2020-02-22",
+      "outline_pixels": 438499,
+      "left_in_burnt": 11064,
+      "left_in_unburnt": 24156,
+      "pct_of_burnt": 0.47,
+      "pct_of_unburnt": 0.71
+    },
+    {
+      "fire_id": "2022-W20221315",
+      "role": "post",
+      "date": "2022-01-13",
+      "outline_pixels": 27834,
+      "left_in_burnt": 683,
+      "left_in_unburnt": 3897,
+      "pct_of_burnt": 0.43,
+      "pct_of_unburnt": 1.92
+    },
+    {
+      "fire_id": "2022-W20222243",
+      "role": "pre",
+      "date": "2021-12-04",
+      "outline_pixels": 2433,
+      "left_in_burnt": 727,
+      "left_in_unburnt": 1248,
+      "pct_of_burnt": 6.79,
+      "pct_of_unburnt": 9.05
+    }
+  ],
+  "disk_bytes": {
+    "features": 1878647752,
+    "labels": 478722
+  },
+  "pytest": {
+    "total": 140,
+    "passed": 140,
+    "failed": 0,
+    "skipped": 0
+  }
+}

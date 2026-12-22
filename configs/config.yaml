@@ -38,8 +38,39 @@ qualifying_image:
 report_size_classes_ha: [500, 1000, 5000, 20000]
 
 # Label rasterisation (FR-4)
-grey_zone_m: 40            # 2 pixels at 20 m along polygon edges, ignored in training and evaluation
+grey_zone_m: 40            # 2 pixels at 20 m on each side of every polygon edge, ignored in training and evaluation
 resolution_m: 20           # working grid, matches the Sentinel-2 SWIR band used by NBR
+
+# Valid pixels (C7). Class names are those of imagery.mask_classes. Missing pixels are always excluded.
+valid_pixels:
+  excluded_classes: [cloud, shadow, snow]  # in the pre-fire or the post-fire image
+  grown_classes: [cloud, shadow]           # grown before they are excluded, because the mask misses their edges
+  grow_m: 100                              # distance between pixel centres
+  pre_fire_excluded_classes: [water]       # in the pre-fire image only
+
+# Other burnt land in a fire's box is ignored, not labelled unburnt (C7)
+other_burnt_lookback_days: 30              # start dates from this many days before the pre-fire image to the post-fire image
+
+# Features (FR-3). An index is (first band - second band) / (first band + second band).
+features:
+  reflectance_scale: 10000                 # DEA integers divided by this give reflectance from 0 to 1
+  indices:
+    nbr: [nbart_nir_2, nbart_swir_3]       # swir_3 is Sentinel-2 B12 (2.2 um)
+    ndvi: [nbart_nir_1, nbart_red]
+    ndmi: [nbart_nir_2, nbart_swir_2]      # swir_2 is Sentinel-2 B11 (1.6 um)
+
+# Validation folds (C8)
+folds:
+  n_folds: 5
+  group_distance_m: 5000                   # fires whose bounding boxes are this close share a fold
+
+# Phase 4 alignment check. Information only: no fire is dropped and nothing is tuned with these values.
+alignment:
+  slit_width_m: 10                         # holes in a label narrower than this are counted as slits
+  low_dnbr_difference: 0.1                 # flag fires whose median dNBR, burnt minus unburnt, is below this
+  figure_dnbr_max: 0.8                     # dNBR shown from minus this to plus this
+  figure_max_pixels: 700                   # larger grids are thinned to this size and get a detail row at full resolution
+  figure_detail_pixels: 200                # side of the detail window
 
 # Every hectare figure is computed in this equal-area CRS (C4)
 area_crs: "EPSG:3577"
