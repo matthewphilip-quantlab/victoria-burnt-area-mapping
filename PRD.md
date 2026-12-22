@@ -257,7 +257,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C1 Test area and leakage rule | 2019–20 bushfires intersecting East Gippsland Shire; AOI = bounding box + 5 km; training fires touching the AOI excluded and listed | Phase 2 |
 | C1 Evaluation labels | All 2019–20 bushfire records inside the Test AOI count as burnt in Phase 8 | Phase 8 |
 | C2 30-day anchors | Pre: within 30 days before start date. Post: within 30 days after the end date estimated from DEA Hotspots (start date if no detections). Phase 2 found 0% end dates for in-scope bushfires | Phase 3 |
-| C3 Sentinel-2 season range | Fire seasons 2016–17 to 2023–24, confirmed against DEA STAC | Phase 3 |
+| C3 Sentinel-2 season range | Confirmed against DEA STAC in Phase 3: all fire seasons 2016–17 to 2023–24 have imagery and none is dropped. 2016–17 has Sentinel-2A only, so fewer acquisition dates | Phase 3 |
 | C4 Area CRS | EPSG:3577 for every hectare figure | Phase 4 |
 | C5 Victoria-only rule | At least 50% of the fire's area inside Victoria | Phase 2 |
 | C6 Qualifying image | At least 90% clear inside the polygon and 80% inside the bounding box, one acquisition date per image | Phase 3 |
