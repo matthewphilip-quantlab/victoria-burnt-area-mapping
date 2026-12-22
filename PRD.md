@@ -68,6 +68,7 @@ All data sources are free. Victorian labels are licensed CC BY 4.0 and must be a
 | --- | --- | --- |
 | [Fire History Records of Fires across Victoria](https://discover.data.vic.gov.au/en_AU/dataset/fire-history-records-of-fires-across-victoria) | Fire polygons since 1903, including planned burns; severity data for wildfires | Train, validation and test labels |
 | [Fire history overlay of most recent fires](https://discover.data.vic.gov.au/dataset/fire-history-overlay-of-most-recent-fires) | The last fire per location, a lighter version | Quick checks and EDA |
+| [Vicmap Admin – Local Government Area (LGA) Polygon Aligned to Property](https://discover.data.vic.gov.au/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property) | Victorian local government area boundaries, CC BY 4.0 | East Gippsland Shire boundary for the C1 test area; LGA name per fire |
 | [DEA data and products](https://ga.gov.au/scientific-topics/dea/dea-data-and-products) | Landsat and Sentinel-2 imagery calibrated for Australian conditions | Pre- and post-fire imagery |
 | [DEA Bushfire Burnt Area NRT](https://www.dea.ga.gov.au/products/dea-bushfire-burnt-area-near-real-time-services) | Official burnt area product | Model benchmark in Phase 8 |
 | [Sen2Fire](https://zenodo.org/records/10881058) (optional) | 2,466 Sentinel-2 13-band patches, active fire in NSW 2019–20, 6.3 GB | Warm-up only, not a project label |
@@ -202,7 +203,7 @@ Claude chat plans and audits, Claude Code writes the code, and Philip runs it an
 - Each phase hands over auditable artefacts: code, notebooks, metrics in files (e.g. JSON), and figures.
 - The chat audit checklist: data leakage, split by fire, baseline recorded, test set untouched, numbers match the artefacts.
 - Decisions that change scope go into the PRD first, then into code.
-- A new Claude Code session starts when context reaches about 50%.
+- A new Claude Code session starts at the beginning of every phase, and mid-phase before context reaches about 300K tokens (below the 400K autocompact threshold), after progress is written to the phase report.
 
 ## Clarifications (v1.1)
 
