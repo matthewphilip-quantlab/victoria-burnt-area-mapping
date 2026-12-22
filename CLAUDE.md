@@ -18,6 +18,7 @@ Guidance for Claude Code in this repo. Read `PRD.md` and this file at the start 
 - Every dropped fire is logged with its ID and reason in the phase report.
 - Every phase report opens with "Phase x/9" and a 1–2 sentence DS purpose.
 - Test-fire identification (from Phase 2): one dedicated function in src/victoria_burnt/labels.py may read the 2019–20 East Gippsland polygons, only to apply PRD C1. It returns only the test fire IDs, the Test AOI geometry (bounding box + 5 km buffer) and the IDs of fires excluded by the leakage rule, with reasons. It never returns, logs or saves test polygons or their attributes. A count of test IDs is allowed. No other statistics, plots or features of test fires before Phase 8. Dataset statistics, including null rates, are computed after test fires are removed.
+- Ignore-mask exception (PRD C7): one dedicated function may read leakage-excluded records outside the Test AOI, and returns only a boolean ignore mask on a candidate fire's grid.
 
 ## Report template
 
