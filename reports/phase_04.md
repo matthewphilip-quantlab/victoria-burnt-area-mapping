@@ -129,11 +129,11 @@ Added beyond the task list: `label_slits.csv`, `residual_cloud.csv` and `dnbr_me
 
 **For Philip to decide**
 
-- **Slits:** should holes narrower than a set width be left out of the grey zone? As written, "every polygon edge, including holes" costs `2020-W202014018` 12,466 burnt pixels and `2018-W201834088` 2,846, equal to 9.3% and 31.5% of the burnt pixels they have left (`reports/phase_04/label_slits.csv`). The slits look like digitising gaps, not unburnt ground.
 - **The 13 `review` fires:** keep all of them for Phase 5, or correct or exclude some? The three scars that run past the label put wrong labels into the unburnt class.
 
 **Known limits of the data**
 
+- **Slits in the labels cost burnt pixels.** C7 applies the grey zone to every polygon edge, including holes. This costs `2020-W202014018` 12,466 burnt pixels and `2018-W201834088` 2,846, equal to 9.3% and 31.5% of the burnt pixels they have left (`reports/phase_04/label_slits.csv`). The slits look like digitising gaps, not unburnt ground. **Decision (Philip, 2026-12-23): leave as is**, C7 is unchanged.
 - **Missed cloud and shadow remain** in valid pixels, worst in `2022-W20222243`. Only four images were measured, so other fires may hold some too.
 - **Fresh scars are often called water after the fire**, for example 57,642 valid burnt pixels in `2019-W201944040` (`reports/phase_04/dataset_summary.csv`). This supports C7 in excluding only water before the fire. Real flooding after a fire would stay in.
 - **Cloud just outside the image box** is not known, so it cannot be grown into the box.
