@@ -3,7 +3,9 @@
   python scripts/run_phase_06.py --step fold --fold 4         # one outer fold, with its time
   python scripts/run_phase_06.py --step run                   # every fold, the final model, tables and phase_06.json
   python scripts/run_phase_06.py --step evidence              # figures, 5x5 majority filter and error patches
+  python scripts/run_phase_06.py --step check                 # investigate the high scores, high_iou_check.csv
   python scripts/run_phase_06.py --step repeat --fold 4       # one outer fold again from nothing, with its held-out fires scrambled
+  python scripts/run_phase_06.py --step rebuild               # fit the frozen model again and compare the file
   python scripts/run_phase_06.py --junit-xml FILE [FILE ...]  # only add the pytest counts to the JSON
 
 Every fit leaves its counts in data/interim/phase_06, so an interrupted run continues where it stopped. A saved result
@@ -26,7 +28,9 @@ import joblib
 import lightgbm
 import numpy as np
 import pandas as pd
+import shapely
 import sklearn
+from sklearn.metrics import roc_auc_score
 
 from victoria_burnt import baseline, dataset, imagery, model
 from victoria_burnt.baseline import COUNTS, METRICS
@@ -377,6 +381,51 @@ def evidence(cfg: Config) -> dict:
     }  # fmt: skip
 
 
+def check(cfg: Config) -> dict:
+    """Investigate every score, so that the suspicious ones can be compared with the rest. Nothing is chosen here."""
+    out = cfg.paths.reports / "phase_06"
+    fires = dataset.load_phase_4_fires(cfg)
+    samples = load_samples(fires, cfg)
+    table = pd.read_csv(out / "fire_metrics.csv").set_index("fire_id")
+    by_name, rows = {c["name"]: c for c in cfg.model.candidates}, []
+    before = model.importance_groups(cfg)["image"][imagery.PRE]  # the features of the image before the fire
+    blind = [replace(s, train_x=s.train_x[:, before], inner_x=s.inner_x[:, before]) for s in samples]
+    for fold in range(1, cfg.folds.n_folds + 1):
+        held_out = [(f, s, b) for f, s, b in zip(fires.itertuples(index=False), samples, blind) if f.fold == fold]
+        spec = by_name[table.loc[held_out[0][0].fire_id, "candidate"]]
+        fitted, blind_fit = (model.fit(spec, part, frozenset({fold}), cfg) for part in (samples, blind))
+        for fire, sample, hidden in held_out:
+            row = model.check_fire(fire, fitted, table.loc[fire.fire_id, "threshold"], sample, cfg)
+            for name, one, part in (("auc_model", fitted, sample), ("auc_only_image_before_fire", blind_fit, hidden)):
+                row[name] = float(roc_auc_score(part.inner_y, model.probability(one, part.inner_x)))
+            rows.append(row)
+    checks = pd.DataFrame(rows).set_index("fire_id").loc[table.index]
+    counts = pd.read_csv(cfg.paths.reports / "phase_05" / "threshold_counts.csv")
+    counts["iou"] = counts["tp"] / (counts["tp"] + counts["fp"] + counts["fn"])
+    best = counts.loc[counts.groupby("fire_id")["iou"].idxmax()].set_index("fire_id").loc[table.index]
+    metrics = json.loads((cfg.paths.metrics / "phase_06.json").read_text())
+    exact = table["tp"] / (table["tp"] + table["fp"] + table["fn"])
+    result = pd.DataFrame({
+        "investigate": table.index.isin(metrics["suspicious_fires"]), "traced": table["traced"], "iou": exact, "baseline_iou": table["baseline_iou"],
+        "baseline_fp": counts.set_index(["fire_id", "threshold"]).loc[list(zip(table.index, table["baseline_threshold"])), "fp"].to_numpy(), "model_fp": table["fp"],
+        "baseline_fn": counts.set_index(["fire_id", "threshold"]).loc[list(zip(table.index, table["baseline_threshold"])), "fn"].to_numpy(), "model_fn": table["fn"],
+        "best_dnbr_threshold": best["threshold"], "best_dnbr_threshold_iou": best["iou"],
+    }, index=table.index).join(checks)  # fmt: skip
+    result.round(4).sort_values("iou", ascending=False).reset_index().to_csv(out / "high_iou_check.csv", index=False)
+    boxes, folds = shapely.box(*fires.bounds.to_numpy().T), fires["fold"].to_numpy()
+    apart = shapely.distance(boxes[:, None], boxes[None, :])[folds[:, None] != folds[None, :]]
+    return {
+        "largest_recount_difference": round(float((exact - checks["recount_iou"]).abs().max()), 6),
+        "mean_iou_with_grey_zone": round(float(checks["iou_with_grey_zone"].mean()), 4),
+        "mean_auc_model": round(float(checks["auc_model"].mean()), 4),
+        "mean_auc_only_image_before_fire": round(float(checks["auc_only_image_before_fire"].mean()), 4),
+        "mean_iou_best_dnbr_threshold_per_fire": round(float(best["iou"].mean()), 4),
+        "mean_iou_best_single_feature_per_fire": round(float(checks["best_single_feature_iou"].mean()), 4),
+        "smallest_distance_between_folds_km": round(float(apart.min()) / 1000, 1),
+        "note": "the two best-per-fire rules are chosen with the labels of the same fire, so they are not validation scores",
+    }  # fmt: skip
+
+
 def repeat(fold: int, cfg: Config) -> dict:
     """Run one outer fold again without saved results, after replacing the held-out fires' samples with nonsense.
 
@@ -402,6 +451,15 @@ def repeat(fold: int, cfg: Config) -> dict:
     return {"fold": fold, "held_out_samples_replaced_with_noise_and_flipped_labels": True, "same_candidates_and_thresholds": same_choice, "same_counts_at_every_threshold": same_counts}
 
 
+def rebuild(cfg: Config) -> dict:
+    """Fit the frozen model again from the config and the datasets, and compare the file with the saved one."""
+    frozen = json.loads((cfg.paths.metrics / "phase_06.json").read_text())["frozen_model_for_phase_8"]
+    spec = next(c for c in cfg.model.candidates if c["name"] == frozen["candidate"])
+    fitted = model.fit(spec, load_samples(dataset.load_phase_4_fires(cfg), cfg), frozenset(), cfg)
+    path = model.save_model(fitted, cfg.paths.interim / "phase_06" / "rebuilt_model")
+    return {"same_sha256": hashlib.sha256(path.read_bytes()).hexdigest() == frozen["sha256"]}
+
+
 def pytest_counts(junit_files: list[Path]) -> dict:
     suites = [suite for path in junit_files for suite in ET.parse(path).getroot().iter("testsuite")]
     count = lambda *names: sum(int(suite.get(name)) for suite in suites for name in names)  # noqa: E731
@@ -411,7 +469,7 @@ def pytest_counts(junit_files: list[Path]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--step", choices=["fold", "run", "evidence", "repeat"])
+    parser.add_argument("--step", choices=["fold", "run", "evidence", "check", "repeat", "rebuild"])
     parser.add_argument("--fold", type=int, help="for the steps fold and repeat")
     parser.add_argument("--junit-xml", type=Path, nargs="+", help="one or more files; the counts are added up")
     args = parser.parse_args()
@@ -434,8 +492,12 @@ def main() -> None:
         metrics = run(cfg)
     if args.step == "evidence":
         metrics |= evidence(cfg)
+    if args.step == "check":
+        metrics["high_iou_check"] = check(cfg)
     if args.step == "repeat":
         metrics["repeat_check"] = repeat(args.fold, cfg)
+    if args.step == "rebuild":
+        metrics["rebuild_check"] = rebuild(cfg)
     if args.junit_xml:
         metrics["pytest"] = pytest_counts(args.junit_xml)
     target.write_text(json.dumps(metrics, indent=2, allow_nan=False) + "\n")

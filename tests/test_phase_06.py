@@ -253,6 +253,19 @@ def test_error_patches_by_hand():
     assert model.grid_counts(label, burnt).tolist() == [1199, 101, 1, 2299]
 
 
+def test_best_single_threshold_equals_a_direct_search():
+    rng = np.random.default_rng(4)
+    y = rng.choice([BURNT, UNBURNT], 200).astype("uint8")
+    x = np.stack([rng.integers(0, 8, 200), rng.integers(0, 8, 200) - 3 * (y == BURNT)], axis=1).astype("float32")
+    burnt, direct = y == BURNT, 0
+    for values in x.T:
+        for cut in np.unique(values):
+            for called in (values <= cut, values >= cut):
+                direct = max(direct, (called & burnt).sum() / (called | burnt).sum())
+    name, iou = model.best_single_threshold(x, y, ["a", "b"])
+    assert name == "b below" and iou == pytest.approx(direct)
+
+
 # --- real outputs -----------------------------------------------------------------------------
 
 TABLES = CFG.paths.reports / "phase_06"
@@ -357,6 +370,7 @@ def test_the_frozen_model_file_is_the_recorded_one(metrics):
         pytest.skip("the model file is not here; run scripts/run_phase_06.py --step run")
     assert hashlib.sha256(path.read_bytes()).hexdigest() == frozen["sha256"]
     assert frozen["features"] == feature_names(CFG)
+    assert metrics["rebuild_check"]["same_sha256"]
     assert model.probability(model.load_model(path), np.zeros((2, 39), dtype="float32")).shape == (2,)
 
 
@@ -370,3 +384,24 @@ def test_the_training_sample_of_a_real_fire(tables):
     index = model.draw_training(label.ravel(), fire_id, CFG)
     assert (features[feature_names(CFG).index("dnbr")].ravel()[index] == sample.train_x[:, feature_names(CFG).index("dnbr")]).all()
     assert baseline.scores(baseline.confusion_counts(sample.inner_y, sample.inner_x[:, 0], GRID))["recall"].shape == (91,)
+
+
+def test_every_high_score_was_investigated(tables, metrics):
+    check, scored = tables["high_iou_check"].set_index("fire_id"), tables["fire_metrics"].set_index("fire_id")
+    iou, base = exact_iou(scored), scored["baseline_iou"]
+    high = ~scored["traced"] & (iou > CFG.baseline.suspicious_iou) & (scored["iou_gain"] > CFG.model.suspicious_gain)
+    assert set(scored.index[high]) == set(metrics["suspicious_fires"]) == set(check.index[check["investigate"]])
+    assert ((check["iou"] - check["recount_iou"]).abs() < 1e-3).all() and len(check) == 45
+    np.testing.assert_allclose(scored["iou_gain"], iou - base, atol=1e-4)
+    assert metrics["high_iou_check"]["smallest_distance_between_folds_km"] > CFG.folds.group_distance_m / 1000
+
+
+def test_features_equal_a_second_computation_from_the_images(tables):
+    fires = dataset.load_training_fires(CFG).set_index("fire_id", drop=False)
+    fire_id = tables["fire_metrics"].sort_values("label_ha")["fire_id"].iloc[0]
+    if not dataset.dataset_paths(fire_id, CFG).features.exists():
+        pytest.skip("data/processed is not built; run scripts/run_phase_04.py --step build")
+    label, features = model.read_pixels(fire_id, CFG)
+    index = np.flatnonzero(label.ravel() != IGNORE)
+    fire = next(fires.loc[[fire_id]].itertuples(index=False))
+    np.testing.assert_allclose(model.features_from_images(fire, index, CFG), model.take(features, index), atol=1e-6)

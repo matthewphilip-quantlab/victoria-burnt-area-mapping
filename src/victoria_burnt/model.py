@@ -32,7 +32,7 @@ from victoria_burnt.config import Config
 from victoria_burnt.features import feature_names
 from victoria_burnt.imagery import POST, PRE, plt
 from victoria_burnt.labels import M2_PER_HA
-from victoria_burnt.rasterise import BURNT, IGNORE, UNBURNT
+from victoria_burnt.rasterise import BURNT, IGNORE, REASONS, UNBURNT
 
 FOREST = "random_forest"
 BOOSTING = "lightgbm"
@@ -264,6 +264,58 @@ def permutation_importance(model, threshold: float, sample: Sample, cfg: Config)
                 losses.append(full - iou(shuffled))
             out.append({"fire_id": sample.fire_id, "grouping": grouping, "group": group, "n_features": len(columns), "iou": full, "iou_loss": float(np.mean(losses))})
     return out
+
+
+# --- investigation of high scores -------------------------------------------------------------
+
+
+def features_from_images(fire: tuple, index: np.ndarray, cfg: Config) -> np.ndarray:
+    """The features at flat pixel indices, worked out again from the Phase 3 images without features.py or features.tif."""
+    bands, value = list(cfg.imagery.bands), {}
+    for role in (PRE, POST):
+        raw = imagery.read_image(imagery.image_paths(fire.fire_id, role, getattr(fire, f"{role}_date"), cfg))[0]
+        picked = raw.reshape(len(bands), -1)[:, index].astype("float64")
+        value[role] = dict(zip(bands, np.where(picked == cfg.imagery.reflectance_nodata, np.nan, picked) / cfg.features.reflectance_scale))
+        for name, (first, second) in cfg.features.indices.items():
+            a, b = value[role][first], value[role][second]
+            value[role][name] = np.divide(a - b, a + b, out=np.full_like(a, np.nan), where=a + b > 0)
+    columns = []
+    for name in feature_names(cfg):
+        role = next((r for r in (PRE, POST) if name.startswith(f"{r}_")), None)
+        if role:
+            columns.append(value[role][name.removeprefix(f"{role}_")])
+        else:
+            plain = name.removeprefix("d_") if name.startswith("d_") else name[1:]
+            columns.append(value[PRE][plain] - value[POST][plain])
+    return np.stack(columns, axis=1).astype("float32")
+
+
+def best_single_threshold(x: np.ndarray, y: np.ndarray, names: list[str]) -> tuple[str, float]:
+    """The feature that separates the classes of one fire best with one threshold, chosen with the labels. Not a score."""
+    burnt, best = (y == BURNT), ("", 0.0)
+    for name, values in zip(names, x.T):
+        order = np.argsort(values, kind="stable")
+        for ranked, direction in ((order, "below"), (order[::-1], "above")):
+            tp = np.cumsum(burnt[ranked])
+            last = np.append(np.diff(values[ranked]) != 0, True)  # equal values fall on the same side
+            iou = float((tp / (np.arange(1, len(y) + 1) + burnt.sum() - tp))[last].max())
+            if iou > best[1]:
+                best = (f"{name} {direction}", iou)
+    return best
+
+
+def check_fire(fire: tuple, fitted, threshold: float, sample: Sample, cfg: Config) -> dict:
+    """Look for a reason why a score could be too good. Information only: nothing is chosen with it."""
+    label, reason = dataset.read_labels(fire.fire_id, cfg)
+    label, reason = label.ravel(), reason.ravel()
+    use = np.flatnonzero((label != IGNORE) | (reason == REASONS["grey_zone"]))
+    inside = imagery.polygon_mask(fire.geometry, imagery.fire_geobox(fire.geometry, cfg)).ravel()[use]
+    rows = features_from_images(fire, use, cfg)
+    seen, valid = np.isfinite(rows).all(axis=1), label[use] != IGNORE
+    burnt = (probability(fitted, rows) > np.float32(threshold)) & seen
+    iou = lambda keep: float((burnt & inside & keep).sum() / ((burnt | inside) & keep).sum())  # noqa: E731
+    name, single = best_single_threshold(sample.inner_x, sample.inner_y, feature_names(cfg))
+    return {"fire_id": fire.fire_id, "recount_iou": iou(valid), "iou_with_grey_zone": iou(seen), "best_single_feature": name, "best_single_feature_iou": single}
 
 
 # --- evidence for the U-Net decision ----------------------------------------------------------

@@ -68,6 +68,16 @@ python scripts/run_phase_05.py --step check
 
 The baseline reaches a mean per-fire validation IoU of 0.823 over 45 fires. The final rule, dNBR above 0.07, is frozen for Phase 8. See [reports/phase_05.md](reports/phase_05.md).
 
+**Run the per-pixel model.** This selects, trains and validates random forest and LightGBM models on the same folds in about an hour. An interrupted run continues where it stopped:
+
+```bash
+python scripts/run_phase_06.py --step run
+python scripts/run_phase_06.py --step evidence
+python scripts/run_phase_06.py --step check
+```
+
+The model reaches a mean per-fire validation IoU of 0.933, against 0.823 for the baseline, and is better on 40 of 45 fires. The final model is [models/phase_06_model.txt](models/phase_06_model.txt), frozen for Phase 8. See [reports/phase_06.md](reports/phase_06.md).
+
 **Data is not committed.** `data/raw`, `data/interim` and `data/processed` are git-ignored, as are rasters (`*.tif`, `*.nc`, `*.zarr`). Later phases download and build the data with scripts in this repo.
 
 **Locked test set.** East Gippsland 2019–20 stays locked until Phase 8. Any code that touches it calls `victoria_burnt.config.assert_test_unlocked(phase)` first.
@@ -81,7 +91,7 @@ Labels are always loaded with `victoria_burnt.labels.load_labels()`, which remov
 - **The fires that were lost are not a random sample.** 14 of 59 candidate fires, 38.5% of the candidate area, have no usable image pair, mostly because of cloud. In 2018–19 the loss is 78.6% of the area. See [reports/phase_03.md](reports/phase_03.md).
 - **One fire dominates.** `2020-W202034041` holds 45% of the remaining area.
 - **Labels are not perfect.** In some grass fires the scar runs past the mapped outline, and some missed cloud and shadow remains in the valid pixels. See [reports/phase_04.md](reports/phase_04.md).
-- **Some labels are not independent of the imagery.** Five fire outlines were traced from a 10 m satellite raster, and four of them give the four highest baseline scores. Without these five the baseline's mean IoU is 0.802. See [reports/phase_05.md](reports/phase_05.md).
+- **Some labels are not independent of the imagery.** Five fire outlines were traced from a 10 m satellite raster, and four of them give the four highest baseline scores. Without these five the mean IoU is 0.802 for the baseline and 0.925 for the model. See [reports/phase_05.md](reports/phase_05.md) and [reports/phase_06.md](reports/phase_06.md).
 
 ## Data sources and attribution
 
@@ -90,4 +100,4 @@ All sources are licensed under [Creative Commons Attribution 4.0 International (
 - [Fire History Records of Fires across Victoria](https://discover.data.vic.gov.au/dataset/fire-history-records-of-fires-across-victoria) © State of Victoria (Department of Energy, Environment and Climate Action), CC BY 4.0.
 - [Vicmap Admin – Local Government Area (LGA) Polygon Aligned to Property](https://discover.data.vic.gov.au/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property) © State of Victoria (Department of Transport and Planning), CC BY 4.0.
 - [DEA Hotspots](https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: MODIS and VIIRS detections near each fire were filtered and summarised into an estimated end date.
-- [Geoscience Australia Sentinel-2 Analysis Ready Data Collection 3](https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-sentinel-2a-msi/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: tiles were mosaicked per date, clipped to each fire and resampled to 20 m in EPSG:3577, and spectral indices and differences were computed. Contains modified Copernicus Sentinel data 2016–2024. This also applies to the image figures in `reports/figures/phase_03/`, `reports/figures/phase_04/` and `reports/figures/phase_05/`.
+- [Geoscience Australia Sentinel-2 Analysis Ready Data Collection 3](https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-sentinel-2a-msi/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: tiles were mosaicked per date, clipped to each fire and resampled to 20 m in EPSG:3577, and spectral indices and differences were computed. Contains modified Copernicus Sentinel data 2016–2024. This also applies to the image figures in `reports/figures/phase_03/`, `reports/figures/phase_04/`, `reports/figures/phase_05/` and `reports/figures/phase_06/`.
