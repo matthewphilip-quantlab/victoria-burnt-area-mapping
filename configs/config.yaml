@@ -82,6 +82,62 @@ baseline:
   traced_edge_tolerance_m: 0.2
   traced_min_share_pct: 90                 # share of a label's edges that must fit
 
+# Per-pixel model (FR-6, C10). A valid pixel is burnt when its predicted probability is above the threshold.
+# The features are the 39 bands of features.tif and nothing else.
+model:
+  sample_burnt_per_fire: 5000              # training pixels, drawn at random with the seed: every fire has equal weight
+  sample_unburnt_per_fire: 5000
+  inner_score_pixels_per_fire: 20000       # inner selection only: one fixed uniform sample per fire. Outer scores use every valid pixel
+  threshold_min: 0.05                      # search range, both ends included
+  threshold_max: 0.95
+  threshold_step: 0.01
+  tie_tolerance: 1.0e-12                   # mean IoUs this close are equal; the first candidate wins, then the lowest threshold
+  max_candidates: 6
+  # Fixed on 2026-12-24, before any model score was computed. Not changed afterwards.
+  # The settings run from flexible to strongly regularised, because unseen fires differ from the training fires.
+  candidates:
+    - name: rf_leaf_5
+      family: random_forest
+      params: {n_estimators: 200, min_samples_leaf: 5, max_features: sqrt}
+    - name: rf_leaf_100
+      family: random_forest
+      params: {n_estimators: 200, min_samples_leaf: 100, max_features: sqrt}
+    - name: rf_leaf_100_wide
+      family: random_forest
+      params: {n_estimators: 200, min_samples_leaf: 100, max_features: 0.5}
+    - name: lgbm_small
+      family: lightgbm
+      params: {n_estimators: 200, learning_rate: 0.05, num_leaves: 7, min_child_samples: 500, colsample_bytree: 0.5, reg_lambda: 10.0}
+    - name: lgbm_medium
+      family: lightgbm
+      params: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, min_child_samples: 200, colsample_bytree: 0.5, reg_lambda: 1.0}
+    - name: lgbm_large
+      family: lightgbm
+      params: {n_estimators: 600, learning_rate: 0.05, num_leaves: 127, min_child_samples: 100, colsample_bytree: 0.5, reg_lambda: 1.0}
+  lightgbm_fit_threads: 4                  # the performance cores; more threads are slower on this Mac and do not change the model
+  # Success targets (PRD, 2026-12-24)
+  targets: {mean_iou_above: 0.823, min_wins: 30, pooled_iou_above: 0.775}
+  suspicious_gain: 0.05                    # investigate a fire that is not traced, is above baseline.suspicious_iou and gains more than this
+  bootstrap_resamples: 10000               # C8 spatial groups are resampled, not pixels
+  bootstrap_interval_pct: 95
+  # Permutation importance on held-out fires. Bands of one group are shuffled together, because they are strongly correlated.
+  # Each grouping covers all 39 features once. Names are matched without their pre_, post_, d_ or d prefix.
+  importance_pixels_per_fire: 20000        # the first pixels of the same fixed sample as the inner selection
+  importance_repeats: 5
+  importance_groups:
+    visible: [nbart_blue, nbart_green, nbart_red]
+    red_edge: [nbart_red_edge_1, nbart_red_edge_2, nbart_red_edge_3]
+    nir: [nbart_nir_1, nbart_nir_2]
+    swir: [nbart_swir_2, nbart_swir_3]
+    nbr: [nbr]
+    ndvi: [ndvi]
+    ndmi: [ndmi]
+  # Error review and evidence for the U-Net decision. Information only: nothing is tuned with these values.
+  n_error_fires: 5                         # lowest IoU, and largest loss against the baseline
+  majority_window: 5                       # pixels, side of the square window
+  patch_edges_ha: [1, 10, 100]             # size classes of connected error patches; 1 ha is one 5 x 5 window
+  max_committed_mb: 10                     # a larger model file is not committed
+
 # Phase 4 alignment check. Information only: no fire is dropped and nothing is tuned with these values.
 alignment:
   slit_width_m: 10                         # holes in a label narrower than this are counted as slits
@@ -253,6 +309,7 @@ paths:
   raw: data/raw
   interim: data/interim
   processed: data/processed
+  models: models             # model files are not committed when larger than model.max_committed_mb
   reports: reports
   metrics: reports/metrics
   figures: reports/figures

@@ -23,6 +23,8 @@ CONFIG_RELPATH = Path("configs") / "config.yaml"
 TEST_PHASE = 8
 N_PHASES = 9
 
+MODEL_FAMILIES = ("random_forest", "lightgbm")
+
 _SEASON_RE = re.compile(r"^(\d{4})-(\d{2})$")
 
 
@@ -111,6 +113,49 @@ class BaselineSpec:
     def __post_init__(self) -> None:
         if not (self.threshold_min < self.threshold_max and self.threshold_step > 0):
             raise ConfigError("baseline: the threshold range must rise and the step must be positive")
+
+
+@dataclass(frozen=True)
+class ModelTargets:
+    mean_iou_above: float
+    min_wins: int
+    pooled_iou_above: float
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    sample_burnt_per_fire: int
+    sample_unburnt_per_fire: int
+    inner_score_pixels_per_fire: int
+    threshold_min: float
+    threshold_max: float
+    threshold_step: float
+    tie_tolerance: float
+    max_candidates: int
+    candidates: list
+    lightgbm_fit_threads: int
+    targets: ModelTargets
+    suspicious_gain: float
+    bootstrap_resamples: int
+    bootstrap_interval_pct: int
+    importance_pixels_per_fire: int
+    importance_repeats: int
+    importance_groups: dict
+    n_error_fires: int
+    majority_window: int
+    patch_edges_ha: list
+    max_committed_mb: int
+
+    def __post_init__(self) -> None:
+        if not (0 < self.threshold_min < self.threshold_max < 1 and self.threshold_step > 0):
+            raise ConfigError("model: the threshold range must rise inside 0 to 1 and the step must be positive")
+        if any(set(c) != {"name", "family", "params"} or c["family"] not in MODEL_FAMILIES for c in self.candidates):
+            raise ConfigError(f"model.candidates: each needs a name, a family from {MODEL_FAMILIES} and params")
+        names = [c["name"] for c in self.candidates]
+        if len(set(names)) != len(names) or not 0 < len(names) <= self.max_candidates:
+            raise ConfigError(f"model.candidates: 1 to {self.max_candidates} different names are needed, got {names}")
+        if self.majority_window % 2 == 0 or self.importance_pixels_per_fire > self.inner_score_pixels_per_fire:
+            raise ConfigError("model: the majority window must be odd, and importance pixels are part of the inner sample")
 
 
 @dataclass(frozen=True)
@@ -269,6 +314,7 @@ class Paths:
     raw: Path
     interim: Path
     processed: Path
+    models: Path
     reports: Path
     metrics: Path
     figures: Path
@@ -292,6 +338,7 @@ class Config:
     features: FeatureSpec
     folds: FoldSpec
     baseline: BaselineSpec
+    model: ModelSpec
     alignment: AlignmentSpec
     area_crs: str
     fire_seasons: FireSeasons
