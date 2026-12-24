@@ -25,6 +25,7 @@ from matplotlib.patches import Patch
 from victoria_burnt import imagery
 from victoria_burnt.areas import assert_outside_test_aoi, load_candidates
 from victoria_burnt.config import Config
+from victoria_burnt.download import read_provenance
 from victoria_burnt.features import compute_features, feature_names
 from victoria_burnt.imagery import POST, PRE, plt
 from victoria_burnt.labels import M2_PER_HA, IgnoreRequest
@@ -146,6 +147,22 @@ def read_features(fire_id: str, names: list[str], cfg: Config) -> np.ndarray:
     """The named features as (feature, y, x)."""
     with rasterio.open(dataset_paths(fire_id, cfg).features) as src:
         return src.read([src.descriptions.index(name) + 1 for name in names])
+
+
+def load_phase_4_fires(cfg: Config) -> gpd.GeoDataFrame:
+    """The Phase 4 fires with fold and verdict. Raises when a saved dataset is not the one Phase 4 describes."""
+    fires = load_training_fires(cfg)
+    source = read_provenance(cfg, cfg.sources.fire_history)["sha256"]
+    stale = [f.fire_id for f in fires.itertuples(index=False) if not is_finished(f, signature(f, source, cfg), cfg)]
+    if stale:
+        raise DatasetError(f"Datasets are missing or out of date, run scripts/run_phase_04.py: {stale}")
+    phase_4 = cfg.paths.reports / "phase_04"
+    for name, columns in (("folds", ["fold"]), ("alignment_check", ["verdict"]), ("dnbr_medians", ["low_difference"]), ("dataset_summary", ["burnt", "unburnt"])):
+        table = pd.read_csv(phase_4 / f"{name}.csv")[["fire_id", *columns]]
+        if sorted(table["fire_id"]) != fires["fire_id"].tolist():
+            raise DatasetError(f"{name}.csv does not list the training fires")
+        fires = fires.merge(table, on="fire_id", validate="one_to_one")
+    return fires
 
 
 # --- tables -----------------------------------------------------------------------------------

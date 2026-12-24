@@ -38,12 +38,17 @@ class BaselineError(RuntimeError):
 # --- counts and metrics -----------------------------------------------------------------------
 
 
-def thresholds(cfg: Config) -> np.ndarray:
-    """The search grid of C9. Decimal steps, so that 0.15 is 0.15 and not 0.15000000000000002."""
-    low, high, step = (Decimal(str(v)) for v in (cfg.baseline.threshold_min, cfg.baseline.threshold_max, cfg.baseline.threshold_step))
+def threshold_grid(low: float, high: float, step: float) -> np.ndarray:
+    """Both ends included. Decimal steps, so that 0.15 is 0.15 and not 0.15000000000000002."""
+    low, high, step = (Decimal(str(v)) for v in (low, high, step))
     if (high - low) % step:
         raise BaselineError(f"The range {low} to {high} is not a whole number of steps of {step}")
     return np.array([float(low + i * step) for i in range(int((high - low) / step) + 1)])
+
+
+def thresholds(cfg: Config) -> np.ndarray:
+    """The search grid of C9."""
+    return threshold_grid(cfg.baseline.threshold_min, cfg.baseline.threshold_max, cfg.baseline.threshold_step)
 
 
 def confusion_counts(label: np.ndarray, dnbr: np.ndarray, grid: np.ndarray) -> np.ndarray:

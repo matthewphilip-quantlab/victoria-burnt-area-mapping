@@ -21,26 +21,9 @@ import pandas as pd
 from victoria_burnt import baseline, dataset, imagery
 from victoria_burnt.baseline import COUNTS, EVERYTHING_BURNT
 from victoria_burnt.config import Config, load_config
-from victoria_burnt.download import read_provenance
 from victoria_burnt.labels import load_labels
 
 DECIMALS = {**{name: 4 for name in baseline.METRICS}, "difference_pct": 1, **{f"{n}_ha": 2 for n in ("label", "predicted", "difference")}}
-
-
-def load_fires(cfg: Config):
-    """The Phase 4 fires with fold and verdict. Raises when a saved dataset is not the one Phase 4 describes."""
-    fires = dataset.load_training_fires(cfg)
-    source = read_provenance(cfg, cfg.sources.fire_history)["sha256"]
-    stale = [f.fire_id for f in fires.itertuples(index=False) if not dataset.is_finished(f, dataset.signature(f, source, cfg), cfg)]
-    if stale:
-        raise ValueError(f"Datasets are missing or out of date, run scripts/run_phase_04.py: {stale}")
-    phase_4 = cfg.paths.reports / "phase_04"
-    for name, columns in (("folds", ["fold"]), ("alignment_check", ["verdict"]), ("dnbr_medians", ["low_difference"]), ("dataset_summary", ["burnt", "unburnt"])):
-        table = pd.read_csv(phase_4 / f"{name}.csv")[["fire_id", *columns]]
-        if sorted(table["fire_id"]) != fires["fire_id"].tolist():
-            raise ValueError(f"{name}.csv does not list the training fires")
-        fires = fires.merge(table, on="fire_id", validate="one_to_one")
-    return fires
 
 
 def count_fires(fires, grid: np.ndarray, cfg: Config) -> np.ndarray:
@@ -64,7 +47,7 @@ def references(ids: list[str], counts: np.ndarray, grid: np.ndarray, cfg: Config
 def run(cfg: Config) -> dict:
     out, figures = cfg.paths.reports / "phase_05", cfg.paths.figures / "phase_05"
     out.mkdir(exist_ok=True)
-    fires, grid = load_fires(cfg), baseline.thresholds(cfg)
+    fires, grid = dataset.load_phase_4_fires(cfg), baseline.thresholds(cfg)
     ids, folds, review = fires["fire_id"].tolist(), fires["fold"].to_numpy(), fires["verdict"] == imagery.VERDICT_REVIEW
     counts = count_fires(fires, grid, cfg)
 
