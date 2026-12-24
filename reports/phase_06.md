@@ -286,7 +286,7 @@ Held-out fold, lowest IoU first. Source: `reports/phase_06/fire_metrics.csv`.
 None. Where C10 leaves room, these readings were used:
 
 1. **Inner selection** is a four-fold cross-validation over the other four Phase 4 folds, so spatial groups stay together there too.
-2. **Ties** take the first candidate in the config, then the lowest threshold. No tie occurred.
+2. **Ties** take the first candidate in the config, then the lowest threshold. No tie decided a primary choice. For the frozen model, 0.59 and 0.60 look equal in `inner_threshold_curves.csv`, which has six decimals. Unrounded, 0.60 is higher by 0.0000003, so the two are equivalent in practice.
 3. **Pixels in the majority filter:** only valid pixels vote, and a draw keeps the pixel's own value.
 
 Also changed: `scipy` and `joblib` are now named in `environment.yml`, because the code imports them directly. Both were already in the lock file at the same versions, so the environment is the same. `load_fires()` moved from `scripts/run_phase_05.py` to `dataset.py`. The Phase 5 script was run again and gave identical tables and figures.
