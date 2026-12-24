@@ -4,7 +4,7 @@
 
 **Result:** the baseline scores a **mean per-fire validation IoU of 0.823** (median 0.868, lowest 0.342) over 45 fires, each scored once on its held-out fold. The chosen thresholds are 0.07 or 0.08. The final threshold, **dNBR above 0.07**, is frozen for Phase 8. Two things limit how good this looks:
 
-- **Tuning adds almost nothing.** The untuned reference of 0.10 scores 0.818, wins on more fires (23 against 21, one tie) and is better on pooled pixels (IoU 0.775 against 0.735).
+- **Tuning adds almost nothing.** The untuned reference of 0.10 scores 0.818, wins on more fires (24 against 21, no tie on unrounded IoU) and is better on pooled pixels (IoU 0.775 against 0.735).
 - **Five labels were traced from a 10 m satellite raster**, so they are not independent of the imagery. They include all four scores above 0.99. Without these five fires the mean is 0.802.
 
 ## What was done
@@ -180,18 +180,18 @@ None. Added beyond the task list: `threshold_counts.csv`, so that every threshol
 
 ## Proposed changes to the PRD success targets
 
-Not applied. For Philip to decide.
+**Decision (Philip, 2026-12-24): 1, 3 and 4 accepted. 2 accepted as a secondary target, not a pass condition**, because one fire holds 45% of the burnt pixels. Phase 8 also reports dNBR above 0.10 next to the frozen 0.07. Applied in `PRD.md` (success metrics, C9).
 
-1. **Put a number on "beats the baseline".** Proposed: the mean per-fire validation IoU is above 0.823, **and** the model is better on at least 30 of the 45 fires. The gap between the tuned baseline and the untuned 0.10 is only 0.005, so a small gain in the mean alone proves little. If two rules were equally good, 30 or more wins out of 45 for either one would happen by chance about 4% of the time (two-sided sign test, which treats fires as independent).
-2. **Add a pooled condition.** Proposed: pooled validation IoU above 0.775, the better of the two dNBR rules. Otherwise a model could win on small fires and still map large ones worse.
-3. **Keep ±15% for the East Gippsland area error.** The baseline misses it on pooled validation pixels (+23.2%) and dNBR above 0.10 meets it (+11.5%), so the target is demanding but realistic. Always report it with IoU, because false positives and missed pixels cancel out in an area total.
-4. **Report the mean without the five traced labels** next to the primary score in Phases 6 and 7 (baseline: 0.802).
+1. **Accepted. Put a number on "beats the baseline".** Proposed: the mean per-fire validation IoU is above 0.823, **and** the model is better on at least 30 of the 45 fires. The gap between the tuned baseline and the untuned 0.10 is only 0.005, so a small gain in the mean alone proves little. If two rules were equally good, 30 or more wins out of 45 for either one would happen by chance about 4% of the time (two-sided sign test, which treats fires as independent).
+2. **Accepted as a secondary target. Add a pooled condition.** Proposed: pooled validation IoU above 0.775, the better of the two dNBR rules. Otherwise a model could win on small fires and still map large ones worse.
+3. **Accepted. Keep ±15% for the East Gippsland area error.** The baseline misses it on pooled validation pixels (+23.2%) and dNBR above 0.10 meets it (+11.5%), so the target is demanding but realistic. Always report it with IoU, because false positives and missed pixels cancel out in an area total.
+4. **Accepted. Report the mean without the five traced labels** next to the primary score in Phases 6 and 7 (baseline: 0.802).
 
 ## Open issues
 
-- **For Philip to decide:** the four proposals above.
+- **Decided (Philip, 2026-12-24):** the four proposals above.
 - **Traced labels.** The five fires stay in, because the fire list is fixed. The test labels cannot be checked for the same problem before Phase 8. The method column should be reported there.
-- **The frozen threshold may not be the strongest simple rule on large fires.** It follows C9, but 0.10 is better on pooled pixels. Phase 8 could report 0.10 as an untuned reference next to it.
+- **The frozen threshold may not be the strongest simple rule on large fires.** It follows C9, but 0.10 is better on pooled pixels. **Decision (Philip, 2026-12-24):** Phase 8 reports 0.10 as an untuned reference next to it.
 - **Some errors belong to the labels**, not the rule: scars that run past the outline and at least one paddock that looks unburnt inside it. Labels were not changed.
 - **The causes in the error review are guesses.** No land cover or crop data was used to test them.
 

@@ -154,8 +154,10 @@ The project succeeds if the ML model beats the dNBR baseline in East Gippsland a
 
 | Metric | Initial target | Measured in |
 | --- | --- | --- |
-| IoU of ML model vs dNBR baseline | Model IoU higher on validation and test | Phase 6–8 |
-| East Gippsland area error | Within ±15% of the label area | Phase 8 |
+| IoU of ML model vs dNBR baseline (primary) | Validation: mean per-fire IoU above 0.823, and a higher IoU than the baseline on at least 30 of the 45 fires. Test: IoU higher than the frozen baseline | Phase 6–8 |
+| Pooled validation IoU (secondary) | Above 0.775, the better of the two dNBR rules. Reported, not a pass condition, because one fire holds 45% of the burnt pixels | Phase 6–7 |
+| Mean validation IoU without the five traced labels | Always reported next to the primary score (baseline: 0.802) | Phase 6–7 |
+| East Gippsland area error | Within ±15% of the label area, always reported with IoU | Phase 8 |
 | Number of training fires | At least 10 fires of 500 ha or more pass the filter | Phase 2 |
 | Reproducibility | A clean clone reproduces the same metrics | Phase 9 |
 | Portfolio completeness | README, interactive map, one-page summary | Phase 9 |
@@ -258,6 +260,15 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - Primary score: the mean of the 45 per-fire validation IoUs, so that one very large fire does not dominate. Pooled scores are also reported.
 - Final baseline threshold: tuned with the same rule on all 45 fires, then frozen for Phase 8. Its score on those 45 fires is not a validation score.
 - Phase 6 and Phase 7 models use the same folds, valid pixels and primary score.
+- Phase 8 also reports dNBR above 0.10 as an untuned reference. The official baseline stays the frozen 0.07. If the model beats 0.07 but not 0.10, the report says so plainly.
+
+### C10. Per-pixel model protocol
+- Features: the 39 bands of features.tif. Location, date, fire ID and fold are never features.
+- Training sample: 5,000 burnt and 5,000 unburnt valid pixels per fire, drawn at random with the config seed, so every fire has equal weight.
+- Candidates: a short list of random forest and LightGBM settings, fixed in the config before any score is seen.
+- Selection: for each outer fold, the candidate and its probability threshold are chosen by cross-validation inside the other four folds, using the mean per-fire IoU. The held-out fold plays no part in any choice.
+- Scoring: every valid pixel of the held-out fires, with the C9 metrics. No smoothing or other clean-up in the primary score.
+- Final model: the same selection run on all 45 fires, then refitted on all 45 and frozen for Phase 8. Its score on those fires is not a validation score.
 
 ## Decision log
 
@@ -282,6 +293,9 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C7 Valid pixels | Clear in both images, cloud and shadow grown by 100 m; 40 m grey zone on each side; other burnt land ignored | Phase 4 |
 | C8 Validation folds | Five folds grouped by fire; fires within 5 km share a fold | Phase 4 |
 | C9 Baseline and validation protocol | Burnt when dNBR is above the threshold with the highest mean per-fire IoU; tuned on four folds, scored on the fifth; primary score is the mean of the 45 per-fire validation IoUs (2026-12-23) | Phase 5 |
+| Success targets after the baseline | Primary: mean per-fire validation IoU above 0.823 and a higher IoU on at least 30 of 45 fires. Pooled IoU above 0.775 is secondary. The mean without the five traced labels is always reported. East Gippsland area error stays within ±15%, reported with IoU (2026-12-24) | Phase 6 |
+| C9 Untuned reference in Phase 8 | dNBR above 0.10 is reported next to the frozen baseline of 0.07, which stays official (2026-12-24) | Phase 8 |
+| C10 Per-pixel model protocol | 39 bands; 5,000 burnt and 5,000 unburnt pixels per fire; candidates fixed in the config; candidate and threshold chosen inside the other four folds; scored on every valid held-out pixel; final model refitted on all 45 fires and frozen (2026-12-24) | Phase 6 |
 
 **Still open**
 
