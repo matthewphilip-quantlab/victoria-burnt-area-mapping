@@ -27,7 +27,7 @@ The main goal is an ML model that beats the dNBR baseline at mapping burnt area 
 - Active fire detection or early warning.
 - Fire risk or prevention modelling (a candidate Part 2).
 - An operational or real-time system.
-- A severity model for East Gippsland, because its severity labels do not exist.
+- A severity model for East Gippsland, because it is out of scope.
 - Replacing official DEA or government products.
 
 ## Users and use cases
@@ -74,11 +74,12 @@ All data sources are free. Victorian labels are licensed CC BY 4.0 and must be a
 | [Sen2Fire](https://zenodo.org/records/10881058) (optional) | 2,466 Sentinel-2 13-band patches, active fire in NSW 2019–20, 6.3 GB | Warm-up only, not a project label |
 | [DEA Hotspots](https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/) (Geoscience Australia, CC BY 4.0) | Satellite active-fire detections since 2002 | Estimating fire end dates for the post-fire image window (C2) |
 | [Public Land Management (PLM25)](https://discover.data.vic.gov.au/dataset/public-land-management-plm25) (DEECA, CC BY 4.0) | Public land in Victoria at 1:25,000 | Public vs private land in the Phase 8 error analysis. Land outside PLM25 counts as private |
+| [Fire severity map of the major fires in Gippsland and north east Victoria in 2019/20](https://discover.data.vic.gov.au/dataset/089eb4d7-9a41-4c46-aba1-d0da98863c7c) (DataVic, CC BY 4.0) | Severity classes modelled from Sentinel-2, about 85% accurate, not checked on the ground | Phase 8 error analysis only, never as a label |
 
 **Key notes on the Victorian labels**
 
 - Coverage is mainly public land. CFA data for private land is included only from 2009.
-- Gippsland severity data for the 18/19 and 19/20 seasons is not available.
+- A modelled severity map exists for the 2019–20 Gippsland fires. It comes from the same satellite, so it is not independent ground truth.
 - Planned burns are mixed in with bushfires and must be filtered by fire type.
 
 ## Functional and non-functional requirements
@@ -146,7 +147,7 @@ Pixels with dNBR above the threshold count as burnt. The threshold is tuned on t
 - IoU and F1 for the burnt class, plus precision and recall.
 - Area error in hectares and as a percentage of the label.
 - Breakdown per fire, and separately for public vs private land.
-- Error analysis: polygon edges, cloud and smoke, steep terrain, vegetation type.
+- Error analysis: polygon edges, cloud and smoke, pre-fire NDVI, fire severity class (C12).
 - Three-way comparison in East Gippsland: model vs label, DEA vs label, model vs DEA.
 
 ## Success metrics
@@ -218,7 +219,7 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - Test fires: all bushfire polygons from the DataVic Fire History dataset for the 2019–20 fire season whose geometry intersects the East Gippsland Shire boundary, including fires only partly inside it. Evaluation is clipped to the Test AOI.
 - Test AOI: the bounding box of these test polygons, expanded by a 5 km buffer.
 - Leakage rule: any training fire whose polygon intersects the Test AOI is excluded from training and validation. Excluded fires are listed in the phase report with their IDs and the reason.
-- Evaluation labels: test fires are identified at record level. In Phase 8, the positive label inside the Test AOI is the union of all 2019–20 bushfire records that intersect the AOI, clipped to it, including pieces that do not touch the shire. Other fires are not counted as unburnt by mistake.
+- Evaluation labels: test fires are identified at record level. In Phase 8, the positive label inside the Test AOI is the union of all 2019–20 bushfire records that intersect the AOI, clipped to it, including pieces that do not touch the shire. Other fires are not counted as unburnt by mistake. Changed by C12: other fires inside a test fire's grid are ignored instead of counted as burnt.
 
 ### C2. Imagery date windows (30-day rule)
 
@@ -249,7 +250,7 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - The 40 m grey zone applies on each side of every polygon edge, including holes.
 - Land outside the fire polygon that another fire or planned burn covered, starting from 30 days before the pre-fire image up to the post-fire image, is ignored, not labelled unburnt. Records of the same season with no start date are treated the same way.
 - Leakage-excluded records may be read for this purpose only, and only outside the Test AOI. The code returns just an ignore mask, never polygons or attributes. Test fire records are never read for this.
-- The same valid-pixel, grey-zone and ignore rules apply in Phase 8, except that inside the Test AOI all 2019–20 bushfires are labelled burnt (C1).
+- The same valid-pixel, grey-zone and ignore rules apply in Phase 8, with the changes in C12.
 
 ### C8. Validation folds
 - Five folds, grouped by fire. Fires whose bounding boxes lie within 5 km of each other share a fold, whatever their season. Folds are balanced by number of fires, then area, and fixed before any threshold or model is tuned.
@@ -279,6 +280,18 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - External benchmark: BurnCube Sentinel-2, 2020 financial year (Geoscience Australia, interim). The benchmark layer is `wofsmoderate` above 0. `wofssevere` above 0 is always reported next to it. A pixel with `count` 0 has no data. Both rules were fixed before the test set was opened, and neither is dropped or swapped afterwards.
 - BurnCube covers 1 July 2019 to 30 June 2020, so it can include burns outside the dates of our image pair. The report states this.
 
+### C12. Phase 8 test protocol
+- Test fires: fire events (Phase 2 event ID) with at least one C1 test record. The polygon is the union of the event's 2019–20 bushfire records, clipped to the Test AOI and to Victoria (union of the LGA polygons). Fires of at least 500 ha after clipping are evaluated. Smaller ones are listed with their hectares, not scored.
+- Each test fire has its own grid (bounding box of its polygon), its own image pair (C2, C6) and the C7 masks, exactly like a training fire. Land outside Victoria and outside the Test AOI is ignored.
+- Every other 2019–20 bushfire record inside a grid is ignored there, whatever its date. This replaces the C1 rule that counts them as burnt: such a fire may have burnt before or after this grid's images. Each evaluated fire counts as burnt in its own grid.
+- Images, tier 1: one date per image, as in C6. Tier 2, only for an image without a qualifying date: a composite inside the same 30-day window. Each pixel takes the clear date closest to the anchor (latest for pre-fire, earliest for post-fire), where clear means usable under C7, including the 100 m growth. The composite must meet the C6 percentages. Dates rejected by eye are left out. Tier 3: no image, so the fire is not scored; it is logged with its hectares.
+- Official test score: the mean per-fire IoU of the frozen model against the frozen baseline, the same score as in validation. Each fire is scored on all valid pixels of its own grid. The test target is met when the model's mean is higher.
+- Pooled scores and the area error (target within ±15%) use each pixel once: a pixel in several grids belongs to the fire whose polygon contains it, otherwise to the fire with the nearest polygon, and ties take the first fire ID. If the pooled result and the mean per-fire result disagree on who wins, the report says so plainly.
+- Always reported: per-fire scores, tier 1 fires alone, and the share of the test fires' hectares that was scored.
+- BurnCube comparisons use only the pixels where BurnCube has data. Model and baseline are scored again on those same pixels.
+- Error analysis: public and private land; distance to the polygon edge (40-100, 100-500, over 500 m); within 500 m of masked cloud or shadow, or not; pre-fire NDVI (below 0.3, 0.3-0.6, above 0.6) as a stand-in for vegetation type; and recall by class of the DataVic 2019–20 fire severity map. Steep terrain is not analysed, because the project has no elevation source.
+- All choices about fires, dates and masks are made before any prediction exists. Scoring then runs once. A bug found afterwards is fixed only if it breaks a written rule, and both results are reported.
+
 ## Decision log
 
 Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; two items stay open until their phase.
@@ -293,7 +306,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | Language | README, PRD and code comments in English | Phase 1 |
 | Repo name | `victoria-burnt-area-mapping` | Phase 1 |
 | C1 Test area and leakage rule | 2019–20 bushfires intersecting East Gippsland Shire; AOI = bounding box + 5 km; training fires touching the AOI excluded and listed | Phase 2 |
-| C1 Evaluation labels | All 2019–20 bushfire records inside the Test AOI count as burnt in Phase 8 | Phase 8 |
+| C1 Evaluation labels | All 2019–20 bushfire records inside the Test AOI count as burnt in Phase 8. Changed by C12 (2026-12-25): each test fire is burnt in its own grid; other fires in that grid are ignored. | Phase 8 |
 | C2 30-day anchors | Pre: within 30 days before start date. Post: within 30 days after the end date estimated from DEA Hotspots (start date if no detections). Phase 2 found 0% end dates for in-scope bushfires | Phase 3 |
 | C3 Sentinel-2 season range | Confirmed against DEA STAC in Phase 3: all fire seasons 2016–17 to 2023–24 have imagery and none is dropped. 2016–17 has Sentinel-2A only, so fewer acquisition dates | Phase 3 |
 | C4 Area CRS | EPSG:3577 for every hectare figure | Phase 4 |
@@ -308,6 +321,8 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C11 Phase 8 outputs | Official result: the frozen Phase 6 model at probability above 0.60, without clean-up. The 5x5 majority filter is a secondary result and never replaces it. Nothing changes after the test set is opened (2026-12-25) | Phase 8 |
 | Phase 8 benchmark | DEA BurnCube, Sentinel-2, 2020 financial year (interim) replaces DEA Bushfire Burnt Area NRT, which covers July 2021 to August 2023 and not the 2019–20 test (2026-12-25) | Phase 8 |
 | C11 BurnCube layers | Benchmark: `wofsmoderate` above 0. `wofssevere` above 0 is always reported next to it. A pixel with `count` 0 has no data. Neither rule is dropped or swapped after the test set is opened (2026-12-25) | Phase 8 |
+| C12 Phase 8 test protocol | One grid, image pair and mask set per test fire of at least 500 ha; other 2019–20 bushfires in a grid are ignored; composites only for an image without a qualifying date; official score is the mean per-fire IoU against the frozen baseline; pooled scores and area error use each pixel once; scoring runs once (2026-12-25) | Phase 8 |
+| C12 Severity map | The DataVic 2019–20 fire severity map is used for recall by severity class only, never as a label (2026-12-25) | Phase 8 |
 
 **Still open**
 
