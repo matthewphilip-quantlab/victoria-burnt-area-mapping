@@ -21,5 +21,85 @@
     "largest_class_share_change_points": 0.08,
     "min_scored_pixels_on_the_right_side_of_the_outline_pct": 100.0,
     "best_shift_is_zero_for_every_overlay": true
+  },
+  "pytest": {
+    "total": 265,
+    "passed": 265,
+    "failed": 0,
+    "skipped": 0
+  },
+  "clean_clone": {
+    "platform": "macOS arm64, the computer the project was made on",
+    "lock_file_environment": {
+      "built": true,
+      "packages_equal_to_lock_file": true,
+      "packages": 296,
+      "pytest_without_data": {
+        "total": 265,
+        "passed": 258,
+        "failed": 0,
+        "skipped": 7
+      }
+    },
+    "environment_yml": {
+      "built": true,
+      "pytest_without_data": {
+        "total": 265,
+        "passed": 258,
+        "failed": 0,
+        "skipped": 7
+      }
+    },
+    "failed_before_the_test_guard_was_fixed": [
+      "tests/test_phase_06.py::test_features_equal_a_second_computation_from_the_images"
+    ],
+    "phase_8_recheck": {
+      "values_compared": 4882,
+      "differences": 0
+    },
+    "phase_5_rerun": {
+      "tables_compared": 6,
+      "tables_identical": 6,
+      "max_absolute_difference": 0.0
+    },
+    "phase_6_rerun": {
+      "saved_fits_reused": false,
+      "tables_compared": 10,
+      "tables_identical": 10,
+      "max_absolute_difference": 0.0,
+      "model_sha256_equal": true,
+      "held_out_probabilities_compared": 13867536,
+      "held_out_max_absolute_difference": 0.0,
+      "fit_minutes_committed_and_rerun": [
+        65.4,
+        63.7
+      ],
+      "steps_not_run_again": [
+        "repeat",
+        "rebuild"
+      ]
+    },
+    "not_tested": [
+      "image download",
+      "label download",
+      "dataset build of Phase 4 in the clone",
+      "other platforms"
+    ]
+  },
+  "publish_scan": {
+    "files_over_50_mb": 0,
+    "largest_file_mb": 8.4,
+    "secrets": 0,
+    "email_addresses_in_files": [
+      "noreply@anthropic.com (this report)"
+    ],
+    "home_folder_paths": 0,
+    "order_ids": 0,
+    "private_folder_names": 0,
+    "tracked_files_in_data": [
+      ".gitkeep x 3"
+    ],
+    "packed_repo_mib": 53,
+    "history_rewritten": false
   }
 }

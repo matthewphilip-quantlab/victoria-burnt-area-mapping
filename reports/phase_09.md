@@ -30,8 +30,8 @@
 | --- | --- |
 | Environment from `conda-osx-arm64.lock` | Built; all 296 packages equal the lock file |
 | Environment from `environment.yml` | Built; the pinned packages are the same, some of their dependencies are newer |
-| Tests without data, both environments | %%NODATA%% |
-| Tests with the data present, project folder | %%WITHDATA%% |
+| Tests without data, both environments | 258 passed, 7 skipped, 0 failed |
+| Tests with the data present, project folder | 265 passed, 0 skipped, 0 failed |
 | Phase 8: `recheck_scores.py` | 4,882 values compared, 0 differences |
 | Phase 5: `baseline` and `check` again | All 6 tables identical byte for byte, maximum difference 0 |
 | Phase 6: `run`, `evidence` and `check` again | All 10 tables identical byte for byte, maximum difference 0 |
@@ -63,13 +63,13 @@ Every file version and message of every commit was scanned, not only the latest 
 | --- | --- |
 | Files over 50 MB | None. The largest is `models/phase_06_model.txt`, 8.4 MB |
 | Passwords, keys, tokens | None |
-| E-mail addresses in files | None |
+| E-mail addresses in files | None, except the no-reply address quoted in this table |
 | E-mail addresses in commits | Only GitHub's no-reply address of the author and `noreply@anthropic.com` |
 | Home folder paths, private folder names | None |
 | Order numbers | None. The name of the severity file, in one commit (`7bdd109`), is the public dataset number |
 | Files in `data/` | Only the three `.gitkeep` placeholders |
 
-The packed repo is %%SIZE%%. Nothing had to be removed, and the history was not changed.
+The packed repo is 53 MiB. Nothing had to be removed, and the history was not changed.
 
 ## Artefacts produced
 
@@ -91,7 +91,7 @@ The packed repo is %%SIZE%%. Nothing had to be removed, and the history was not 
 | Scored pixels on the right side of the outline | 100% | same → `map.min_scored_pixels_on_the_right_side_of_the_outline_pct` |
 | Clean clone: tests and reruns | see above | same → `clean_clone` |
 | Publish scan | see above | same → `publish_scan` |
-| Tests passed with the lock closed | %%TESTS%% | same → `pytest` |
+| Tests passed with the lock closed | 265 of 265 | same → `pytest` |
 
 ### Where the numbers of the README, the summary and the map come from
 
