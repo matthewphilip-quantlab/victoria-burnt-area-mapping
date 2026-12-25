@@ -183,8 +183,14 @@ Up to the day of the supplementary pre-fire image (2019-11-01) there are 0 detec
 
 **Severity map.** The file arrived in `data/raw/severity/` on 2026-12-25. It is a 20 m raster in EPSG:3111 with exactly the classes 0 to 6 of the config.
 
+**Server outage and fallback.** The Victorian WFS server has answered with HTTP 504 since about 19:12 AEDT on 2026-12-25, and the build asks it for the land tenure source (PLM25). Philip decided the same day to use the files on disk in that case.
+
+- `src/victoria_burnt/download.py` now does this only when the server cannot be reached (no connection, or a 5xx status), every page matches its recorded checksum, the source matches its recorded sha256, and all records are there. Otherwise it stops. A refusal such as 404 also stops it.
+- It writes nothing, so the recorded sha256 and download date stay the same. Each use is logged with the word `FALLBACK`.
+- This file is not frozen, and no frozen file changed. Tests: `tests/test_download.py`.
+
 <!-- BUILD STATUS -->
-**Open: labels, features and layers.** The build asks the Victorian WFS server for the land tenure source before it reads the files on disk. That server has answered with HTTP 504 since about 19:12 AEDT on 2026-12-25. The alignment figures, the hash comparison, the pixel checks, the severity grids and both audits wait for the build.
+**Open: labels, features and layers**, and the checks that need them.
 
 ### Handover for STEP 2
 

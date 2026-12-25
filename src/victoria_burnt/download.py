@@ -6,6 +6,9 @@ dataset is a folder of ``page_*.csv`` files. Pages follow the server's feature
 ID order, which makes the concatenated bytes (and their SHA-256) reproducible as
 long as the published data does not change.
 
+When the server cannot be reached, a finished download on disk is used instead,
+but only if every page still has its recorded checksum and no record is missing.
+
 Nothing here prints or logs feature attributes: raw pages contain test fires.
 """
 
@@ -17,6 +20,7 @@ import hashlib
 import http.client
 import io
 import json
+import logging
 import re
 import sys
 import time
@@ -32,10 +36,16 @@ from victoria_burnt.config import Config, SourceSpec
 PROVENANCE_FILE = "provenance.json"
 SCHEMA_FILE = "schema.json"  # column name -> type, as published by the server
 _USER_AGENT = "burnt-area-mapping-research"
+_SERVER_ERROR = 500  # HTTP status from which the server itself has failed
+log = logging.getLogger(__name__)
 
 
 class DownloadError(RuntimeError):
     """The server response is not what was asked for."""
+
+
+class ServerUnreachable(DownloadError):
+    """No answer, or only server errors, after every attempt."""
 
 
 def _get(url: str, cfg: Config) -> bytes:
@@ -48,7 +58,8 @@ def _get(url: str, cfg: Config) -> bytes:
                 return gzip.decompress(body) if response.headers.get("Content-Encoding") == "gzip" else body
         except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError, EOFError) as exc:
             if attempt == cfg.sources.retries:
-                raise DownloadError(f"Gave up after {attempt} attempts: {url}: {exc}") from exc
+                refused = isinstance(exc, urllib.error.HTTPError) and exc.code < _SERVER_ERROR
+                raise (DownloadError if refused else ServerUnreachable)(f"Gave up after {attempt} attempts: {url}: {exc}") from exc
             time.sleep(2**attempt)
     raise AssertionError("unreachable")
 
@@ -115,11 +126,52 @@ def _fetch_page(cfg: Config, source: SourceSpec, folder: Path, index: int, expec
     part.rename(path)
 
 
+def saved_source(cfg: Config, source: SourceSpec) -> dict:
+    """Provenance of the finished download on disk. Raises unless its files are exactly the ones recorded there."""
+    folder = cfg.paths.raw / source.folder
+    if not (folder / PROVENANCE_FILE).exists() or not (folder / SCHEMA_FILE).exists():
+        raise DownloadError(f"{folder} holds no finished download")
+    recorded = json.loads((folder / PROVENANCE_FILE).read_text())
+    pages = sorted(folder.glob("page_*.csv"))
+    if [page.name for page in pages] != sorted(recorded["page_sha256"]):
+        raise DownloadError(f"{folder}: the pages on disk are not the recorded ones")
+    combined, n_records = hashlib.sha256(), 0
+    for page in pages:
+        body = page.read_bytes()
+        if hashlib.sha256(body).hexdigest() != recorded["page_sha256"][page.name]:
+            raise DownloadError(f"{page} does not match its recorded checksum")
+        combined.update(body)
+        n_records += _count_csv_records(body)
+    if combined.hexdigest() != recorded["sha256"]:
+        raise DownloadError(f"{folder} does not match the recorded checksum of the source")
+    if n_records != recorded["n_records"]:
+        raise DownloadError(f"{folder} holds {n_records} records, expected {recorded['n_records']}")
+    return read_provenance(cfg, source)
+
+
 def download_source(cfg: Config, source: SourceSpec) -> dict:
-    """Download every page of ``source`` into data/raw/<folder> and return its provenance."""
+    """Download every page of ``source`` into data/raw/<folder> and return its provenance.
+
+    Uses the finished download on disk when the server cannot be reached (see ``saved_source``). Nothing is written then.
+    """
+    try:
+        return _download(cfg, source)
+    except ServerUnreachable as exc:
+        try:
+            provenance = saved_source(cfg, source)
+        except DownloadError as problem:
+            raise DownloadError(f"{exc}. The files on disk cannot be used instead: {problem}") from exc
+        log.warning(
+            "FALLBACK %s: server not reachable, using %s records on disk, downloaded %s, sha256 %s, all checksums match. Cause: %s",
+            source.layer, provenance["n_records"], provenance["downloaded_utc"], provenance["sha256"], exc,
+        )  # fmt: skip
+        return provenance
+
+
+def _download(cfg: Config, source: SourceSpec) -> dict:
     folder = cfg.paths.raw / source.folder
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / SCHEMA_FILE).write_text(json.dumps(_published_columns(cfg, source), indent=2) + "\n")
+    columns = _published_columns(cfg, source)
     total = record_count(cfg, source)
     size = cfg.sources.page_size
     n_pages = -(-total // size)
@@ -132,6 +184,8 @@ def download_source(cfg: Config, source: SourceSpec) -> dict:
             job.result()
     if record_count(cfg, source) != total:
         raise DownloadError(f"{source.layer} changed on the server during the download; delete {folder} and rerun")
+    # Written last, so that a server that fails halfway leaves the schema of a finished download as it was.
+    (folder / SCHEMA_FILE).write_text(json.dumps(columns, indent=2) + "\n")
     pages = sorted(folder.glob("page_*.csv"))
     if len(pages) != n_pages:
         raise DownloadError(f"{folder} holds {len(pages)} pages, expected {n_pages}")
