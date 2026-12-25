@@ -397,10 +397,10 @@ def test_every_high_score_was_investigated(tables, metrics):
 
 
 def test_features_equal_a_second_computation_from_the_images(tables):
-    fires = dataset.load_training_fires(CFG).set_index("fire_id", drop=False)
     fire_id = tables["fire_metrics"].sort_values("label_ha")["fire_id"].iloc[0]
     if not dataset.dataset_paths(fire_id, CFG).features.exists():
         pytest.skip("data/processed is not built; run scripts/run_phase_04.py --step build")
+    fires = dataset.load_training_fires(CFG).set_index("fire_id", drop=False)
     label, features = model.read_pixels(fire_id, CFG)
     index = np.flatnonzero(label.ravel() != IGNORE)
     fire = next(fires.loc[[fire_id]].itertuples(index=False))
