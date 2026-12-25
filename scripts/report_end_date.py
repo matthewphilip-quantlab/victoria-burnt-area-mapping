@@ -43,12 +43,13 @@ def main() -> None:
     # Every evaluated fire: was its area already burning before the recorded start?
     rows = []
     for other in region.events[region.events["area_ha"] >= cfg.min_fire_area_ha].itertuples():
-        saved = [pd.read_csv(f) for f in sorted((cfg.paths.raw / cfg.hotspots.folder / "test").glob(f"{other.fire_id}_*.csv"))]
+        files = sorted((cfg.paths.raw / cfg.hotspots.folder / "test").glob(f"{other.fire_id}_*.csv"))
+        saved = [pd.read_csv(f) for f in files]
         found = hotspots.select_detections(pd.concat(saved, ignore_index=True), other.geometry, aoi, cfg)
         end = hotspots.estimate_end_date(other.start_date, found["local_date"], cfg).end_date
         early = found[found["local_date"] < other.start_date]
         rows.append({"fire_id": other.fire_id, "area_ha": round(other.area_ha, 1), "start_date": other.start_date, "end_date": end,
-                     "detections_start_to_end": int(found["local_date"].between(other.start_date, end).sum()), "searched_from": (pd.Timestamp(other.start_date) - pd.Timedelta(days=cfg.hotspot_end_date.early_detection_days)).date(),
+                     "detections_start_to_end": int(found["local_date"].between(other.start_date, end).sum()), "searched_from": files[0].stem.split("_")[1],
                      "detections_before_start": len(early), "days_with_detections_before_start": early["local_date"].nunique(), "first_detection_before_start": early["local_date"].min() if len(early) else None})  # fmt: skip
     table = pd.DataFrame(rows)
     table.to_csv(out / "detections_before_start.csv", index=False)
