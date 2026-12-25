@@ -159,6 +159,27 @@ class ModelSpec:
 
 
 @dataclass(frozen=True)
+class EvaluationSpec:
+    scores_locked: bool
+    model_file: str
+    model_sha256: str
+    model_threshold: float
+    baseline_threshold: float
+    reference_threshold: float
+    area_error_target_pct: int
+    edge_distance_classes_m: list
+    cloud_distance_classes_m: list
+    pre_ndvi_classes: list
+    rehearsal_lga: str
+
+    def __post_init__(self) -> None:
+        for name in ("edge_distance_classes_m", "cloud_distance_classes_m", "pre_ndvi_classes"):
+            edges = getattr(self, name)
+            if len(edges) < 2 or sorted(set(edges)) != edges:
+                raise ConfigError(f"evaluation.{name}: at least two rising class edges are needed")
+
+
+@dataclass(frozen=True)
 class AlignmentSpec:
     slit_width_m: int
     low_dnbr_difference: float
@@ -282,6 +303,10 @@ class ImagerySource:
     title: str
     catalogue_url: str
     stac_url: str
+    scene_list: str
+    bucket_url: str
+    bucket_prefix: str
+    band_types: dict
     aws_region: str
     licence: str
     licence_url: str
@@ -305,6 +330,8 @@ class ImagerySource:
     figure_false_colour_max: int
 
     def __post_init__(self) -> None:
+        if self.scene_list not in ("api", "bucket"):
+            raise ConfigError(f"imagery.scene_list: {self.scene_list!r} is not 'api' or 'bucket'")
         unknown = set(self.not_clear_classes) - set(self.mask_classes)
         if unknown:
             raise ConfigError(f"imagery.not_clear_classes: {sorted(unknown)} not in mask_classes")
@@ -379,6 +406,7 @@ class Config:
     folds: FoldSpec
     baseline: BaselineSpec
     model: ModelSpec
+    evaluation: EvaluationSpec
     alignment: AlignmentSpec
     area_crs: str
     fire_seasons: FireSeasons
@@ -495,3 +523,11 @@ def assert_test_unlocked(phase: int, config: Config | None = None) -> None:
         raise TestSetLockedError(
             f"Test set ({test}) may only be used from Phase {TEST_PHASE}; this is Phase {phase}"
         )
+
+
+def assert_scores_unlocked(phase: int, config: Config | None = None) -> None:
+    """Refuse to compute a score on the test set unless both locks are open (Phase 8, Part B)."""
+    config = config or load_config()
+    assert_test_unlocked(phase, config)
+    if config.evaluation.scores_locked:
+        raise TestSetLockedError("Scores on the test set are locked: evaluation.scores_locked is true in config.yaml")

@@ -23,13 +23,13 @@ from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.patches import Patch
 
 from victoria_burnt import imagery
-from victoria_burnt.areas import assert_outside_test_aoi, load_candidates
+from victoria_burnt.areas import OpenTestArea, assert_outside_test_aoi, load_candidates
 from victoria_burnt.config import Config
 from victoria_burnt.download import read_provenance
 from victoria_burnt.features import compute_features, feature_names
 from victoria_burnt.imagery import POST, PRE, plt
 from victoria_burnt.labels import M2_PER_HA, IgnoreRequest
-from victoria_burnt.rasterise import BURNT, IGNORE, REASONS, UNBURNT, grey_zone, image_reasons, label_classes
+from victoria_burnt.rasterise import BURNT, IGNORE, OUTSIDE_VICTORIA, REASONS, TEST_REASONS, UNBURNT, grey_zone, image_reasons, label_classes
 
 # Raise this when the code changes what a dataset holds, so that finished fires are built again.
 DATASET_VERSION = 1
@@ -111,8 +111,15 @@ def _write(path: Path, layers: np.ndarray, names: list[str], geobox, nodata: flo
     part.rename(path)
 
 
-def build(fire: tuple, other_burnt: np.ndarray, aoi: shapely.Geometry, tag: str, cfg: Config) -> None:
-    """Compute and save the dataset of one fire."""
+def build(
+    fire: tuple, other_burnt: np.ndarray, aoi: shapely.Geometry | OpenTestArea, tag: str, cfg: Config,
+    burnt: shapely.Geometry | None = None, outside_victoria: np.ndarray | None = None,
+) -> None:  # fmt: skip
+    """Compute and save the dataset of one fire.
+
+    Phase 8 gives ``burnt``, all burnt land near the box (C1) instead of this fire alone, and the pixels outside Victoria.
+    """
+    burnt = fire.geometry if burnt is None else burnt
     geobox = imagery.fire_geobox(fire.geometry, cfg)
     assert_outside_test_aoi(shapely.box(*geobox.boundingbox), aoi, f"dataset of {fire.fire_id}")
     expected = {"crs": cfg.area_crs, "transform": geobox.transform, "shape": tuple(geobox.shape), "bands": list(cfg.imagery.bands)}
@@ -125,16 +132,19 @@ def build(fire: tuple, other_burnt: np.ndarray, aoi: shapely.Geometry, tag: str,
     features = compute_features(raw[PRE], raw[POST], cfg)
     reasons = {
         **image_reasons(fmask[PRE], fmask[POST], has_data, cfg),
-        "grey_zone": grey_zone(fire.geometry, geobox, cfg),
+        "grey_zone": grey_zone(burnt, geobox, cfg),
         "other_burnt_land": other_burnt,
         "undefined_index": has_data & np.isnan(features).any(axis=0),
     }
-    label, reason = label_classes(imagery.polygon_mask(fire.geometry, geobox), reasons)
+    reason_codes = REASONS
+    if outside_victoria is not None:
+        reasons[OUTSIDE_VICTORIA], reason_codes = outside_victoria, TEST_REASONS
+    label, reason = label_classes(imagery.polygon_mask(burnt, geobox), reasons, reason_codes)
 
     paths = dataset_paths(fire.fire_id, cfg)
     tags = {"fire_id": fire.fire_id, "pre_date": fire.pre_date, "post_date": fire.post_date, "signature": tag, "licence": cfg.imagery.licence}
     _write(paths.features, features, feature_names(cfg), geobox, np.nan, 3, tags)
-    codes = {"label_classes": json.dumps({"burnt": BURNT, "unburnt": UNBURNT, "ignore": IGNORE}), "reason_codes": json.dumps(REASONS)}
+    codes = {"label_classes": json.dumps({"burnt": BURNT, "unburnt": UNBURNT, "ignore": IGNORE}), "reason_codes": json.dumps(reason_codes)}
     _write(paths.labels, np.stack([label, reason]), LABEL_BANDS, geobox, None, 1, {**tags, **codes})
 
 

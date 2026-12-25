@@ -29,6 +29,10 @@ REASONS = {
     "undefined_index": 7,
 }
 
+# Phase 8 only: the labels cover Victoria, so land and sea outside it are not scored. Highest priority.
+OUTSIDE_VICTORIA = "outside_victoria"
+TEST_REASONS = {OUTSIDE_VICTORIA: 8, **REASONS}
+
 # Segments per quarter circle: the buffer edge is then within 1 cm of the true distance.
 _QUAD_SEGS = 32
 
@@ -72,12 +76,12 @@ def image_reasons(fmask_pre: np.ndarray, fmask_post: np.ndarray, has_data: np.nd
     }
 
 
-def label_classes(inside: np.ndarray, reasons: dict[str, np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
-    """Class layer and reason layer (both uint8). ``reasons`` must hold one mask for every name in ``REASONS``."""
-    if set(reasons) != set(REASONS):
-        raise ValueError(f"Expected a mask for each of {sorted(REASONS)}, got {sorted(reasons)}")
+def label_classes(inside: np.ndarray, reasons: dict[str, np.ndarray], codes: dict[str, int] = REASONS) -> tuple[np.ndarray, np.ndarray]:
+    """Class layer and reason layer (both uint8). ``reasons`` must hold one mask for every name in ``codes``."""
+    if set(reasons) != set(codes):
+        raise ValueError(f"Expected a mask for each of {sorted(codes)}, got {sorted(reasons)}")
     reason = np.zeros(inside.shape, dtype="uint8")
-    for name, code in reversed(REASONS.items()):  # the highest priority is written last
+    for name, code in reversed(codes.items()):  # the highest priority is written last
         reason[reasons[name]] = code
     label = np.where(inside, BURNT, UNBURNT).astype("uint8")
     label[reason != 0] = IGNORE

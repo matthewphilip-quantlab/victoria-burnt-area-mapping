@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+
 import geopandas as gpd
 import pandas as pd
 import shapely
 from shapely.geometry.base import BaseGeometry
 
-from victoria_burnt.config import Config, TestSetLockedError
+from victoria_burnt.config import Config, TestSetLockedError, assert_test_unlocked
 
 # Edges of a longitude/latitude box are curved in EPSG:3577; add a vertex at least this often (degrees).
 _DENSIFY_DEG = 0.01
@@ -21,10 +23,27 @@ def load_test_aoi(cfg: Config) -> BaseGeometry:
     return aoi.geometry.iloc[0]
 
 
-def assert_outside_test_aoi(geometry: BaseGeometry, aoi: BaseGeometry, what: str) -> None:
+@dataclass(frozen=True)
+class OpenTestArea:
+    """The Test AOI in Phase 8. Passed instead of the plain polygon, it lets a request into the test area.
+
+    It cannot be made while the test set is locked, so all other code keeps its guard.
+    """
+
+    polygon: BaseGeometry
+    phase: int
+    cfg: Config = field(repr=False)
+
+    def __post_init__(self) -> None:
+        assert_test_unlocked(self.phase, self.cfg)
+
+
+def assert_outside_test_aoi(geometry: BaseGeometry, aoi: BaseGeometry | OpenTestArea, what: str) -> None:
     """Raise if a requested area (EPSG:3577) touches the locked Test AOI (NFR-4)."""
     if geometry.is_empty or not geometry.is_valid:
         raise ValueError(f"{what}: the requested area is empty or invalid")
+    if isinstance(aoi, OpenTestArea):
+        return
     if geometry.intersects(aoi):
         raise TestSetLockedError(f"{what}: the requested area intersects the locked Test AOI")
 
@@ -47,7 +66,7 @@ def lonlat_box(bounds: tuple[float, float, float, float], cfg: Config, crs: str)
 
 
 def request_boxes(
-    area: BaseGeometry, aoi: BaseGeometry, cfg: Config, crs: str, max_splits: int = 6
+    area: BaseGeometry, aoi: BaseGeometry | OpenTestArea, cfg: Config, crs: str, max_splits: int = 6
 ) -> list[tuple[float, float, float, float]]:
     """Longitude/latitude boxes that cover ``area`` (EPSG:3577) without touching the Test AOI.
 
@@ -56,6 +75,8 @@ def request_boxes(
     """
     assert_outside_test_aoi(area, aoi, "hotspot request")
     area_ll = gpd.GeoSeries([area], crs=cfg.area_crs).to_crs(crs).iloc[0]
+    if isinstance(aoi, OpenTestArea):
+        return [area_ll.bounds]
     pending, done = [(area_ll.bounds, 0)], []
     while pending:
         bounds, depth = pending.pop()

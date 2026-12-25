@@ -1,0 +1,353 @@
+fire_id,reference,subset,method,tp,fp,fn,tn
+2020-NK-8ae643b0d1db,label,all,model,20226,45,463,9828
+2020-NK-8ae643b0d1db,label,all,model_filtered,20358,0,331,9873
+2020-NK-8ae643b0d1db,label,all,dnbr_baseline,19621,1305,1068,8568
+2020-NK-8ae643b0d1db,label,all,dnbr_reference,18592,740,2097,9133
+2020-NK-8ae643b0d1db,label,burncube_data,model,20226,45,463,9828
+2020-NK-8ae643b0d1db,label,burncube_data,model_filtered,20358,0,331,9873
+2020-NK-8ae643b0d1db,label,burncube_data,dnbr_baseline,19621,1305,1068,8568
+2020-NK-8ae643b0d1db,label,burncube_data,dnbr_reference,18592,740,2097,9133
+2020-NK-8ae643b0d1db,label,burncube_data,burncube,20051,2088,638,7785
+2020-NK-8ae643b0d1db,label,burncube_data,burncube_severe,19186,394,1503,9479
+2020-NK-8ae643b0d1db,label,in_pair,model,20226,45,463,9828
+2020-NK-8ae643b0d1db,label,in_pair,model_filtered,20358,0,331,9873
+2020-NK-8ae643b0d1db,label,in_pair,dnbr_baseline,19621,1305,1068,8568
+2020-NK-8ae643b0d1db,label,in_pair,dnbr_reference,18592,740,2097,9133
+2020-NK-8ae643b0d1db,label,public,model,10285,25,411,7409
+2020-NK-8ae643b0d1db,label,public,model_filtered,10375,0,321,7434
+2020-NK-8ae643b0d1db,label,public,dnbr_baseline,9705,868,991,6566
+2020-NK-8ae643b0d1db,label,public,dnbr_reference,8818,473,1878,6961
+2020-NK-8ae643b0d1db,label,"public, burncube_data",burncube,10204,1271,492,6163
+2020-NK-8ae643b0d1db,label,"public, burncube_data",burncube_severe,9601,252,1095,7182
+2020-NK-8ae643b0d1db,label,private,model,9941,20,52,2419
+2020-NK-8ae643b0d1db,label,private,model_filtered,9983,0,10,2439
+2020-NK-8ae643b0d1db,label,private,dnbr_baseline,9916,437,77,2002
+2020-NK-8ae643b0d1db,label,private,dnbr_reference,9774,267,219,2172
+2020-NK-8ae643b0d1db,label,"private, burncube_data",burncube,9847,817,146,1622
+2020-NK-8ae643b0d1db,label,"private, burncube_data",burncube_severe,9585,142,408,2297
+2020-NK-8ae643b0d1db,label,label edge: 0 to 100 m,model,1482,15,112,1488
+2020-NK-8ae643b0d1db,label,label edge: 0 to 100 m,model_filtered,1511,0,83,1503
+2020-NK-8ae643b0d1db,label,label edge: 0 to 100 m,dnbr_baseline,1449,282,145,1221
+2020-NK-8ae643b0d1db,label,label edge: 0 to 100 m,dnbr_reference,1255,191,339,1312
+2020-NK-8ae643b0d1db,label,label edge: 100 to 200 m,model,3333,7,95,2927
+2020-NK-8ae643b0d1db,label,label edge: 100 to 200 m,model_filtered,3360,0,68,2934
+2020-NK-8ae643b0d1db,label,label edge: 100 to 200 m,dnbr_baseline,3284,354,144,2580
+2020-NK-8ae643b0d1db,label,label edge: 100 to 200 m,dnbr_reference,2930,203,498,2731
+2020-NK-8ae643b0d1db,label,label edge: 200 to 500 m,model,7664,12,194,4032
+2020-NK-8ae643b0d1db,label,label edge: 200 to 500 m,model_filtered,7685,0,173,4044
+2020-NK-8ae643b0d1db,label,label edge: 200 to 500 m,dnbr_baseline,7631,490,227,3554
+2020-NK-8ae643b0d1db,label,label edge: 200 to 500 m,dnbr_reference,7329,253,529,3791
+2020-NK-8ae643b0d1db,label,label edge: 500 m or more,model,7747,11,62,1381
+2020-NK-8ae643b0d1db,label,label edge: 500 m or more,model_filtered,7802,0,7,1392
+2020-NK-8ae643b0d1db,label,label edge: 500 m or more,dnbr_baseline,7257,179,552,1213
+2020-NK-8ae643b0d1db,label,label edge: 500 m or more,dnbr_reference,7078,93,731,1299
+2020-NK-8ae643b0d1db,label,cloud: 0 to 500 m,model,0,0,0,0
+2020-NK-8ae643b0d1db,label,cloud: 0 to 500 m,model_filtered,0,0,0,0
+2020-NK-8ae643b0d1db,label,cloud: 0 to 500 m,dnbr_baseline,0,0,0,0
+2020-NK-8ae643b0d1db,label,cloud: 0 to 500 m,dnbr_reference,0,0,0,0
+2020-NK-8ae643b0d1db,label,cloud: 500 to 2000 m,model,0,0,0,0
+2020-NK-8ae643b0d1db,label,cloud: 500 to 2000 m,model_filtered,0,0,0,0
+2020-NK-8ae643b0d1db,label,cloud: 500 to 2000 m,dnbr_baseline,0,0,0,0
+2020-NK-8ae643b0d1db,label,cloud: 500 to 2000 m,dnbr_reference,0,0,0,0
+2020-NK-8ae643b0d1db,label,cloud: 2000 m or more,model,20226,45,463,9828
+2020-NK-8ae643b0d1db,label,cloud: 2000 m or more,model_filtered,20358,0,331,9873
+2020-NK-8ae643b0d1db,label,cloud: 2000 m or more,dnbr_baseline,19621,1305,1068,8568
+2020-NK-8ae643b0d1db,label,cloud: 2000 m or more,dnbr_reference,18592,740,2097,9133
+2020-NK-8ae643b0d1db,label,NDVI before: -1 to 0.2,model,9,0,14,24
+2020-NK-8ae643b0d1db,label,NDVI before: -1 to 0.2,model_filtered,12,0,11,24
+2020-NK-8ae643b0d1db,label,NDVI before: -1 to 0.2,dnbr_baseline,23,23,0,1
+2020-NK-8ae643b0d1db,label,NDVI before: -1 to 0.2,dnbr_reference,18,18,5,6
+2020-NK-8ae643b0d1db,label,NDVI before: 0.2 to 0.4,model,426,13,130,456
+2020-NK-8ae643b0d1db,label,NDVI before: 0.2 to 0.4,model_filtered,509,0,47,469
+2020-NK-8ae643b0d1db,label,NDVI before: 0.2 to 0.4,dnbr_baseline,508,269,48,200
+2020-NK-8ae643b0d1db,label,NDVI before: 0.2 to 0.4,dnbr_reference,468,146,88,323
+2020-NK-8ae643b0d1db,label,NDVI before: 0.4 to 0.6,model,665,13,48,454
+2020-NK-8ae643b0d1db,label,NDVI before: 0.4 to 0.6,model_filtered,680,0,33,467
+2020-NK-8ae643b0d1db,label,NDVI before: 0.4 to 0.6,dnbr_baseline,694,335,19,132
+2020-NK-8ae643b0d1db,label,NDVI before: 0.4 to 0.6,dnbr_reference,676,213,37,254
+2020-NK-8ae643b0d1db,label,NDVI before: 0.6 to 0.8,model,6307,16,243,5354
+2020-NK-8ae643b0d1db,label,NDVI before: 0.6 to 0.8,model_filtered,6328,0,222,5370
+2020-NK-8ae643b0d1db,label,NDVI before: 0.6 to 0.8,dnbr_baseline,6248,596,302,4774
+2020-NK-8ae643b0d1db,label,NDVI before: 0.6 to 0.8,dnbr_reference,5714,335,836,5035
+2020-NK-8ae643b0d1db,label,NDVI before: 0.8 or more,model,12819,3,28,3540
+2020-NK-8ae643b0d1db,label,NDVI before: 0.8 or more,model_filtered,12829,0,18,3543
+2020-NK-8ae643b0d1db,label,NDVI before: 0.8 or more,dnbr_baseline,12148,82,699,3461
+2020-NK-8ae643b0d1db,label,NDVI before: 0.8 or more,dnbr_reference,11716,28,1131,3515
+2020-NK-8ae643b0d1db,label,"public, burncube_data",model,10285,25,411,7409
+2020-NK-8ae643b0d1db,label,"public, burncube_data",model_filtered,10375,0,321,7434
+2020-NK-8ae643b0d1db,label,"public, burncube_data",dnbr_baseline,9705,868,991,6566
+2020-NK-8ae643b0d1db,label,"public, burncube_data",dnbr_reference,8818,473,1878,6961
+2020-NK-8ae643b0d1db,label,"private, burncube_data",model,9941,20,52,2419
+2020-NK-8ae643b0d1db,label,"private, burncube_data",model_filtered,9983,0,10,2439
+2020-NK-8ae643b0d1db,label,"private, burncube_data",dnbr_baseline,9916,437,77,2002
+2020-NK-8ae643b0d1db,label,"private, burncube_data",dnbr_reference,9774,267,219,2172
+2020-NK-8ae643b0d1db,burncube,burncube_data,model,19870,401,2269,8022
+2020-NK-8ae643b0d1db,burncube,burncube_data,model_filtered,19927,431,2212,7992
+2020-NK-8ae643b0d1db,burncube,burncube_data,dnbr_baseline,19311,1615,2828,6808
+2020-NK-8ae643b0d1db,burncube_severe,burncube_data,model,19079,1192,501,9790
+2020-NK-8ae643b0d1db,burncube_severe,burncube_data,model_filtered,19107,1251,473,9731
+2020-NK-8ae643b0d1db,burncube_severe,burncube_data,dnbr_baseline,18398,2528,1182,8454
+2020-W202014015,label,all,model,19116,29,81,18297
+2020-W202014015,label,all,model_filtered,19181,0,16,18326
+2020-W202014015,label,all,dnbr_baseline,19187,6348,10,11978
+2020-W202014015,label,all,dnbr_reference,19147,5357,50,12969
+2020-W202014015,label,burncube_data,model,19116,29,81,18297
+2020-W202014015,label,burncube_data,model_filtered,19181,0,16,18326
+2020-W202014015,label,burncube_data,dnbr_baseline,19187,6348,10,11978
+2020-W202014015,label,burncube_data,dnbr_reference,19147,5357,50,12969
+2020-W202014015,label,burncube_data,burncube,18805,5622,392,12704
+2020-W202014015,label,burncube_data,burncube_severe,18554,1353,643,16973
+2020-W202014015,label,in_pair,model,19116,29,81,18297
+2020-W202014015,label,in_pair,model_filtered,19181,0,16,18326
+2020-W202014015,label,in_pair,dnbr_baseline,19187,6348,10,11978
+2020-W202014015,label,in_pair,dnbr_reference,19147,5357,50,12969
+2020-W202014015,label,public,model,18890,13,81,7800
+2020-W202014015,label,public,model_filtered,18955,0,16,7813
+2020-W202014015,label,public,dnbr_baseline,18961,2190,10,5623
+2020-W202014015,label,public,dnbr_reference,18921,1584,50,6229
+2020-W202014015,label,"public, burncube_data",burncube,18579,1362,392,6451
+2020-W202014015,label,"public, burncube_data",burncube_severe,18328,160,643,7653
+2020-W202014015,label,private,model,226,16,0,10497
+2020-W202014015,label,private,model_filtered,226,0,0,10513
+2020-W202014015,label,private,dnbr_baseline,226,4158,0,6355
+2020-W202014015,label,private,dnbr_reference,226,3773,0,6740
+2020-W202014015,label,"private, burncube_data",burncube,226,4260,0,6253
+2020-W202014015,label,"private, burncube_data",burncube_severe,226,1193,0,9320
+2020-W202014015,label,label edge: 0 to 100 m,model,2124,8,34,1821
+2020-W202014015,label,label edge: 0 to 100 m,model_filtered,2148,0,10,1829
+2020-W202014015,label,label edge: 0 to 100 m,dnbr_baseline,2156,525,2,1304
+2020-W202014015,label,label edge: 0 to 100 m,dnbr_reference,2147,431,11,1398
+2020-W202014015,label,label edge: 100 to 200 m,model,4601,17,36,3391
+2020-W202014015,label,label edge: 100 to 200 m,model_filtered,4631,0,6,3408
+2020-W202014015,label,label edge: 100 to 200 m,dnbr_baseline,4630,962,7,2446
+2020-W202014015,label,label edge: 100 to 200 m,dnbr_reference,4600,814,37,2594
+2020-W202014015,label,label edge: 200 to 500 m,model,10494,2,11,6269
+2020-W202014015,label,label edge: 200 to 500 m,model_filtered,10505,0,0,6271
+2020-W202014015,label,label edge: 200 to 500 m,dnbr_baseline,10504,2071,1,4200
+2020-W202014015,label,label edge: 200 to 500 m,dnbr_reference,10503,1697,2,4574
+2020-W202014015,label,label edge: 500 m or more,model,1897,2,0,6816
+2020-W202014015,label,label edge: 500 m or more,model_filtered,1897,0,0,6818
+2020-W202014015,label,label edge: 500 m or more,dnbr_baseline,1897,2790,0,4028
+2020-W202014015,label,label edge: 500 m or more,dnbr_reference,1897,2415,0,4403
+2020-W202014015,label,cloud: 0 to 500 m,model,0,0,0,0
+2020-W202014015,label,cloud: 0 to 500 m,model_filtered,0,0,0,0
+2020-W202014015,label,cloud: 0 to 500 m,dnbr_baseline,0,0,0,0
+2020-W202014015,label,cloud: 0 to 500 m,dnbr_reference,0,0,0,0
+2020-W202014015,label,cloud: 500 to 2000 m,model,0,0,0,0
+2020-W202014015,label,cloud: 500 to 2000 m,model_filtered,0,0,0,0
+2020-W202014015,label,cloud: 500 to 2000 m,dnbr_baseline,0,0,0,0
+2020-W202014015,label,cloud: 500 to 2000 m,dnbr_reference,0,0,0,0
+2020-W202014015,label,cloud: 2000 m or more,model,19116,29,81,18297
+2020-W202014015,label,cloud: 2000 m or more,model_filtered,19181,0,16,18326
+2020-W202014015,label,cloud: 2000 m or more,dnbr_baseline,19187,6348,10,11978
+2020-W202014015,label,cloud: 2000 m or more,dnbr_reference,19147,5357,50,12969
+2020-W202014015,label,NDVI before: -1 to 0.2,model,0,0,0,0
+2020-W202014015,label,NDVI before: -1 to 0.2,model_filtered,0,0,0,0
+2020-W202014015,label,NDVI before: -1 to 0.2,dnbr_baseline,0,0,0,0
+2020-W202014015,label,NDVI before: -1 to 0.2,dnbr_reference,0,0,0,0
+2020-W202014015,label,NDVI before: 0.2 to 0.4,model,155,2,6,362
+2020-W202014015,label,NDVI before: 0.2 to 0.4,model_filtered,159,0,2,364
+2020-W202014015,label,NDVI before: 0.2 to 0.4,dnbr_baseline,160,190,1,174
+2020-W202014015,label,NDVI before: 0.2 to 0.4,dnbr_reference,146,82,15,282
+2020-W202014015,label,NDVI before: 0.4 to 0.6,model,12205,12,35,5384
+2020-W202014015,label,NDVI before: 0.4 to 0.6,model_filtered,12233,0,7,5396
+2020-W202014015,label,NDVI before: 0.4 to 0.6,dnbr_baseline,12240,2214,0,3182
+2020-W202014015,label,NDVI before: 0.4 to 0.6,dnbr_reference,12224,1819,16,3577
+2020-W202014015,label,NDVI before: 0.6 to 0.8,model,6756,15,40,11813
+2020-W202014015,label,NDVI before: 0.6 to 0.8,model_filtered,6789,0,7,11828
+2020-W202014015,label,NDVI before: 0.6 to 0.8,dnbr_baseline,6787,3939,9,7889
+2020-W202014015,label,NDVI before: 0.6 to 0.8,dnbr_reference,6777,3456,19,8372
+2020-W202014015,label,NDVI before: 0.8 or more,model,0,0,0,738
+2020-W202014015,label,NDVI before: 0.8 or more,model_filtered,0,0,0,738
+2020-W202014015,label,NDVI before: 0.8 or more,dnbr_baseline,0,5,0,733
+2020-W202014015,label,NDVI before: 0.8 or more,dnbr_reference,0,0,0,738
+2020-W202014015,label,"public, burncube_data",model,18890,13,81,7800
+2020-W202014015,label,"public, burncube_data",model_filtered,18955,0,16,7813
+2020-W202014015,label,"public, burncube_data",dnbr_baseline,18961,2190,10,5623
+2020-W202014015,label,"public, burncube_data",dnbr_reference,18921,1584,50,6229
+2020-W202014015,label,"private, burncube_data",model,226,16,0,10497
+2020-W202014015,label,"private, burncube_data",model_filtered,226,0,0,10513
+2020-W202014015,label,"private, burncube_data",dnbr_baseline,226,4158,0,6355
+2020-W202014015,label,"private, burncube_data",dnbr_reference,226,3773,0,6740
+2020-W202014015,burncube,burncube_data,model,18786,359,5641,12737
+2020-W202014015,burncube,burncube_data,model_filtered,18799,382,5628,12714
+2020-W202014015,burncube,burncube_data,dnbr_baseline,22133,3402,2294,9694
+2020-W202014015,burncube_severe,burncube_data,model,18554,591,1353,17025
+2020-W202014015,burncube_severe,burncube_data,model_filtered,18553,628,1354,16988
+2020-W202014015,burncube_severe,burncube_data,dnbr_baseline,19075,6460,832,11156
+2020-W202014017,label,all,model,71232,220,225,82719
+2020-W202014017,label,all,model_filtered,71352,0,105,82939
+2020-W202014017,label,all,dnbr_baseline,71240,12130,217,70809
+2020-W202014017,label,all,dnbr_reference,70874,9650,583,73289
+2020-W202014017,label,burncube_data,model,71232,220,225,82719
+2020-W202014017,label,burncube_data,model_filtered,71352,0,105,82939
+2020-W202014017,label,burncube_data,dnbr_baseline,71240,12130,217,70809
+2020-W202014017,label,burncube_data,dnbr_reference,70874,9650,583,73289
+2020-W202014017,label,burncube_data,burncube,71095,7296,362,75643
+2020-W202014017,label,burncube_data,burncube_severe,67942,896,3515,82043
+2020-W202014017,label,in_pair,model,71232,220,225,82719
+2020-W202014017,label,in_pair,model_filtered,71352,0,105,82939
+2020-W202014017,label,in_pair,dnbr_baseline,71240,12130,217,70809
+2020-W202014017,label,in_pair,dnbr_reference,70874,9650,583,73289
+2020-W202014017,label,public,model,71117,62,225,68346
+2020-W202014017,label,public,model_filtered,71237,0,105,68408
+2020-W202014017,label,public,dnbr_baseline,71125,4473,217,63935
+2020-W202014017,label,public,dnbr_reference,70759,2913,583,65495
+2020-W202014017,label,"public, burncube_data",burncube,70980,5950,362,62458
+2020-W202014017,label,"public, burncube_data",burncube_severe,67828,755,3514,67653
+2020-W202014017,label,private,model,115,158,0,14373
+2020-W202014017,label,private,model_filtered,115,0,0,14531
+2020-W202014017,label,private,dnbr_baseline,115,7657,0,6874
+2020-W202014017,label,private,dnbr_reference,115,6737,0,7794
+2020-W202014017,label,"private, burncube_data",burncube,115,1346,0,13185
+2020-W202014017,label,"private, burncube_data",burncube_severe,114,141,1,14390
+2020-W202014017,label,label edge: 0 to 100 m,model,4325,8,49,4032
+2020-W202014017,label,label edge: 0 to 100 m,model_filtered,4351,0,23,4040
+2020-W202014017,label,label edge: 0 to 100 m,dnbr_baseline,4334,146,40,3894
+2020-W202014017,label,label edge: 0 to 100 m,dnbr_reference,4268,32,106,4008
+2020-W202014017,label,label edge: 100 to 200 m,model,9815,11,74,8477
+2020-W202014017,label,label edge: 100 to 200 m,model_filtered,9855,0,34,8488
+2020-W202014017,label,label edge: 100 to 200 m,dnbr_baseline,9826,306,63,8182
+2020-W202014017,label,label edge: 100 to 200 m,dnbr_reference,9752,140,137,8348
+2020-W202014017,label,label edge: 200 to 500 m,model,26889,13,83,19842
+2020-W202014017,label,label edge: 200 to 500 m,model_filtered,26928,0,44,19855
+2020-W202014017,label,label edge: 200 to 500 m,dnbr_baseline,26890,1695,82,18160
+2020-W202014017,label,label edge: 200 to 500 m,dnbr_reference,26761,1323,211,18532
+2020-W202014017,label,label edge: 500 m or more,model,30203,188,19,50368
+2020-W202014017,label,label edge: 500 m or more,model_filtered,30218,0,4,50556
+2020-W202014017,label,label edge: 500 m or more,dnbr_baseline,30190,9983,32,40573
+2020-W202014017,label,label edge: 500 m or more,dnbr_reference,30093,8155,129,42401
+2020-W202014017,label,cloud: 0 to 500 m,model,52,17,0,8354
+2020-W202014017,label,cloud: 0 to 500 m,model_filtered,52,0,0,8371
+2020-W202014017,label,cloud: 0 to 500 m,dnbr_baseline,52,380,0,7991
+2020-W202014017,label,cloud: 0 to 500 m,dnbr_reference,52,322,0,8049
+2020-W202014017,label,cloud: 500 to 2000 m,model,9253,158,57,21901
+2020-W202014017,label,cloud: 500 to 2000 m,model_filtered,9291,0,19,22059
+2020-W202014017,label,cloud: 500 to 2000 m,dnbr_baseline,9265,4865,45,17194
+2020-W202014017,label,cloud: 500 to 2000 m,dnbr_reference,9229,3720,81,18339
+2020-W202014017,label,cloud: 2000 m or more,model,61927,45,168,52464
+2020-W202014017,label,cloud: 2000 m or more,model_filtered,62009,0,86,52509
+2020-W202014017,label,cloud: 2000 m or more,dnbr_baseline,61923,6885,172,45624
+2020-W202014017,label,cloud: 2000 m or more,dnbr_reference,61593,5608,502,46901
+2020-W202014017,label,NDVI before: -1 to 0.2,model,0,0,0,5
+2020-W202014017,label,NDVI before: -1 to 0.2,model_filtered,0,0,0,5
+2020-W202014017,label,NDVI before: -1 to 0.2,dnbr_baseline,0,0,0,5
+2020-W202014017,label,NDVI before: -1 to 0.2,dnbr_reference,0,0,0,5
+2020-W202014017,label,NDVI before: 0.2 to 0.4,model,7,76,8,3900
+2020-W202014017,label,NDVI before: 0.2 to 0.4,model_filtered,15,0,0,3976
+2020-W202014017,label,NDVI before: 0.2 to 0.4,dnbr_baseline,11,1939,4,2037
+2020-W202014017,label,NDVI before: 0.2 to 0.4,dnbr_reference,5,1403,10,2573
+2020-W202014017,label,NDVI before: 0.4 to 0.6,model,9409,87,23,5044
+2020-W202014017,label,NDVI before: 0.4 to 0.6,model_filtered,9426,0,6,5131
+2020-W202014017,label,NDVI before: 0.4 to 0.6,dnbr_baseline,9398,2002,34,3129
+2020-W202014017,label,NDVI before: 0.4 to 0.6,dnbr_reference,9362,1762,70,3369
+2020-W202014017,label,NDVI before: 0.6 to 0.8,model,61805,56,192,72882
+2020-W202014017,label,NDVI before: 0.6 to 0.8,model_filtered,61899,0,98,72938
+2020-W202014017,label,NDVI before: 0.6 to 0.8,dnbr_baseline,61818,8166,179,64772
+2020-W202014017,label,NDVI before: 0.6 to 0.8,dnbr_reference,61496,6470,501,66468
+2020-W202014017,label,NDVI before: 0.8 or more,model,11,1,2,888
+2020-W202014017,label,NDVI before: 0.8 or more,model_filtered,12,0,1,889
+2020-W202014017,label,NDVI before: 0.8 or more,dnbr_baseline,13,23,0,866
+2020-W202014017,label,NDVI before: 0.8 or more,dnbr_reference,11,15,2,874
+2020-W202014017,label,"public, burncube_data",model,71117,62,225,68346
+2020-W202014017,label,"public, burncube_data",model_filtered,71237,0,105,68408
+2020-W202014017,label,"public, burncube_data",dnbr_baseline,71125,4473,217,63935
+2020-W202014017,label,"public, burncube_data",dnbr_reference,70759,2913,583,65495
+2020-W202014017,label,"private, burncube_data",model,115,158,0,14373
+2020-W202014017,label,"private, burncube_data",model_filtered,115,0,0,14531
+2020-W202014017,label,"private, burncube_data",dnbr_baseline,115,7657,0,6874
+2020-W202014017,label,"private, burncube_data",dnbr_reference,115,6737,0,7794
+2020-W202014017,burncube,burncube_data,model,71084,368,7307,75637
+2020-W202014017,burncube,burncube_data,model_filtered,71045,307,7346,75698
+2020-W202014017,burncube,burncube_data,dnbr_baseline,72544,10826,5847,65179
+2020-W202014017,burncube_severe,burncube_data,model,67934,3518,904,82040
+2020-W202014017,burncube_severe,burncube_data,model_filtered,67932,3420,906,82138
+2020-W202014017,burncube_severe,burncube_data,dnbr_baseline,68210,15160,628,70398
+2020-W202014018,label,all,model,134263,443,367,198059
+2020-W202014018,label,all,model_filtered,134397,49,233,198453
+2020-W202014018,label,all,dnbr_baseline,134343,97904,287,100598
+2020-W202014018,label,all,dnbr_reference,133879,86082,751,112420
+2020-W202014018,label,burncube_data,model,134263,443,367,198059
+2020-W202014018,label,burncube_data,model_filtered,134397,49,233,198453
+2020-W202014018,label,burncube_data,dnbr_baseline,134343,97904,287,100598
+2020-W202014018,label,burncube_data,dnbr_reference,133879,86082,751,112420
+2020-W202014018,label,burncube_data,burncube,128898,13633,5732,184869
+2020-W202014018,label,burncube_data,burncube_severe,100352,1374,34278,197128
+2020-W202014018,label,in_pair,model,134263,443,224,198059
+2020-W202014018,label,in_pair,model_filtered,134397,49,90,198453
+2020-W202014018,label,in_pair,dnbr_baseline,134342,97904,145,100598
+2020-W202014018,label,in_pair,dnbr_reference,133879,86082,608,112420
+2020-W202014018,label,public,model,96611,15,149,56235
+2020-W202014018,label,public,model_filtered,96617,0,143,56250
+2020-W202014018,label,public,dnbr_baseline,96594,3787,166,52463
+2020-W202014018,label,public,dnbr_reference,96257,2302,503,53948
+2020-W202014018,label,"public, burncube_data",burncube,94704,9477,2056,46773
+2020-W202014018,label,"public, burncube_data",burncube_severe,78734,238,18026,56012
+2020-W202014018,label,private,model,37652,428,218,141824
+2020-W202014018,label,private,model_filtered,37780,49,90,142203
+2020-W202014018,label,private,dnbr_baseline,37749,94117,121,48135
+2020-W202014018,label,private,dnbr_reference,37622,83780,248,58472
+2020-W202014018,label,"private, burncube_data",burncube,34194,4156,3676,138096
+2020-W202014018,label,"private, burncube_data",burncube_severe,21618,1136,16252,141116
+2020-W202014018,label,label edge: 0 to 100 m,model,9562,89,220,6573
+2020-W202014018,label,label edge: 0 to 100 m,model_filtered,9605,13,177,6649
+2020-W202014018,label,label edge: 0 to 100 m,dnbr_baseline,9643,4308,139,2354
+2020-W202014018,label,label edge: 0 to 100 m,dnbr_reference,9584,3725,198,2937
+2020-W202014018,label,label edge: 100 to 200 m,model,23927,81,77,13930
+2020-W202014018,label,label edge: 100 to 200 m,model_filtered,23954,1,50,14010
+2020-W202014018,label,label edge: 100 to 200 m,dnbr_baseline,23938,8324,66,5687
+2020-W202014018,label,label edge: 100 to 200 m,dnbr_reference,23782,7266,222,6745
+2020-W202014018,label,label edge: 200 to 500 m,model,58213,58,67,35177
+2020-W202014018,label,label edge: 200 to 500 m,model_filtered,58274,0,6,35235
+2020-W202014018,label,label edge: 200 to 500 m,dnbr_baseline,58213,19589,67,15646
+2020-W202014018,label,label edge: 200 to 500 m,dnbr_reference,58068,17213,212,18022
+2020-W202014018,label,label edge: 500 m or more,model,42561,215,3,142379
+2020-W202014018,label,label edge: 500 m or more,model_filtered,42564,35,0,142559
+2020-W202014018,label,label edge: 500 m or more,dnbr_baseline,42549,65683,15,76911
+2020-W202014018,label,label edge: 500 m or more,dnbr_reference,42445,57878,119,84716
+2020-W202014018,label,cloud: 0 to 500 m,model,2432,0,0,889
+2020-W202014018,label,cloud: 0 to 500 m,model_filtered,2432,0,0,889
+2020-W202014018,label,cloud: 0 to 500 m,dnbr_baseline,2427,414,5,475
+2020-W202014018,label,cloud: 0 to 500 m,dnbr_reference,2419,104,13,785
+2020-W202014018,label,cloud: 500 to 2000 m,model,16812,1,26,8713
+2020-W202014018,label,cloud: 500 to 2000 m,model_filtered,16823,0,15,8714
+2020-W202014018,label,cloud: 500 to 2000 m,dnbr_baseline,16795,7897,43,817
+2020-W202014018,label,cloud: 500 to 2000 m,dnbr_reference,16723,6498,115,2216
+2020-W202014018,label,cloud: 2000 m or more,model,115019,442,341,188457
+2020-W202014018,label,cloud: 2000 m or more,model_filtered,115142,49,218,188850
+2020-W202014018,label,cloud: 2000 m or more,dnbr_baseline,115121,89593,239,99306
+2020-W202014018,label,cloud: 2000 m or more,dnbr_reference,114737,79480,623,109419
+2020-W202014018,label,NDVI before: -1 to 0.2,model,0,0,0,332
+2020-W202014018,label,NDVI before: -1 to 0.2,model_filtered,0,0,0,332
+2020-W202014018,label,NDVI before: -1 to 0.2,dnbr_baseline,0,16,0,316
+2020-W202014018,label,NDVI before: -1 to 0.2,dnbr_reference,0,3,0,329
+2020-W202014018,label,NDVI before: 0.2 to 0.4,model,2664,50,23,10184
+2020-W202014018,label,NDVI before: 0.2 to 0.4,model_filtered,2670,22,17,10212
+2020-W202014018,label,NDVI before: 0.2 to 0.4,dnbr_baseline,2670,6292,17,3942
+2020-W202014018,label,NDVI before: 0.2 to 0.4,dnbr_reference,2665,4272,22,5962
+2020-W202014018,label,NDVI before: 0.4 to 0.6,model,24016,141,183,50934
+2020-W202014018,label,NDVI before: 0.4 to 0.6,model_filtered,24047,16,152,51059
+2020-W202014018,label,NDVI before: 0.4 to 0.6,dnbr_baseline,24038,43818,161,7257
+2020-W202014018,label,NDVI before: 0.4 to 0.6,dnbr_reference,23958,39921,241,11154
+2020-W202014018,label,NDVI before: 0.6 to 0.8,model,107479,251,161,133722
+2020-W202014018,label,NDVI before: 0.6 to 0.8,model_filtered,107576,11,64,133962
+2020-W202014018,label,NDVI before: 0.6 to 0.8,dnbr_baseline,107531,45187,109,88786
+2020-W202014018,label,NDVI before: 0.6 to 0.8,dnbr_reference,107152,39650,488,94323
+2020-W202014018,label,NDVI before: 0.8 or more,model,104,1,0,2887
+2020-W202014018,label,NDVI before: 0.8 or more,model_filtered,104,0,0,2888
+2020-W202014018,label,NDVI before: 0.8 or more,dnbr_baseline,104,2591,0,297
+2020-W202014018,label,NDVI before: 0.8 or more,dnbr_reference,104,2236,0,652
+2020-W202014018,label,"public, burncube_data",model,96611,15,149,56235
+2020-W202014018,label,"public, burncube_data",model_filtered,96617,0,143,56250
+2020-W202014018,label,"public, burncube_data",dnbr_baseline,96594,3787,166,52463
+2020-W202014018,label,"public, burncube_data",dnbr_reference,96257,2302,503,53948
+2020-W202014018,label,"private, burncube_data",model,37652,428,218,141824
+2020-W202014018,label,"private, burncube_data",model_filtered,37780,49,90,142203
+2020-W202014018,label,"private, burncube_data",dnbr_baseline,37749,94117,121,48135
+2020-W202014018,label,"private, burncube_data",dnbr_reference,37622,83780,248,58472
+2020-W202014018,burncube,burncube_data,model,128733,5973,13798,184628
+2020-W202014018,burncube,burncube_data,model_filtered,128749,5697,13782,184904
+2020-W202014018,burncube,burncube_data,dnbr_baseline,130387,101860,12144,88741
+2020-W202014018,burncube_severe,burncube_data,model,100241,34465,1485,196941
+2020-W202014018,burncube_severe,burncube_data,model_filtered,100246,34200,1480,197206
+2020-W202014018,burncube_severe,burncube_data,dnbr_baseline,100305,131942,1421,99464

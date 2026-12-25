@@ -138,6 +138,24 @@ model:
   patch_edges_ha: [1, 10, 100]             # size classes of connected error patches; 1 ha is one 5 x 5 window
   max_committed_mb: 10                     # a larger model file is not committed
 
+# Final evaluation (Phase 8: FR-7, FR-8, C1, C9, C11). Fixed on 2026-12-25, before the test set was opened.
+evaluation:
+  scores_locked: true          # second lock: no score is computed on the test set while this is true (Part A)
+  # The four rules of C9 and C11. A valid pixel is burnt when the value is above the threshold. The majority filter
+  # uses model.majority_window and the BurnCube layers are in burncube.
+  model_file: phase_06_model.txt
+  model_sha256: add292f0bbbc1694e080cc0468b453e1e63e6775c89c3f5a5e3912c785619b79
+  model_threshold: 0.60
+  baseline_threshold: 0.07
+  reference_threshold: 0.10    # untuned, reported next to the baseline
+  area_error_target_pct: 15    # pooled hectares over valid pixels against the label
+  # Error analysis: lower edges of the classes, last class open-ended. Information only.
+  edge_distance_classes_m: [0, 100, 200, 500]     # distance to the nearest label edge
+  cloud_distance_classes_m: [0, 500, 2000]        # distance to the nearest pixel ignored as cloud or shadow
+  pre_ndvi_classes: [-1.0, 0.2, 0.4, 0.6, 0.8]    # greenness before the fire, a stand-in for vegetation type
+  # Dress rehearsal: the test pipeline run on another shire, with training records only
+  rehearsal_lga: "Glenelg"
+
 # Phase 4 alignment check. Information only: no fire is dropped and nothing is tuned with these values.
 alignment:
   slit_width_m: 10                         # holes in a label narrower than this are counted as slits
@@ -228,6 +246,17 @@ imagery:
   title: "Geoscience Australia Sentinel-2 Analysis Ready Data Collection 3"
   catalogue_url: "https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-sentinel-2a-msi/"
   stac_url: "https://explorer.dea.ga.gov.au/stac"
+  # Where the scene list comes from. "api" is the search service above, used in Phase 3. "bucket" reads the STAC record
+  # that DEA stores next to the same files. GA took the search service offline from 23 December 2026 to 5 January 2027
+  # (https://knowledge.dea.ga.gov.au/tech-alerts/). scripts/check_scene_lists.py shows that both give the same scenes.
+  scene_list: bucket
+  bucket_url: "https://dea-public-data.s3.ap-southeast-2.amazonaws.com"
+  bucket_prefix: baseline
+  # The records in the bucket leave out the data type and the missing value. These are the ones the search service gives.
+  band_types:
+    reflectance: {data_type: int16, nodata: -999}
+    mask: {data_type: uint8, nodata: 0}
+    contiguity: {data_type: uint8, nodata: 255}
   aws_region: ap-southeast-2
   licence: "CC BY 4.0"
   licence_url: "https://creativecommons.org/licenses/by/4.0/"

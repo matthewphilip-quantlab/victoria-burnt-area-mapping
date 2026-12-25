@@ -11,10 +11,13 @@ import hashlib
 import json
 import math
 import time
+import urllib.parse
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
+from xml.etree import ElementTree
 
 import geopandas as gpd
 import matplotlib
@@ -32,6 +35,7 @@ from shapely.geometry.base import BaseGeometry
 
 from victoria_burnt.areas import assert_outside_test_aoi
 from victoria_burnt.config import Config
+from victoria_burnt.download import _get
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -172,27 +176,97 @@ def item_date(item: pystac.Item, cfg: Config) -> date:
     return pd.Timestamp(item.datetime).tz_convert(cfg.local_timezone).date()
 
 
+_COLUMNS = ("STUVWXYZ", "ABCDEFGH", "JKLMNPQR")  # letters of the 100 km columns, by zone number modulo 3
+_ROWS = "ABCDEFGHJKLMNPQRSTUV"
+_BANDS = "CDEFGHJKLMNPQRSTUVWX"  # latitude bands of 8 degrees from 80 south
+_SQUARE_M, _TILE_M, _TILE_TOP_M = 100_000, 109_800, 40  # a tile starts 40 m above the top left corner of its square
+
+
+def sentinel_tiles(box: BaseGeometry) -> list[tuple[str, str]]:
+    """(zone, square) of every Sentinel-2 tile that could cover a longitude/latitude box in southern Australia.
+
+    The list can hold squares for which no tile exists. Tiles are larger than their square, so neighbours count too.
+    """
+    found = set()
+    first, last = (math.floor((lon + 180) / 6) + 1 for lon in (box.bounds[0], box.bounds[2]))
+    for zone in range(first - 1, last + 2):  # a tile can reach across the zone border
+        x0, y0, x1, y1 = gpd.GeoSeries([box], crs="EPSG:4326").to_crs(f"EPSG:327{zone:02d}").iloc[0].bounds
+        for column in range(max(1, math.floor((x0 - _TILE_M) / _SQUARE_M)), min(8, math.floor(x1 / _SQUARE_M)) + 1):
+            for row in range(math.floor(y0 / _SQUARE_M), math.floor((y1 + _TILE_M) / _SQUARE_M) + 1):
+                left, top = column * _SQUARE_M, (row + 1) * _SQUARE_M + _TILE_TOP_M
+                if left < x1 and left + _TILE_M > x0 and top - _TILE_M < y1 and top > y0:
+                    square = _COLUMNS[zone % 3][column - 1] + _ROWS[(row + (5 if zone % 2 == 0 else 0)) % 20]
+                    for lat in (box.bounds[1], box.bounds[3]):
+                        band = _BANDS[math.floor((lat + 80) / 8)]
+                        found.add((f"{zone:02d}", band + square))
+    return sorted(found)
+
+
+def _bucket_keys(prefix: str, cfg: Config) -> list[str]:
+    keys, token = [], None
+    while True:
+        query = {"list-type": "2", "prefix": prefix, **({"continuation-token": token} if token else {})}
+        root = ElementTree.fromstring(_get(f"{cfg.imagery.bucket_url}/?{urllib.parse.urlencode(query)}", cfg))
+        space = root.tag.removesuffix("ListBucketResult")
+        keys += [key.text for key in root.iter(f"{space}Key")]
+        token = root.findtext(f"{space}NextContinuationToken")
+        if not token:
+            return keys
+
+
+def bucket_items(box: BaseGeometry, first: date, last: date, cfg: Config) -> list[pystac.Item]:
+    """The STAC records stored next to the images, for every tile that could cover the box."""
+    spec, days = cfg.imagery, pd.date_range(first, last)
+    prefixes = [
+        f"{spec.bucket_prefix}/{collection}/{zone}/{square}/{month:%Y/%m}/"
+        for collection in spec.collections for zone, square in sentinel_tiles(box) for month in days.to_period("M").unique()
+    ]  # fmt: skip
+    with ThreadPoolExecutor(spec.read_workers) as pool:
+        keys = [key for part in pool.map(lambda prefix: _bucket_keys(prefix, cfg), prefixes) for key in part]
+        wanted = {f"{day:%Y/%m/%d}" for day in days}
+        keys = [key for key in keys if key.endswith(".stac-item.json") and "/".join(key.split("/")[4:7]) in wanted]
+        records = list(pool.map(lambda key: json.loads(_get(f"{spec.bucket_url}/{key}", cfg)), keys))
+    items = {}
+    for key, record in sorted(zip(keys, records, strict=True)):
+        folder = f"s3://{spec.bucket_url.split('//')[1].split('.')[0]}/{key.rpartition('/')[0]}/"
+        kinds = {**dict.fromkeys(spec.bands, "reflectance"), spec.mask_band: "mask", spec.contiguity_band: "contiguity"}
+        for name, asset in record["assets"].items():
+            if "://" not in asset["href"]:
+                asset["href"] = folder + asset["href"]
+            if name in kinds:  # without the type the loader returns unrounded decimals, and missing pixels are not marked
+                asset["raster:bands"] = [{**spec.band_types[kinds[name]], "unit": "1"}]
+        # ESA processed a few scenes twice: same title, same acquisition time. The search service lists only the newest
+        # run, which sorts last by folder name. Two scenes of one tile and date with different times are both kept.
+        items[record["properties"]["title"], record["properties"]["datetime"]] = pystac.Item.from_dict(record)
+    return list(items.values())
+
+
 def search_items(geobox: GeoBox, first: date, last: date, aoi: BaseGeometry, cfg: Config) -> list[pystac.Item]:
     """Every tile that covers part of the box and was acquired on a local date from ``first`` to ``last``."""
     assert_outside_test_aoi(shapely.box(*geobox.boundingbox), aoi, "image search")
     box = gpd.GeoSeries([shapely.box(*geobox.boundingbox)], crs=cfg.area_crs).to_crs("EPSG:4326").iloc[0]
+    # One day more on each side: the catalogue is in UTC. The local date decides below.
+    around = first - timedelta(days=1), last + timedelta(days=1)
+    items = _api_items(box, *around, cfg) if cfg.imagery.scene_list == "api" else bucket_items(box, *around, cfg)
+    kept = [i for i in items if first <= item_date(i, cfg) <= last and shapely.geometry.shape(i.geometry).intersects(box)]
+    return sorted(kept, key=lambda i: (i.datetime, i.id))
+
+
+def _api_items(box: BaseGeometry, first: date, last: date, cfg: Config) -> list[pystac.Item]:
     for attempt in range(1, cfg.sources.retries + 1):
         try:
             found = pystac_client.Client.open(cfg.imagery.stac_url).search(
                 collections=cfg.imagery.collections,
                 bbox=box.bounds,
-                # One day more on each side: the catalogue is in UTC. The local date decides below.
-                datetime=f"{first - timedelta(days=1)}T00:00:00Z/{last + timedelta(days=1)}T23:59:59Z",
+                datetime=f"{first}T00:00:00Z/{last}T23:59:59Z",
                 limit=100,
             )
-            items = {item.id: item for item in found.items()}
-            break
+            return list({item.id: item for item in found.items()}.values())
         except Exception:
             if attempt == cfg.sources.retries:
                 raise
             time.sleep(2**attempt)
-    kept = [i for i in items.values() if first <= item_date(i, cfg) <= last and shapely.geometry.shape(i.geometry).intersects(box)]
-    return sorted(kept, key=lambda i: (i.datetime, i.id))
+    raise AssertionError("unreachable")
 
 
 def _load(items: list[pystac.Item], bands: dict[str, str], geobox: GeoBox, aoi: BaseGeometry, cfg: Config):
@@ -394,6 +468,9 @@ def download_image(fire: tuple, role: str, day: str, aoi: BaseGeometry, cfg: Con
     saved = json.loads((paths.mask.parent / "items.json").read_text())[f"{role}_{day}"]
     items = [pystac.Item.from_dict(i) for i in saved]
     data = _load(items, {**spec.bands, spec.mask_band: "nearest"}, geobox, aoi, cfg)
+    found = {str(data[b].dtype) for b in spec.bands}, str(data[spec.mask_band].dtype)
+    if found != ({spec.band_types["reflectance"]["data_type"]}, spec.band_types["mask"]["data_type"]):
+        raise ImageryError(f"{fire.fire_id}: unexpected data types {found}")
     tags = {"fire_id": fire.fire_id, "role": role, "date": day, "stac_items": " ".join(i.id for i in items), "licence": spec.licence}
     _write(paths.reflectance, [data[b].values for b in spec.bands], list(spec.bands), spec.reflectance_nodata, geobox, tags)
     _write(paths.mask, [data[spec.mask_band].values], [spec.mask_band], spec.mask_classes["nodata"], geobox, tags)

@@ -1,0 +1,22 @@
+{
+  "frozen_utc": "2026-12-25T01:47:13+00:00",
+  "test_lock": true,
+  "scores_locked": true,
+  "config_without_locks": "90b0085f706328465b0325fefa9d16fee289b281c7df93643bec1a8dbc2b6ba9",
+  "model": "add292f0bbbc1694e080cc0468b453e1e63e6775c89c3f5a5e3912c785619b79",
+  "code": {
+    "baseline.py": "9d071b123ebd84e9c242bfe7d56c5d3a0ea718d7403c99f5b360f9329f1fa8b5",
+    "benchmark.py": "58d21dfd0375b7c8f2265e496493e32889b10e90cc27dc1f2e67ea0eccb1000b",
+    "dataset.py": "08e4658f036aa3f04776fda95f67e72f0f0d0cafbd6cba545b2ec48cee6438af",
+    "evaluation.py": "437b99adf47970b762f7a03d06777850e082027a255a5527a751d3f6feca8795",
+    "features.py": "199314448009828de27b08127e5acddc7a17e7eba9a16306994ee437e3571d93",
+    "model.py": "2a26f373cc53cac15b2d5283f6a4d38ce2c6252ff8375c8dea775540ec918187",
+    "rasterise.py": "d98de20164be018d85d0d2160e90f2f03fc913409825d51dfed17a2467459032",
+    "testset.py": "4c17ac6ed5979a374786bbf0d3cd4d3868d68563c6684f50f94fdda68a5c447b"
+  },
+  "versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "rasterio": "1.5.2"
+  }
+}

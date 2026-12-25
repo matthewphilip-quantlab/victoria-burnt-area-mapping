@@ -1,0 +1,165 @@
+{
+  "phase": 8,
+  "rehearsal_known_scores": {
+    "generated_utc": "2026-12-25T01:44:10+00:00",
+    "area_crs": "EPSG:3577",
+    "fires": [
+      "2020-NK-8ae643b0d1db",
+      "2020-W202013018",
+      "2020-W202014015",
+      "2020-W202014017",
+      "2020-W202014018",
+      "2020-W202015030",
+      "2020-W202015031",
+      "2020-W202022069",
+      "2020-W202022070",
+      "2020-W202034020",
+      "2020-W202034041"
+    ],
+    "counts_equal_to_phases_5_and_6": {
+      "model": true,
+      "dnbr_baseline": true,
+      "dnbr_reference": true,
+      "model_filtered": true
+    },
+    "burncube_shares": {
+      "burncube": {
+        "found": [
+          98.2,
+          45.6
+        ],
+        "same_as_source_check": true
+      },
+      "burncube_severe": {
+        "found": [
+          88.5,
+          14.3
+        ],
+        "same_as_source_check": true
+      }
+    },
+    "subsets_add_up": {
+      "label edge": true,
+      "cloud": true,
+      "NDVI before": true,
+      "public and private": true
+    },
+    "ownership": {
+      "pixels_in_boxes": 7874428,
+      "pixels_in_joined_boxes": 7843369,
+      "pixels_owned": 7843369,
+      "each_pixel_has_one_owner": true
+    },
+    "public_land_refused": [
+      "2020-W202034041"
+    ],
+    "verdict_on_these_fires": {
+      "beats_baseline_mean_iou": true,
+      "beats_baseline_pooled_iou": true,
+      "fires_better_than_baseline": 10,
+      "fires_scored": 11,
+      "beats_reference_mean_iou": true,
+      "beats_reference_pooled_iou": true,
+      "area_error_pct": 1.26,
+      "area_error_within_target": true
+    }
+  },
+  "rehearsal_other_shire": {
+    "generated_utc": "2026-12-25T01:46:39+00:00",
+    "area_crs": "EPSG:3577",
+    "shire": "Glenelg",
+    "fires": [
+      "2020-NK-8ae643b0d1db",
+      "2020-W202014015",
+      "2020-W202014017",
+      "2020-W202014018"
+    ],
+    "dropped": [
+      {
+        "fire_id": "2020-W202014003",
+        "name": "FAR SOUTH WEST 3 - BUDJ BIM NP MILLARDS ROAD - 8 K",
+        "area_ha": 12.5,
+        "reason": "below 500 ha inside the Test AOI"
+      },
+      {
+        "fire_id": "2020-W202014010",
+        "name": "FAR SOUTH WEST 10 - CASTERTON/NANGEELA SF - TULLIC",
+        "area_ha": 53.9,
+        "reason": "below 500 ha inside the Test AOI"
+      },
+      {
+        "fire_id": "2020-W202014011",
+        "name": "FAR SOUTH WEST 11 - CASTERTON - PENOLA ROAD",
+        "area_ha": 1.2,
+        "reason": "below 500 ha inside the Test AOI"
+      },
+      {
+        "fire_id": "2020-W202014012",
+        "name": "FAR SOUTH WEST 12 - WRIGHTS SWAMP - HEATH ROAD",
+        "area_ha": 6.0,
+        "reason": "below 500 ha inside the Test AOI"
+      },
+      {
+        "fire_id": "2020-W202014014",
+        "name": "FAR SOUTH WEST 14 - TYLERS ROAD - SANDY GATE TRACK",
+        "area_ha": 5.7,
+        "reason": "below 500 ha inside the Test AOI"
+      },
+      {
+        "fire_id": "2020-W202014016",
+        "name": "FAR SOUTH WEST 16 - WRIGHTS SWAMP/MT DECEPTION - C",
+        "area_ha": 457.0,
+        "reason": "below 500 ha inside the Test AOI"
+      },
+      {
+        "fire_id": "2020-W202014020",
+        "name": "FAR SOUTH WEST 20 - BRANXHOLME - CRAWFORD LANE",
+        "area_ha": 2.8,
+        "reason": "below 500 ha inside the Test AOI"
+      }
+    ],
+    "public_land_refused": [],
+    "n_events_in_box": 12,
+    "compared_with_phases_3_and_4": {
+      "2020-NK-8ae643b0d1db": {
+        "same_dates": true,
+        "same_end_date": true,
+        "same_features": true,
+        "labels_that_differ": 0,
+        "of_these_other_bushfires_now_labelled": 0
+      },
+      "2020-W202014015": {
+        "same_dates": true,
+        "same_end_date": true,
+        "same_features": true,
+        "labels_that_differ": 0,
+        "of_these_other_bushfires_now_labelled": 0
+      },
+      "2020-W202014017": {
+        "same_dates": true,
+        "same_end_date": true,
+        "same_features": true,
+        "labels_that_differ": 0,
+        "of_these_other_bushfires_now_labelled": 0
+      },
+      "2020-W202014018": {
+        "same_dates": true,
+        "same_end_date": true,
+        "same_features": true,
+        "labels_that_differ": 367,
+        "of_these_other_bushfires_now_labelled": 143
+      }
+    },
+    "scores_are_not_validation_scores": "the frozen model was trained on these fires",
+    "verdict": {
+      "beats_baseline_mean_iou": true,
+      "beats_baseline_pooled_iou": true,
+      "fires_better_than_baseline": 4,
+      "fires_scored": 4,
+      "beats_reference_mean_iou": true,
+      "beats_reference_pooled_iou": true,
+      "area_error_pct": -0.16,
+      "area_error_within_target": true
+    }
+  }
+}

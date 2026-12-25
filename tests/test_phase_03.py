@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import socket
 from collections import namedtuple
+from dataclasses import replace
 from datetime import date, datetime, timezone
 
 import geopandas as gpd
@@ -138,7 +139,9 @@ def test_windows_are_strict():
         imagery.date_window("during", START, end, CFG)
 
 
-def test_search_keeps_only_local_dates_inside_the_window(monkeypatch):
+@pytest.mark.parametrize("source", ["api", "bucket"])
+def test_search_keeps_only_local_dates_inside_the_window(monkeypatch, source):
+    cfg = replace(CFG, imagery=replace(CFG.imagery, scene_list=source))
     lonlat = gpd.GeoSeries([FAR], crs=CFG.area_crs).to_crs("EPSG:4326").iloc[0]
 
     def item(name, when, geometry=lonlat):
@@ -164,7 +167,8 @@ def test_search_keeps_only_local_dates_inside_the_window(monkeypatch):
             return iter(found)
 
     monkeypatch.setattr(imagery.pystac_client, "Client", FakeClient)
-    kept = imagery.search_items(imagery.fire_geobox(FAR, CFG), date(2020, 1, 9), date(2020, 1, 10), AOI, CFG)
+    monkeypatch.setattr(imagery, "bucket_items", lambda *args: found)
+    kept = imagery.search_items(imagery.fire_geobox(FAR, cfg), date(2020, 1, 9), date(2020, 1, 10), AOI, cfg)
     assert [i.id for i in kept] == ["first-day", "last-day"]
 
 

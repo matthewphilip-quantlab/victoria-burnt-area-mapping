@@ -22,7 +22,7 @@ import geopandas as gpd
 import pandas as pd
 from shapely.geometry.base import BaseGeometry
 
-from victoria_burnt.areas import assert_outside_test_aoi, lonlat_box, request_boxes
+from victoria_burnt.areas import OpenTestArea, assert_outside_test_aoi, lonlat_box, request_boxes
 from victoria_burnt.config import Config
 from victoria_burnt.download import DownloadError, _get
 
@@ -91,13 +91,15 @@ def estimate_end_date(start: date, detections: Iterable[date], cfg: Config) -> E
 def select_detections(raw: pd.DataFrame, polygon: BaseGeometry, aoi: BaseGeometry, cfg: Config) -> gpd.GeoDataFrame:
     """MODIS and VIIRS detections inside the polygon plus the buffer, with a ``local_date`` column.
 
-    Anything inside the Test AOI is removed first, before any other use.
+    Anything inside the locked Test AOI is removed first, before any other use.
     """
     src = cfg.hotspots
     points = gpd.GeoDataFrame(
         raw, geometry=gpd.points_from_xy(raw["longitude"], raw["latitude"]), crs=src.source_crs
     ).to_crs(cfg.area_crs)
-    points = points[~points.intersects(aoi)].drop_duplicates("id")
+    if not isinstance(aoi, OpenTestArea):
+        points = points[~points.intersects(aoi)]
+    points = points.drop_duplicates("id")
     points = points[points["sensor"].isin(cfg.hotspot_end_date.sensors)]
     points = points[points.intersects(polygon.buffer(cfg.hotspot_end_date.buffer_m))].copy()
     points["local_date"] = local_dates(points["datetime"], cfg)
@@ -130,6 +132,8 @@ def _fetch(cfg: Config, boxes: list[tuple], first: date, last: date, path: Path,
         assert_outside_test_aoi(lonlat_box(bounds, cfg, cfg.hotspots.source_crs), aoi, "hotspot request")
     if not path.exists():
         cql = _cql(boxes, first, last)
+        if isinstance(aoi, OpenTestArea):  # the other sensors are not used and could exceed the record limit of the server
+            cql += f" AND sensor IN ({', '.join(repr(s) for s in cfg.hotspot_end_date.sensors)})"
         body = _get(_url(cfg, cql, outputFormat="csv"), cfg)
         if not body.startswith(b"FID,"):
             raise DownloadError(f"Expected a CSV from the hotspot service, got: {body[:200]!r}")
@@ -150,7 +154,7 @@ def _fetch(cfg: Config, boxes: list[tuple], first: date, last: date, path: Path,
 def fire_end_date(fire: tuple, aoi: BaseGeometry, cfg: Config) -> dict:
     """Download the detections of one fire, period by period, until the gap rule stops."""
     rule, src = cfg.hotspot_end_date, cfg.hotspots
-    folder = cfg.paths.raw / src.folder
+    folder = cfg.paths.raw / src.folder / ("test" if isinstance(aoi, OpenTestArea) else "")
     boxes = request_boxes(fire.geometry.buffer(rule.buffer_m), aoi, cfg, src.source_crs)
     first = fire.start_date - timedelta(days=rule.early_detection_days + 1)  # +1: UTC is behind local time
     frames = []

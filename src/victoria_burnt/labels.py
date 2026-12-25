@@ -1,8 +1,8 @@
 """Fire History labels: test-fire identification, leakage exclusion and the candidate filter.
 
 Rules this module enforces (PRD C1, NFR-4, CLAUDE.md):
-  - Only ``schema_check``, ``identify_test_fires``, ``exclude_test`` and ``other_burnt_masks``
-    see the raw records.
+  - Only ``schema_check``, ``identify_test_fires``, ``exclude_test``, ``other_burnt_masks`` and
+    ``load_test_region`` see the raw records. The last one works only when the test set is unlocked (Phase 8).
   - ``identify_test_fires`` returns record IDs, reasons and the Test AOI box. Never test
     polygons or their attributes.
   - ``other_burnt_masks`` (PRD C7) may use leakage-excluded records outside the Test AOI. It returns
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import hashlib
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -29,7 +29,7 @@ from odc.geo.geobox import GeoBox
 from pyproj import Transformer
 
 from victoria_burnt.areas import assert_outside_test_aoi
-from victoria_burnt.config import Config, load_config
+from victoria_burnt.config import Config, assert_test_unlocked, load_config
 
 M2_PER_HA = 10_000
 CENTROID_CRS = "EPSG:4326"
@@ -327,6 +327,68 @@ def other_burnt_masks(requests: list[IgnoreRequest], cfg: Config) -> dict[str, n
         burnt = rasterio.features.geometry_mask(others, **grid) if len(others) else np.zeros_like(inside)
         masks[request.fire_id] = burnt & ~inside
     return masks
+
+
+# --- test labels (C1, Phase 8) ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Region:
+    """The labels of a test region. Fires are clipped to the AOI; the two record tables are not."""
+
+    events: gpd.GeoDataFrame  # every bushfire event of the season in the AOI: fire_id, name, season, start_date, area_ha, is_test
+    bushfires: gpd.GeoDataFrame  # its records: start, geometry. Together they are the burnt label (C1)
+    others: gpd.GeoDataFrame  # all other records in the AOI: start, season, geometry. Candidates for the ignore mask (C7)
+    victoria: shapely.Geometry
+    aoi: shapely.Polygon
+
+
+def region_labels(records: gpd.GeoDataFrame, lga: gpd.GeoDataFrame, test: TestFires, cfg: Config) -> Region:
+    """Apply the evaluation label rule of C1 to these records."""
+    col = cfg.labels.columns
+    shapely.prepare(test.aoi)
+    records = records[shapely.intersects(test.aoi, records.geometry.to_numpy())]
+    season = season_end_year(cfg.test.season)
+    is_burnt = (records[col.season] == season) & (records[col.fire_type] == cfg.labels.bushfire_type)
+    bushfires, others = records[is_burnt], records[~is_burnt]
+    test_events = set(bushfires.loc[bushfires[col.record_id].isin(test.test_ids), "event_id"])
+    if not test_events or not set(test.test_ids) <= set(bushfires[col.record_id]):
+        raise LabelError("The test records are not among the bushfires of the season in the Test AOI")
+    events = dissolve_events(bushfires, cfg)
+    events["geometry"] = events.geometry.intersection(test.aoi)
+    events["area_ha"] = area_ha(events.geometry, cfg)
+    events["is_test"] = events["fire_id"].isin(test_events)
+    events["start_date"] = pd.to_datetime(events["start_date"]).dt.date
+
+    def slim(rows: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+        start = pd.to_datetime(rows[col.start_date].str[:10], format="%Y-%m-%d")
+        return gpd.GeoDataFrame({"season": rows[col.season], "start": start}, geometry=rows.geometry, crs=rows.crs).reset_index(drop=True)
+
+    victoria = shapely.union_all(lga.geometry.to_numpy())
+    keep = ["fire_id", "name", "season", "start_date", "area_ha", "n_records", "is_test", "geometry"]
+    return Region(events[keep].sort_values("fire_id", ignore_index=True), slim(bushfires), slim(others), victoria, test.aoi)
+
+
+def load_test_region(phase: int, cfg: Config) -> Region:
+    """The East Gippsland 2019-20 labels. Raises while the test set is locked, or when it is not the set locked in Phase 2."""
+    assert_test_unlocked(phase, cfg)
+    records, lga = _read_raw_records(cfg), load_lga(cfg)
+    test = identify_test_fires(records, lga, cfg)
+    saved = pd.read_csv(cfg.paths.reports / "phase_02" / "test_fire_ids.csv")["test_id"]
+    aoi = gpd.read_file(cfg.paths.interim / "test_aoi.gpkg").to_crs(cfg.area_crs).geometry.iloc[0]
+    if tuple(saved) != test.test_ids or not aoi.equals_exact(test.aoi, 1e-3):
+        raise LabelError("The test set is not the one locked in Phase 2")
+    return region_labels(records, lga, test, cfg)
+
+
+def load_rehearsal_region(cfg: Config) -> Region:
+    """The same steps for another shire (``evaluation.rehearsal_lga``), with training records only."""
+    labels = load_labels(cfg)
+    other = replace(cfg, test=replace(cfg.test, lga=cfg.evaluation.rehearsal_lga))
+    test = identify_test_fires(labels.records, labels.lga, other)
+    if test.aoi.intersects(labels.test.aoi):
+        raise LabelError(f"The box around {cfg.evaluation.rehearsal_lga} reaches the Test AOI: choose another shire")
+    return region_labels(labels.records, labels.lga, test, other)
 
 
 # --- filter pipeline (FR-1) -------------------------------------------------------------------
