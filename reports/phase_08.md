@@ -47,7 +47,7 @@ This is stated plainly because it is a weakness of the process:
 - The rules were therefore corrected **after** fire outlines, hotspot dates and cloud cover had been read, and before any test label or prediction existed.
 - A second correction came after the first test images had been looked at. It fixed a bug (next section) and changed no rule.
 
-Evidence: file times and SHA-256 hashes in [first_freeze_file_times.csv](phase_08/first_freeze_file_times.csv), and three freeze files with a [note](phase_08/frozen_rules_note.md). Files changed after the first freeze, before the C12 correction: `configs/config.yaml` (lock and comment), `src/victoria_burnt/imagery.py`, `scripts/check_test_data.py` (new), `README.md`, `tests/test_config.py`, `tests/test_benchmark.py`, `tests/test_phase_03.py`. The frozen modules kept their hashes until then.
+Evidence: file times and SHA-256 hashes in [first_freeze_file_times.csv](phase_08/first_freeze_file_times.csv), and the freeze files with a [note](phase_08/frozen_rules_note.md). Files changed after the first freeze, before the C12 correction: `configs/config.yaml` (lock and comment), `src/victoria_burnt/imagery.py`, `scripts/check_test_data.py` (new), `README.md`, `tests/test_config.py`, `tests/test_benchmark.py`, `tests/test_phase_03.py`. The frozen modules kept their hashes until then.
 
 ### A bug found in the test images
 
@@ -129,11 +129,79 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 - **PLM25:** 90,536 records, CC BY 4.0. It shows land tenure as of 2026, not 2020.
 - **Severity map: not available.** It is offered only through an order form on [DataShare](https://datashare.maps.vic.gov.au/search?md=7b4e8b68-7803-5844-8b12-4edda539cb4d). The scoring step refuses to run without it.
 
+### Part A2, STEP 1: code for PRD C13
+
+STEP 1 of [phase_08_part_A2.md](../docs/phase_08_part_A2.md) is finished. The rules were frozen at 03:51:55 UTC on 2026-12-25 in [frozen_rules_c13.json](phase_08/frozen_rules_c13.json) and committed in `c80b259`. **STEP 2 has not started: no image of `2020-W202045016` has been opened or downloaded.** Everything above this section is the state of Part A.
+
+- The C13 parameters (10%, 14 days, 99%) are in the config. The hotspot search now also goes backwards until a gap of more than 14 days is seen.
+- A supplementary version has its own fire ID (`2020-W202045016-C13`), folders, tables and pixel ownership.
+- The scoring step writes `test/official/` and `test/supplementary/<fire ID>/` in one run. Each fire is predicted once. The verdict uses the official counts only.
+- A composite is made only after every date that could enter it has a written verdict. This holds for fires named with `--inspect-first` and for every supplementary version.
+- **Rehearsal.** The earlier checks still equal Phases 4 to 6. The supplementary path ran on `2020-W202014018` with the 10% limit forced. Its corrected dates equal its recorded dates, and both versions gave the same counts, as they should.
+- **Dry run.** `select`, `build` and `audit` also ran for both versions on the rehearsal fires, with a supplementary composite (`2018-W201812048`). Its tables went to a temporary folder and are not kept.
+- **Not rehearsed on a real fire:** corrected dates that differ from the recorded ones. No rehearsal fire has them, so only unit tests cover this.
+
+### Handover for STEP 2
+
+**Philip's decisions.** C2 is unchanged. The rejections of 2 and 7 February for `2020-W202044043` stand, so it stays tier 3. The image pair of `2020-W202041066` stays.
+
+**Dates under C13.** The backward search was tried on the seven fires before the freeze, from hotspots alone. These values were read from the screen. `--step dates` writes them to `corrected_dates.csv` in STEP 2, and that file is then the source.
+
+| Fire | Detections, corrected start to C2 end | Before the recorded start | Share | C13 applies |
+| --- | ---: | ---: | ---: | --- |
+| 2020-W202034022 | 83 | 0 | 0% | No |
+| 2020-W202036026 | 8,263 | 0 | 0% | No |
+| 2020-W202041035 | 46,272 | 1 | 0.002% | No |
+| 2020-W202041060 | 3,053 | 0 | 0% | No |
+| 2020-W202041066 | 445 | 10 | 2.2% | No |
+| 2020-W202044043 | 560 | 0 | 0% | No |
+| 2020-W202045016 | 60,025 | 39,679 | 66.1% | **Yes** |
+
+For `2020-W202045016`:
+
+| | Start | End | Pre-fire window | Post-fire window |
+| --- | --- | --- | --- | --- |
+| Official (C2) | 2020-01-06 | 2020-06-07 | 2019-12-07 to 2020-01-05 | 2020-06-08 to 2020-07-07 |
+| Supplementary (C13) | 2019-11-25 | 2020-02-23 | 2019-10-26 to 2019-11-24 | 2020-02-24 to 2020-03-24 |
+
+- Part A counted 37,600 detections before the recorded start, because it searched back to 2019-12-22 only. The search now reaches 2019-10-23.
+- The scene list and cloud cover of the supplementary windows have not been read.
+- Official version: 2019-12-26 is the only pre-fire date that passes C6 (93.2% of the polygon clear). No post-fire date passes; the best is 2020-06-18 with 88.1%. A composite is needed, and tier 3 is an acceptable outcome.
+
+**Order of commands.** Do not change a frozen file, or every step refuses to run.
+
+```bash
+python scripts/run_phase_08.py --step dates
+python scripts/run_phase_08.py --step select --inspect-first 2020-W202045016   # downloads the dates to inspect
+# write a verdict for every listed date in visual_check.csv, then select again; inspect the composite and the pair too
+python scripts/run_phase_08.py --step select --supplementary                   # the same, with supplementary_visual_check.csv
+python scripts/report_corrected_dates.py                                       # weeks, detections up to each pre-fire image
+python scripts/run_phase_08.py --step build
+python scripts/run_phase_08.py --step build --supplementary                    # after the official build
+python scripts/run_phase_08.py --step audit
+python scripts/run_phase_08.py --step audit --supplementary
+python scripts/hash_test_data.py reports/phase_08/dataset_hashes_after_a2.json
+python scripts/check_test_data.py --region test --samples 20000
+python scripts/check_test_data.py --region supplementary --samples 20000
+```
+
+**Watch out for:**
+
+- **Verdicts.** The columns are `fire_id,role,date,verdict,reason`. Reject only for cloud, smoke, shadow or missing data. A burn scar in a pre-fire image is reported, not rejected. Supplementary rows use the ID `2020-W202045016-C13`.
+- **Size.** The grid is 7,888 x 4,175 pixels (32.9 million). The 39 features alone take about 5 GB of memory. The official post-fire window has 18 dates to download. Stop and tell Philip if downloads would exceed 60 GB; 188 GB of disk were free on 2026-12-25.
+- **Hashes.** `dataset_hashes_before_a2.json` holds the five ready fires before STEP 2. Labels and features must stay identical. Only `layer_own` may change, and only if the official version is added.
+- **Not run yet:** `report_corrected_dates.py` and `check_test_data.py --region supplementary`. Neither is frozen, so they can be fixed.
+- **Do not rerun `report_end_date.py`.** It reads every saved hotspot file, so its counts before the start date would now include the longer search.
+- **Severity map:** still missing on 2026-12-25. Scoring waits for it.
+
 ## Artefacts produced
 
 - `src/victoria_burnt/{composite,evaluation,testset}.py`, `scripts/run_phase_08.py` — composites, scoring, test data; steps for rehearsal, data and scoring
 - `scripts/check_test_data.py`, `scripts/report_end_date.py` — independent pixel check; end date analysis
-- `reports/phase_08/frozen_rules_c12_v2.json` — rules in force; the two older versions stay
+- `src/victoria_burnt/supplement.py` — the supplementary version of a fire (C13)
+- `scripts/report_corrected_dates.py`, `scripts/hash_test_data.py` — detections per week and per image; hashes of the test data
+- `reports/phase_08/frozen_rules_c13.json` — rules in force; the three older versions stay
+- `reports/phase_08/dataset_hashes_before_a2.json` — labels, features and layers of the five ready fires before STEP 2
 - `reports/phase_08/{test_fires,image_pairs,scene_log,visual_check,dataset_summary}.csv` — the test data, fire by fire and date by date
 - `reports/phase_08/{detections_before_start,fire_end_dates}.csv`, `end_date_2020-W202045016_*.csv` — hotspot dates
 - `reports/phase_08/pixel_check_{rehearsal,test}.csv` — independent check
@@ -151,7 +219,7 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 | Test label grids at each C12 freeze | 0 | `reports/phase_08/frozen_rules_c12*.json` |
 | Pixels checked by a second route | 75,071, label differences 0 | `reports/phase_08/pixel_check_test.csv` |
 | Edge distance class differences | 7, on the class limit | same |
-| Tests passed | 228 of 228 | `reports/metrics/phase_08_data.json` → `pytest` |
+| Tests passed after STEP 1 of Part A2 | 242 of 242 | `reports/metrics/phase_08_data.json` → `pytest` |
 
 ## Deviations from PRD
 
@@ -161,19 +229,19 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 
 ## Open issues
 
-1. **End date of `2020-W202045016`** (665,370 ha, 57% of the evaluated hectares): Philip decides.
-2. **Verdicts for `2020-W202044043`**: please confirm the rejections of 2 and 7 February.
-3. **Severity map**: Philip needs to order it and put the GeoTIFF in `data/raw/severity/`.
-4. `2020-W202041066`: the pre-fire image already shows an older scar in the north-east of the polygon. C12 allows rejection only for cloud, smoke, shadow or missing data, so the image stays. The label counts this patch as burnt.
-5. `2020-W202034022`: one cloud shadow and a few small clouds, about 2% of the box, are not masked.
+1. **`2020-W202045016`** (665,370 ha, 57% of the evaluated hectares): STEP 2 of Part A2, see the handover.
+2. **Severity map**: Philip needs to order it and put the GeoTIFF in `data/raw/severity/`.
+3. `2020-W202041066`: the pre-fire image already shows an older scar in the north-east of the polygon. The label counts this patch as burnt. Philip decided to keep the pair.
+4. `2020-W202034022`: one cloud shadow and a few small clouds, about 2% of the box, are not masked.
 
 ## How to reproduce
+
+The state of Part A comes from commit `ba556b5`, where `select` still had the option `--hold`. With the code in force:
 
 ```bash
 conda activate victoria-burnt
 python scripts/run_phase_08.py --step rehearse
-python scripts/run_phase_08.py --step select --hold 2020-W202045016
-python scripts/report_end_date.py --fire 2020-W202045016 --after 2020-03-31
+python scripts/run_phase_08.py --step select --inspect-first 2020-W202045016
 python scripts/run_phase_08.py --step build
 python scripts/run_phase_08.py --step audit
 python scripts/check_test_data.py --region test --samples 20000
