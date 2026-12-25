@@ -1,0 +1,145 @@
+{
+  "phase": 8,
+  "test": {
+    "generated_utc": "2026-12-25T08:46:34+00:00",
+    "area_crs": "EPSG:3577",
+    "scored_utc": "2026-12-25T08:55:06+00:00",
+    "rules": {
+      "model": 0.6,
+      "baseline": 0.07,
+      "reference": 0.1
+    },
+    "frozen_utc": "2026-12-25T03:51:55+00:00",
+    "verdict": {
+      "test_target_met": true,
+      "beats_baseline_pooled_iou": true,
+      "mean_and_pooled_iou_agree_on_the_winner": true,
+      "fires_better_than_baseline": 5,
+      "fires_scored": 5,
+      "beats_reference_mean_iou": true,
+      "beats_reference_pooled_iou": true,
+      "area_error_pct": -3.41,
+      "area_error_within_target": true
+    },
+    "official": {
+      "all": {
+        "model": {
+          "fires_scored": 5,
+          "mean_iou": 0.8945,
+          "pooled_iou": 0.8719,
+          "area_error_pct": -3.41
+        },
+        "model_filtered": {
+          "fires_scored": 5,
+          "mean_iou": 0.9126,
+          "pooled_iou": 0.8907,
+          "area_error_pct": -4.15
+        },
+        "dnbr_baseline": {
+          "fires_scored": 5,
+          "mean_iou": 0.8278,
+          "pooled_iou": 0.7855,
+          "area_error_pct": 14.68
+        },
+        "dnbr_reference": {
+          "fires_scored": 5,
+          "mean_iou": 0.8348,
+          "pooled_iou": 0.82,
+          "area_error_pct": 5.45
+        }
+      },
+      "tier 1": {
+        "model": {
+          "fires_scored": 5,
+          "mean_iou": 0.8945,
+          "pooled_iou": 0.8719,
+          "area_error_pct": -3.41
+        },
+        "model_filtered": {
+          "fires_scored": 5,
+          "mean_iou": 0.9126,
+          "pooled_iou": 0.8907,
+          "area_error_pct": -4.15
+        },
+        "dnbr_baseline": {
+          "fires_scored": 5,
+          "mean_iou": 0.8278,
+          "pooled_iou": 0.7855,
+          "area_error_pct": 14.68
+        },
+        "dnbr_reference": {
+          "fires_scored": 5,
+          "mean_iou": 0.8348,
+          "pooled_iou": 0.82,
+          "area_error_pct": 5.45
+        }
+      }
+    },
+    "supplementary": {
+      "2020-W202045016-C13": {
+        "official_version_replaced": false,
+        "decides_the_target": false,
+        "fires": [
+          "2020-W202034022",
+          "2020-W202036026",
+          "2020-W202041035",
+          "2020-W202041060",
+          "2020-W202041066",
+          "2020-W202045016-C13"
+        ],
+        "supplementary fire alone": {
+          "model": {
+            "fires_scored": 1,
+            "mean_iou": 0.8189,
+            "pooled_iou": 0.8189,
+            "area_error_pct": -15.05
+          },
+          "model_filtered": {
+            "fires_scored": 1,
+            "mean_iou": 0.8337,
+            "pooled_iou": 0.8337,
+            "area_error_pct": -13.84
+          },
+          "dnbr_baseline": {
+            "fires_scored": 1,
+            "mean_iou": 0.8649,
+            "pooled_iou": 0.8649,
+            "area_error_pct": -3.31
+          },
+          "dnbr_reference": {
+            "fires_scored": 1,
+            "mean_iou": 0.8417,
+            "pooled_iou": 0.8417,
+            "area_error_pct": -7.93
+          }
+        },
+        "all scored fires with this version": {
+          "model": {
+            "fires_scored": 6,
+            "mean_iou": 0.8819,
+            "pooled_iou": 0.8436,
+            "area_error_pct": -10.01
+          },
+          "model_filtered": {
+            "fires_scored": 6,
+            "mean_iou": 0.8994,
+            "pooled_iou": 0.8599,
+            "area_error_pct": -9.66
+          },
+          "dnbr_baseline": {
+            "fires_scored": 6,
+            "mean_iou": 0.834,
+            "pooled_iou": 0.83,
+            "area_error_pct": 4.26
+          },
+          "dnbr_reference": {
+            "fires_scored": 6,
+            "mean_iou": 0.8359,
+            "pooled_iou": 0.834,
+            "area_error_pct": -2.31
+          }
+        }
+      }
+    }
+  }
+}

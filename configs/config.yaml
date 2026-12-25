@@ -147,7 +147,7 @@ model:
 # Final evaluation (Phase 8: FR-7, FR-8, C1, C9, C11, C12). The minimum fire size is min_fire_area_ha, the image rules are
 # those of C2 and C6 above, and the masks are those of C7.
 evaluation:
-  scores_locked: false         # second lock: no score is computed on the test set while this is true (Part A)
+  scores_locked: true          # second lock: no score is computed on the test set while this is true (Part A)
   # The four rules of C9 and C11. A valid pixel is burnt when the value is above the threshold. The majority filter
   # uses model.majority_window and the BurnCube layers are in burncube.
   model_file: phase_06_model.txt

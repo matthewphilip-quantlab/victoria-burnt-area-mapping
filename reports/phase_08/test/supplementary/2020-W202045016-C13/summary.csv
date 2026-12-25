@@ -1,0 +1,193 @@
+fires,reference,subset,method,n_fires,n_fires_scored,mean_iou,median_iou,pooled_iou,pooled_f1,pooled_precision,pooled_recall,label_ha,predicted_ha,difference_ha,difference_pct,tp,fp,fn,tn
+supplementary fire alone,label,all,model,1,1,0.8189,0.8189,0.8189,0.9004,0.9802,0.8327,559697.8,475480.6,-84217.2,-15.0469,11651505,235509,2340940,4340991
+supplementary fire alone,label,all,model_filtered,1,1,0.8337,0.8337,0.8337,0.9093,0.9824,0.8464,559697.8,482210.0,-77487.8,-13.8446,11842987,212262,2149458,4364238
+supplementary fire alone,label,all,dnbr_baseline,1,1,0.8649,0.8649,0.8649,0.9275,0.9434,0.9122,559697.8,541175.9,-18521.9,-3.3093,12763676,765721,1228769,3810779
+supplementary fire alone,label,all,dnbr_reference,1,1,0.8417,0.8417,0.8417,0.9141,0.9534,0.8778,559697.8,515321.6,-44376.2,-7.9286,12283114,599927,1709331,3976573
+supplementary fire alone,label,burncube_data,model,1,1,0.8189,0.8189,0.8189,0.9004,0.9802,0.8327,559697.8,475480.6,-84217.2,-15.0469,11651505,235509,2340940,4340991
+supplementary fire alone,label,burncube_data,model_filtered,1,1,0.8337,0.8337,0.8337,0.9093,0.9824,0.8464,559697.8,482210.0,-77487.8,-13.8446,11842987,212262,2149458,4364238
+supplementary fire alone,label,burncube_data,dnbr_baseline,1,1,0.8649,0.8649,0.8649,0.9275,0.9434,0.9122,559697.8,541175.9,-18521.9,-3.3093,12763676,765721,1228769,3810779
+supplementary fire alone,label,burncube_data,dnbr_reference,1,1,0.8417,0.8417,0.8417,0.9141,0.9534,0.8778,559697.8,515321.6,-44376.2,-7.9286,12283114,599927,1709331,3976573
+supplementary fire alone,label,burncube_data,burncube,1,1,0.8544,0.8544,0.8544,0.9215,0.8705,0.9788,559697.8,629273.2,69575.4,12.4309,13695253,2036578,297192,2539922
+supplementary fire alone,label,burncube_data,burncube_severe,1,1,0.8763,0.8763,0.8763,0.9341,0.943,0.9254,559697.8,549257.8,-10440.0,-1.8653,12948149,783296,1044296,3793204
+supplementary fire alone,label,public,model,1,1,0.8306,0.8306,0.8306,0.9075,0.983,0.8428,535366.8,459017.1,-76349.7,-14.2612,11279915,195512,2104255,2940479
+supplementary fire alone,label,public,model_filtered,1,1,0.8452,0.8452,0.8452,0.9161,0.9843,0.8568,535366.8,466000.6,-69366.2,-12.9568,11466989,183027,1917181,2952964
+supplementary fire alone,label,public,dnbr_baseline,1,1,0.8934,0.8934,0.8934,0.9437,0.9735,0.9157,535366.8,503587.6,-31779.2,-5.936,12255874,333817,1128296,2802174
+supplementary fire alone,label,public,dnbr_reference,1,1,0.8659,0.8659,0.8659,0.9281,0.9796,0.8818,535366.8,481927.6,-53439.2,-9.9818,11802365,245825,1581805,2890166
+supplementary fire alone,label,"public, burncube_data",burncube,1,1,0.8697,0.8697,0.8697,0.9303,0.8837,0.9821,535366.8,595015.4,59648.6,11.1416,13144725,1730659,239445,1405332
+supplementary fire alone,label,"public, burncube_data",burncube_severe,1,1,0.8893,0.8893,0.8893,0.9414,0.9489,0.934,535366.8,526915.8,-8451.0,-1.5785,12500399,672497,883771,2463494
+supplementary fire alone,label,private,model,1,1,0.5732,0.5732,0.5732,0.7287,0.9028,0.6109,24331.0,16463.5,-7867.5,-32.3354,371590,39997,236685,1400512
+supplementary fire alone,label,private,model_filtered,1,1,0.5898,0.5898,0.5898,0.742,0.9279,0.6181,24331.0,16209.3,-8121.7,-33.38,375998,29235,232277,1411274
+supplementary fire alone,label,private,dnbr_baseline,1,1,0.4882,0.4882,0.4882,0.6561,0.5404,0.8348,24331.0,37588.2,13257.2,54.487,507802,431904,100473,1008605
+supplementary fire alone,label,private,dnbr_reference,1,1,0.4995,0.4995,0.4995,0.6663,0.5759,0.7903,24331.0,33394.0,9063.0,37.2489,480749,354102,127526,1086407
+supplementary fire alone,label,"private, burncube_data",burncube,1,1,0.6022,0.6022,0.6022,0.7517,0.6428,0.9051,24331.0,34257.9,9926.9,40.7993,550528,305919,57747,1134590
+supplementary fire alone,label,"private, burncube_data",burncube_severe,1,1,0.6227,0.6227,0.6227,0.7675,0.8016,0.7361,24331.0,22342.0,-1989.0,-8.1749,447750,110799,160525,1329710
+supplementary fire alone,label,label edge: 40 to 100 m,model,1,1,0.4951,0.4951,0.4951,0.6623,0.7325,0.6043,8511.5,7022.7,-1488.8,-17.4921,128598,46969,84190,108025
+supplementary fire alone,label,label edge: 40 to 100 m,model_filtered,1,1,0.5138,0.5138,0.5138,0.6789,0.745,0.6235,8511.5,7123.6,-1388.0,-16.3068,132676,45413,80112,109581
+supplementary fire alone,label,label edge: 40 to 100 m,dnbr_baseline,1,1,0.5628,0.5628,0.5628,0.7203,0.7067,0.7344,8511.5,8845.0,333.4,3.9175,156268,64856,56520,90138
+supplementary fire alone,label,label edge: 40 to 100 m,dnbr_reference,1,1,0.5246,0.5246,0.5246,0.6882,0.7189,0.66,8511.5,7814.4,-697.1,-8.1903,140443,54917,72345,100077
+supplementary fire alone,label,label edge: 100 to 500 m,model,1,1,0.6382,0.6382,0.6382,0.7791,0.883,0.6971,49177.2,38823.5,-10353.7,-21.0538,857042,113546,372388,527882
+supplementary fire alone,label,label edge: 100 to 500 m,model_filtered,1,1,0.6518,0.6518,0.6518,0.7892,0.8873,0.7107,49177.2,39390.1,-9787.1,-19.9017,873724,111029,355706,530399
+supplementary fire alone,label,label edge: 100 to 500 m,dnbr_baseline,1,1,0.7111,0.7111,0.7111,0.8312,0.8529,0.8105,49177.2,46734.4,-2442.8,-4.9673,996501,171859,232929,469569
+supplementary fire alone,label,label edge: 100 to 500 m,dnbr_reference,1,1,0.6699,0.6699,0.6699,0.8023,0.8633,0.7494,49177.2,42688.6,-6488.6,-13.1942,921298,145918,308132,495510
+supplementary fire alone,label,label edge: 500 m or more,model,1,1,0.8448,0.8448,0.8448,0.9159,0.993,0.8499,502009.1,429634.4,-72374.7,-14.417,10665865,74994,1884362,3705084
+supplementary fire alone,label,label edge: 500 m or more,model_filtered,1,1,0.8596,0.8596,0.8596,0.9245,0.9949,0.8635,502009.1,435696.3,-66312.8,-13.2095,10836587,55820,1713640,3724258
+supplementary fire alone,label,label edge: 500 m or more,dnbr_baseline,1,1,0.8877,0.8877,0.8877,0.9405,0.9564,0.9252,502009.1,485596.5,-16412.6,-3.2694,11610907,529006,939320,3251072
+supplementary fire alone,label,label edge: 500 m or more,dnbr_reference,1,1,0.8666,0.8666,0.8666,0.9285,0.9657,0.8941,502009.1,464818.6,-37190.5,-7.4083,11221373,399092,1328854,3380986
+supplementary fire alone,label,cloud: within 500 m,model,1,1,0.7729,0.7729,0.7729,0.8719,0.986,0.7815,130960.5,103800.0,-27160.5,-20.7395,2558564,36435,715448,585871
+supplementary fire alone,label,cloud: within 500 m,model_filtered,1,1,0.7839,0.7839,0.7839,0.8788,0.9878,0.7915,130960.5,104928.4,-26032.0,-19.8778,2591327,31884,682685,590422
+supplementary fire alone,label,cloud: within 500 m,dnbr_baseline,1,1,0.8829,0.8829,0.8829,0.9378,0.9568,0.9195,130960.5,125857.4,-5103.1,-3.8967,3010565,135869,263447,486437
+supplementary fire alone,label,cloud: within 500 m,dnbr_reference,1,1,0.8577,0.8577,0.8577,0.9234,0.9631,0.8869,130960.5,120593.8,-10366.6,-7.9159,2903610,111236,370402,511070
+supplementary fire alone,label,cloud: beyond 500 m,model,1,1,0.8329,0.8329,0.8329,0.9088,0.9786,0.8483,428737.3,371680.6,-57056.7,-13.3081,9092941,199074,1625492,3755120
+supplementary fire alone,label,cloud: beyond 500 m,model_filtered,1,1,0.8489,0.8489,0.8489,0.9183,0.9809,0.8632,428737.3,377281.5,-51455.8,-12.0017,9251660,180378,1466773,3773816
+supplementary fire alone,label,cloud: beyond 500 m,dnbr_baseline,1,1,0.8594,0.8594,0.8594,0.9244,0.9393,0.9099,428737.3,415318.5,-13418.8,-3.1298,9753111,629852,965322,3324342
+supplementary fire alone,label,cloud: beyond 500 m,dnbr_reference,1,1,0.8369,0.8369,0.8369,0.9112,0.9505,0.8751,428737.3,394727.8,-34009.5,-7.9325,9379504,488691,1338929,3465503
+supplementary fire alone,label,NDVI before: below 0.3,model,1,1,0.3856,0.3856,0.3856,0.5566,0.5878,0.5285,662.4,595.6,-66.9,-10.096,8752,6137,7809,78991
+supplementary fire alone,label,NDVI before: below 0.3,model_filtered,1,1,0.4729,0.4729,0.4729,0.6421,0.7262,0.5755,662.4,525.0,-137.5,-20.7536,9531,3593,7030,81535
+supplementary fire alone,label,NDVI before: below 0.3,dnbr_baseline,1,1,0.3544,0.3544,0.3544,0.5233,0.4514,0.6225,662.4,913.5,251.1,37.9023,10309,12529,6252,72599
+supplementary fire alone,label,NDVI before: below 0.3,dnbr_reference,1,1,0.3662,0.3662,0.3662,0.5361,0.5249,0.5479,662.4,691.4,29.0,4.3717,9073,8212,7488,76916
+supplementary fire alone,label,NDVI before: 0.3 to 0.6,model,1,1,0.6872,0.6872,0.6872,0.8146,0.9269,0.7265,26766.1,20979.2,-5786.9,-21.6203,486150,38329,183002,1134206
+supplementary fire alone,label,NDVI before: 0.3 to 0.6,model_filtered,1,1,0.7145,0.7145,0.7145,0.8335,0.9412,0.7479,26766.1,21268.7,-5497.4,-20.5387,500470,31247,168682,1141288
+supplementary fire alone,label,NDVI before: 0.3 to 0.6,dnbr_baseline,1,1,0.6545,0.6545,0.6545,0.7912,0.789,0.7933,26766.1,26911.3,145.2,0.5426,530858,141925,138294,1030610
+supplementary fire alone,label,NDVI before: 0.3 to 0.6,dnbr_reference,1,1,0.6564,0.6564,0.6564,0.7925,0.8287,0.7594,26766.1,24526.2,-2239.8,-8.3682,508142,105014,161010,1067521
+supplementary fire alone,label,NDVI before: 0.6 or more,model,1,1,0.8266,0.8266,0.8266,0.905,0.9832,0.8384,532269.3,453905.8,-78363.4,-14.7225,11156603,191043,2150129,3127794
+supplementary fire alone,label,NDVI before: 0.6 or more,model_filtered,1,1,0.8405,0.8405,0.8405,0.9133,0.9846,0.8517,532269.3,460416.3,-71853.0,-13.4994,11332986,177422,1973746,3141415
+supplementary fire alone,label,NDVI before: 0.6 or more,dnbr_baseline,1,1,0.8782,0.8782,0.8782,0.9351,0.9524,0.9185,532269.3,513351.0,-18918.2,-3.5543,12222509,611267,1084223,2707570
+supplementary fire alone,label,NDVI before: 0.6 or more,dnbr_reference,1,1,0.853,0.853,0.853,0.9207,0.9603,0.8842,532269.3,490104.0,-42165.3,-7.9218,11765899,486701,1540833,2832136
+supplementary fire alone,label,severity: no data,model,1,1,0.9744,0.9744,0.9744,0.987,1.0,0.9744,18352.1,17882.2,-469.8,-2.5601,447056,0,11746,0
+supplementary fire alone,label,severity: no data,model_filtered,1,1,0.9752,0.9752,0.9752,0.9874,1.0,0.9752,18352.1,17896.3,-455.8,-2.4836,447407,0,11395,0
+supplementary fire alone,label,severity: no data,dnbr_baseline,1,1,0.9886,0.9886,0.9886,0.9943,1.0,0.9886,18352.1,18143.2,-208.9,-1.1384,453579,0,5223,0
+supplementary fire alone,label,severity: no data,dnbr_reference,1,1,0.9836,0.9836,0.9836,0.9918,1.0,0.9836,18352.1,18051.8,-300.2,-1.636,451296,0,7506,0
+supplementary fire alone,label,severity: non-woody,model,1,1,0.1376,0.1376,0.1376,0.2419,1.0,0.1376,6721.4,924.9,-5796.6,-86.2399,23122,0,144914,0
+supplementary fire alone,label,severity: non-woody,model_filtered,1,1,0.1311,0.1311,0.1311,0.2317,1.0,0.1311,6721.4,880.9,-5840.5,-86.8939,22023,0,146013,0
+supplementary fire alone,label,severity: non-woody,dnbr_baseline,1,1,0.6264,0.6264,0.6264,0.7703,1.0,0.6264,6721.4,4210.1,-2511.3,-37.3628,105253,0,62783,0
+supplementary fire alone,label,severity: non-woody,dnbr_reference,1,1,0.5517,0.5517,0.5517,0.7111,1.0,0.5517,6721.4,3708.4,-3013.1,-44.8279,92709,0,75327,0
+supplementary fire alone,label,severity: unburnt,model,1,1,0.0594,0.0594,0.0594,0.1122,1.0,0.0594,38416.2,2283.3,-36132.9,-94.0564,57083,0,903323,0
+supplementary fire alone,label,severity: unburnt,model_filtered,1,1,0.0843,0.0843,0.0843,0.1555,1.0,0.0843,38416.2,3238.8,-35177.4,-91.5691,80971,0,879435,0
+supplementary fire alone,label,severity: unburnt,dnbr_baseline,1,1,0.1559,0.1559,0.1559,0.2697,1.0,0.1559,38416.2,5989.0,-32427.2,-84.4101,149726,0,810680,0
+supplementary fire alone,label,severity: unburnt,dnbr_reference,1,1,0.0895,0.0895,0.0895,0.1643,1.0,0.0895,38416.2,3438.9,-34977.4,-91.0484,85972,0,874434,0
+supplementary fire alone,label,severity: low canopy scorch,model,1,1,0.7194,0.7194,0.7194,0.8368,1.0,0.7194,166830.2,120015.1,-46815.1,-28.0615,3000377,0,1170378,0
+supplementary fire alone,label,severity: low canopy scorch,model_filtered,1,1,0.7557,0.7557,0.7557,0.8609,1.0,0.7557,166830.2,126081.0,-40749.2,-24.4255,3152026,0,1018729,0
+supplementary fire alone,label,severity: low canopy scorch,dnbr_baseline,1,1,0.9166,0.9166,0.9166,0.9565,1.0,0.9166,166830.2,152910.1,-13920.1,-8.3439,3822753,0,348002,0
+supplementary fire alone,label,severity: low canopy scorch,dnbr_reference,1,1,0.8209,0.8209,0.8209,0.9016,1.0,0.8209,166830.2,136952.0,-29878.2,-17.9094,3423799,0,746956,0
+supplementary fire alone,label,severity: medium canopy scorch,model,1,1,0.9449,0.9449,0.9449,0.9717,1.0,0.9449,70073.1,66212.1,-3861.0,-5.51,1655302,0,96526,0
+supplementary fire alone,label,severity: medium canopy scorch,model_filtered,1,1,0.9529,0.9529,0.9529,0.9759,1.0,0.9529,70073.1,66771.1,-3302.0,-4.7122,1669278,0,82550,0
+supplementary fire alone,label,severity: medium canopy scorch,dnbr_baseline,1,1,0.9989,0.9989,0.9989,0.9995,1.0,0.9989,70073.1,69999.2,-74.0,-0.1055,1749979,0,1849,0
+supplementary fire alone,label,severity: medium canopy scorch,dnbr_reference,1,1,0.9973,0.9973,0.9973,0.9987,1.0,0.9973,70073.1,69886.6,-186.5,-0.2662,1747165,0,4663,0
+supplementary fire alone,label,severity: high canopy scorch,model,1,1,0.9972,0.9972,0.9972,0.9986,1.0,0.9972,193265.2,192727.2,-538.1,-0.2784,4818179,0,13452,0
+supplementary fire alone,label,severity: high canopy scorch,model_filtered,1,1,0.9978,0.9978,0.9978,0.9989,1.0,0.9978,193265.2,192830.7,-434.5,-0.2248,4820768,0,10863,0
+supplementary fire alone,label,severity: high canopy scorch,dnbr_baseline,1,1,1.0,1.0,1.0,1.0,1.0,1.0,193265.2,193258.8,-6.4,-0.0033,4831471,0,160,0
+supplementary fire alone,label,severity: high canopy scorch,dnbr_reference,1,1,0.9999,0.9999,0.9999,1.0,1.0,0.9999,193265.2,193253.0,-12.3,-0.0064,4831324,0,307,0
+supplementary fire alone,label,severity: canopy burnt,model,1,1,0.9996,0.9996,0.9996,0.9998,1.0,0.9996,66039.5,66015.4,-24.0,-0.0364,1650386,0,601,0
+supplementary fire alone,label,severity: canopy burnt,model_filtered,1,1,0.9997,0.9997,0.9997,0.9999,1.0,0.9997,66039.5,66020.6,-18.9,-0.0286,1650514,0,473,0
+supplementary fire alone,label,severity: canopy burnt,dnbr_baseline,1,1,1.0,1.0,1.0,1.0,1.0,1.0,66039.5,66036.6,-2.9,-0.0044,1650915,0,72,0
+supplementary fire alone,label,severity: canopy burnt,dnbr_reference,1,1,0.9999,0.9999,0.9999,1.0,1.0,0.9999,66039.5,66034.0,-5.5,-0.0084,1650849,0,138,0
+supplementary fire alone,label,"public, burncube_data",model,1,1,0.8306,0.8306,0.8306,0.9075,0.983,0.8428,535366.8,459017.1,-76349.7,-14.2612,11279915,195512,2104255,2940479
+supplementary fire alone,label,"public, burncube_data",model_filtered,1,1,0.8452,0.8452,0.8452,0.9161,0.9843,0.8568,535366.8,466000.6,-69366.2,-12.9568,11466989,183027,1917181,2952964
+supplementary fire alone,label,"public, burncube_data",dnbr_baseline,1,1,0.8934,0.8934,0.8934,0.9437,0.9735,0.9157,535366.8,503587.6,-31779.2,-5.936,12255874,333817,1128296,2802174
+supplementary fire alone,label,"public, burncube_data",dnbr_reference,1,1,0.8659,0.8659,0.8659,0.9281,0.9796,0.8818,535366.8,481927.6,-53439.2,-9.9818,11802365,245825,1581805,2890166
+supplementary fire alone,label,"private, burncube_data",model,1,1,0.5732,0.5732,0.5732,0.7287,0.9028,0.6109,24331.0,16463.5,-7867.5,-32.3354,371590,39997,236685,1400512
+supplementary fire alone,label,"private, burncube_data",model_filtered,1,1,0.5898,0.5898,0.5898,0.742,0.9279,0.6181,24331.0,16209.3,-8121.7,-33.38,375998,29235,232277,1411274
+supplementary fire alone,label,"private, burncube_data",dnbr_baseline,1,1,0.4882,0.4882,0.4882,0.6561,0.5404,0.8348,24331.0,37588.2,13257.2,54.487,507802,431904,100473,1008605
+supplementary fire alone,label,"private, burncube_data",dnbr_reference,1,1,0.4995,0.4995,0.4995,0.6663,0.5759,0.7903,24331.0,33394.0,9063.0,37.2489,480749,354102,127526,1086407
+supplementary fire alone,burncube,burncube_data,model,1,1,0.7492,0.7492,0.7492,0.8566,0.9952,0.7519,629273.2,475480.6,-153792.7,-24.4397,11829496,57518,3902335,2779596
+supplementary fire alone,burncube,burncube_data,model_filtered,1,1,0.7609,0.7609,0.7609,0.8642,0.996,0.7632,629273.2,482210.0,-147063.3,-23.3703,12007187,48062,3724644,2789052
+supplementary fire alone,burncube,burncube_data,dnbr_baseline,1,1,0.8062,0.8062,0.8062,0.8927,0.9654,0.8302,629273.2,541175.9,-88097.4,-13.9999,13060911,468486,2670920,2368628
+supplementary fire alone,burncube_severe,burncube_data,model,1,1,0.8338,0.8338,0.8338,0.9094,0.9799,0.8483,549257.8,475480.6,-73777.2,-13.4322,11648238,238776,2083207,4598724
+supplementary fire alone,burncube_severe,burncube_data,model_filtered,1,1,0.8454,0.8454,0.8454,0.9162,0.9799,0.8603,549257.8,482210.0,-67047.8,-12.207,11813109,242140,1918336,4595360
+supplementary fire alone,burncube_severe,burncube_data,dnbr_baseline,1,1,0.8633,0.8633,0.8633,0.9266,0.9336,0.9198,549257.8,541175.9,-8081.9,-1.4714,12630402,898995,1101043,3938505
+all scored fires with this version,label,all,model,6,6,0.8819,0.8773,0.8436,0.9151,0.966,0.8693,1002471.2,902146.4,-100324.9,-10.0078,21787435,766224,3274346,14226480
+all scored fires with this version,label,all,model_filtered,6,6,0.8994,0.8946,0.8599,0.9247,0.9741,0.88,1002471.2,905657.5,-96813.8,-9.6575,22055564,585873,3006217,14406831
+all scored fires with this version,label,all,dnbr_baseline,6,6,0.834,0.8474,0.83,0.9071,0.8886,0.9264,1002471.2,1045129.2,42658.0,4.2553,23217852,2910378,1843929,12082326
+all scored fires with this version,label,all,dnbr_reference,6,6,0.8359,0.8316,0.834,0.9095,0.9203,0.899,1002471.2,979269.7,-23201.5,-2.3144,22529790,1951953,2531991,13040751
+all scored fires with this version,label,burncube_data,model,6,6,0.8819,0.8773,0.8436,0.9151,0.966,0.8693,1002471.2,902146.4,-100324.9,-10.0078,21787435,766224,3274346,14226480
+all scored fires with this version,label,burncube_data,model_filtered,6,6,0.8994,0.8946,0.8599,0.9247,0.9741,0.88,1002471.2,905657.5,-96813.8,-9.6575,22055564,585873,3006217,14406831
+all scored fires with this version,label,burncube_data,dnbr_baseline,6,6,0.834,0.8474,0.83,0.9071,0.8886,0.9264,1002471.2,1045129.2,42658.0,4.2553,23217852,2910378,1843929,12082326
+all scored fires with this version,label,burncube_data,dnbr_reference,6,6,0.8359,0.8316,0.834,0.9095,0.9203,0.899,1002471.2,979269.7,-23201.5,-2.3144,22529790,1951953,2531991,13040751
+all scored fires with this version,label,burncube_data,burncube,6,6,0.6843,0.6735,0.7776,0.8749,0.7954,0.9721,1002471.2,1225304.2,222832.9,22.2284,24363747,6268857,698034,8723847
+all scored fires with this version,label,burncube_data,burncube_severe,6,6,0.8242,0.8504,0.8453,0.9161,0.9118,0.9205,1002471.2,1011999.8,9528.6,0.9505,23069355,2230641,1992426,12762063
+all scored fires with this version,label,public,model,6,6,0.9124,0.9198,0.8728,0.9321,0.9752,0.8926,939585.9,859969.4,-79616.6,-8.4736,20966086,533148,2523562,9520342
+all scored fires with this version,label,public,model_filtered,6,6,0.9293,0.9454,0.8881,0.9408,0.9806,0.904,939585.9,866245.6,-73340.4,-7.8056,21235577,420562,2254071,9632928
+all scored fires with this version,label,public,dnbr_baseline,6,6,0.8961,0.8909,0.8924,0.9431,0.9468,0.9395,939585.9,932419.9,-7166.0,-0.7627,22069259,1241238,1420389,8812252
+all scored fires with this version,label,public,dnbr_reference,6,6,0.8914,0.9035,0.8911,0.9424,0.9732,0.9135,939585.9,881909.0,-57676.9,-6.1385,21457549,590176,2032099,9463314
+all scored fires with this version,label,"public, burncube_data",burncube,6,6,0.7033,0.6863,0.7961,0.8865,0.8049,0.9865,939585.9,1151573.0,211987.1,22.5618,23172787,5616539,316861,4436951
+all scored fires with this version,label,"public, burncube_data",burncube_severe,6,6,0.8487,0.8604,0.8702,0.9306,0.9157,0.946,939585.9,970720.6,31134.6,3.3137,22222090,2045924,1267558,8007566
+all scored fires with this version,label,private,model,6,5,0.4202,0.524,0.455,0.6254,0.779,0.5224,62885.3,42177.0,-20708.3,-32.9303,821349,233076,750784,4706138
+all scored fires with this version,label,private,model_filtered,6,5,0.4387,0.5208,0.472,0.6413,0.8322,0.5216,62885.3,39411.9,-23473.4,-37.3273,819987,165311,752146,4773903
+all scored fires with this version,label,private,dnbr_baseline,6,5,0.2829,0.2497,0.3544,0.5233,0.4076,0.7306,62885.3,112709.3,49824.0,79.2299,1148593,1669140,423540,3270074
+all scored fires with this version,label,private,dnbr_reference,6,5,0.298,0.2575,0.3655,0.5353,0.4405,0.682,62885.3,97360.7,34475.4,54.8227,1072241,1361777,499892,3577437
+all scored fires with this version,label,"private, burncube_data",burncube,6,5,0.4011,0.4306,0.5354,0.6974,0.6461,0.7575,62885.3,73731.1,10845.8,17.247,1190960,652318,381173,4286896
+all scored fires with this version,label,"private, burncube_data",burncube_severe,6,5,0.382,0.4395,0.4823,0.6507,0.821,0.5389,62885.3,41279.3,-21606.0,-34.3578,847265,184717,724868,4754497
+all scored fires with this version,label,label edge: 40 to 100 m,model,6,6,0.6528,0.6492,0.5533,0.7124,0.7752,0.6591,21012.6,17866.8,-3145.8,-14.9712,346241,100428,179074,334051
+all scored fires with this version,label,label edge: 40 to 100 m,model_filtered,6,6,0.688,0.6876,0.5783,0.7328,0.7927,0.6814,21012.6,18061.8,-2950.8,-14.043,357945,93600,167370,340879
+all scored fires with this version,label,label edge: 40 to 100 m,dnbr_baseline,6,6,0.6615,0.6621,0.59,0.7421,0.7136,0.773,21012.6,22760.2,1747.6,8.3171,406055,162951,119260,271528
+all scored fires with this version,label,label edge: 40 to 100 m,dnbr_reference,6,6,0.6373,0.6186,0.5709,0.7269,0.7447,0.7099,21012.6,20029.4,-983.2,-4.6789,372905,127831,152410,306648
+all scored fires with this version,label,label edge: 100 to 500 m,model,6,6,0.8084,0.8049,0.7175,0.8355,0.9168,0.7675,117143.4,98062.2,-19081.2,-16.2888,2247567,203987,681017,1767244
+all scored fires with this version,label,label edge: 100 to 500 m,model_filtered,6,6,0.8255,0.8203,0.7319,0.8452,0.9235,0.7792,117143.4,98829.3,-18314.1,-15.6339,2281808,188924,646776,1782307
+all scored fires with this version,label,label edge: 100 to 500 m,dnbr_baseline,6,6,0.797,0.7877,0.738,0.8492,0.8458,0.8527,117143.4,118100.6,957.2,0.8171,2497249,455265,431335,1515966
+all scored fires with this version,label,label edge: 100 to 500 m,dnbr_reference,6,6,0.7828,0.7797,0.7255,0.8409,0.8777,0.8071,117143.4,107718.7,-9424.6,-8.0454,2363706,329262,564878,1641969
+all scored fires with this version,label,label edge: 500 m or more,model,6,6,0.8966,0.8833,0.8697,0.9303,0.9765,0.8883,864315.3,786217.4,-78097.8,-9.0358,19193627,461809,2414255,12125185
+all scored fires with this version,label,label edge: 500 m or more,model_filtered,6,6,0.921,0.9216,0.8861,0.9396,0.9846,0.8986,864315.3,788766.4,-75548.9,-8.7409,19415811,303349,2192071,12283645
+all scored fires with this version,label,label edge: 500 m or more,dnbr_baseline,6,6,0.8478,0.8608,0.85,0.9189,0.8986,0.9401,864315.3,904268.4,39953.1,4.6225,20314548,2292162,1293334,10294832
+all scored fires with this version,label,label edge: 500 m or more,dnbr_reference,6,6,0.8584,0.8612,0.8567,0.9228,0.9298,0.916,864315.3,851521.6,-12793.7,-1.4802,19793179,1494860,1814703,11092134
+all scored fires with this version,label,cloud: within 500 m,model,6,5,0.8833,0.8676,0.8049,0.8919,0.9802,0.8182,189654.4,158315.8,-31338.6,-16.5241,3879500,78394,861859,1994335
+all scored fires with this version,label,cloud: within 500 m,model_filtered,6,5,0.897,0.8797,0.8171,0.8993,0.9846,0.8276,189654.4,159421.2,-30233.2,-15.9412,3924138,61392,817221,2011337
+all scored fires with this version,label,cloud: within 500 m,dnbr_baseline,6,5,0.8706,0.8829,0.8698,0.9304,0.9366,0.9242,189654.4,187153.8,-2500.5,-1.3185,4382152,296694,359207,1776035
+all scored fires with this version,label,cloud: within 500 m,dnbr_reference,6,5,0.8716,0.8577,0.8604,0.925,0.9552,0.8966,189654.4,178028.9,-11625.5,-6.1298,4251277,199445,490082,1873284
+all scored fires with this version,label,cloud: beyond 500 m,model,6,6,0.8816,0.8751,0.8524,0.9203,0.963,0.8813,812816.9,743830.6,-68986.3,-8.4873,17907935,687830,2412487,12232145
+all scored fires with this version,label,cloud: beyond 500 m,model_filtered,6,6,0.8998,0.8949,0.8698,0.9304,0.9719,0.8923,812816.9,746236.3,-66580.6,-8.1913,18131426,524481,2188996,12395494
+all scored fires with this version,label,cloud: beyond 500 m,dnbr_baseline,6,6,0.8288,0.8446,0.8213,0.9019,0.8781,0.9269,812816.9,857975.4,45158.5,5.5558,18835700,2613684,1484722,10306291
+all scored fires with this version,label,cloud: beyond 500 m,dnbr_reference,6,6,0.8292,0.8247,0.8281,0.906,0.9125,0.8995,812816.9,801240.8,-11576.0,-1.4242,18278513,1752508,2041909,11167467
+all scored fires with this version,label,NDVI before: below 0.3,model,6,5,0.2305,0.1714,0.2903,0.45,0.532,0.3899,1174.0,860.3,-313.6,-26.7164,11442,10066,17907,136869
+all scored fires with this version,label,NDVI before: below 0.3,model_filtered,6,5,0.2678,0.2303,0.3505,0.5191,0.6638,0.4261,1174.0,753.6,-420.3,-35.8036,12507,6334,16842,140601
+all scored fires with this version,label,NDVI before: below 0.3,dnbr_baseline,6,5,0.182,0.1866,0.2751,0.4315,0.3994,0.4691,1174.0,1378.9,204.9,17.4554,13769,20703,15580,126232
+all scored fires with this version,label,NDVI before: below 0.3,dnbr_reference,6,5,0.2003,0.1712,0.2757,0.4322,0.4699,0.4001,1174.0,999.5,-174.5,-14.8625,11742,13245,17607,133690
+all scored fires with this version,label,NDVI before: 0.3 to 0.6,model,6,6,0.8113,0.7947,0.7801,0.8765,0.94,0.8209,126158.9,110179.2,-15979.7,-12.6663,2589238,165242,564734,5402020
+all scored fires with this version,label,NDVI before: 0.3 to 0.6,model_filtered,6,6,0.8383,0.8058,0.801,0.8895,0.9587,0.8296,126158.9,109177.0,-16981.9,-13.4607,2616572,112853,537400,5454409
+all scored fires with this version,label,NDVI before: 0.3 to 0.6,dnbr_baseline,6,6,0.6448,0.6809,0.6474,0.7859,0.7216,0.8628,126158.9,150840.7,24681.8,19.5641,2721320,1049697,432652,4517565
+all scored fires with this version,label,NDVI before: 0.3 to 0.6,dnbr_reference,6,6,0.7183,0.712,0.6983,0.8223,0.8073,0.838,126158.9,130962.1,4803.2,3.8073,2643014,631039,510958,4936223
+all scored fires with this version,label,NDVI before: 0.6 or more,model,6,6,0.9077,0.9289,0.8539,0.9212,0.9701,0.877,875138.4,791106.8,-84031.6,-9.6021,19186755,590916,2691705,8687591
+all scored fires with this version,label,NDVI before: 0.6 or more,model_filtered,6,6,0.9246,0.9476,0.8694,0.9301,0.9765,0.8879,875138.4,795726.8,-79411.6,-9.0742,19426485,466686,2451975,8811821
+all scored fires with this version,label,NDVI before: 0.6 or more,dnbr_baseline,6,6,0.8863,0.8933,0.8636,0.9268,0.9176,0.9362,875138.4,892909.6,17771.2,2.0307,20482763,1839978,1395697,7438529
+all scored fires with this version,label,NDVI before: 0.6 or more,dnbr_reference,6,6,0.8765,0.8816,0.8572,0.9231,0.9383,0.9084,875138.4,847308.1,-27830.3,-3.1801,19875034,1307669,2003426,7970838
+all scored fires with this version,label,severity: no data,model,6,6,0.8874,0.9321,0.9579,0.9785,1.0,0.9579,25125.8,24067.2,-1058.6,-4.2132,601680,0,26465,0
+all scored fires with this version,label,severity: no data,model_filtered,6,6,0.8939,0.9471,0.9608,0.98,1.0,0.9608,25125.8,24140.0,-985.8,-3.9235,603500,0,24645,0
+all scored fires with this version,label,severity: no data,dnbr_baseline,6,6,0.924,0.9389,0.9736,0.9866,1.0,0.9736,25125.8,24461.8,-664.0,-2.6427,611545,0,16600,0
+all scored fires with this version,label,severity: no data,dnbr_reference,6,6,0.8805,0.9226,0.9633,0.9813,1.0,0.9633,25125.8,24203.4,-922.4,-3.671,605086,0,23059,0
+all scored fires with this version,label,severity: non-woody,model,6,4,0.2496,0.2068,0.1781,0.3023,1.0,0.1781,29516.8,5256.6,-24260.2,-82.1913,131414,0,606506,0
+all scored fires with this version,label,severity: non-woody,model_filtered,6,4,0.2411,0.1909,0.1667,0.2858,1.0,0.1667,29516.8,4920.6,-24596.2,-83.3296,123014,0,614906,0
+all scored fires with this version,label,severity: non-woody,dnbr_baseline,6,4,0.5653,0.566,0.5196,0.6839,1.0,0.5196,29516.8,15337.4,-14179.4,-48.0385,383434,0,354486,0
+all scored fires with this version,label,severity: non-woody,dnbr_reference,6,4,0.4924,0.4952,0.4492,0.6199,1.0,0.4492,29516.8,13258.1,-16258.7,-55.0829,331452,0,406468,0
+all scored fires with this version,label,severity: unburnt,model,6,4,0.26,0.1701,0.2955,0.4562,1.0,0.2955,70925.0,20961.4,-49963.6,-70.4457,524035,0,1249090,0
+all scored fires with this version,label,severity: unburnt,model_filtered,6,4,0.3143,0.2384,0.3355,0.5024,1.0,0.3355,70925.0,23796.3,-47128.7,-66.4486,594908,0,1178217,0
+all scored fires with this version,label,severity: unburnt,dnbr_baseline,6,4,0.3892,0.3515,0.3832,0.5541,1.0,0.3832,70925.0,27182.0,-43743.0,-61.675,679550,0,1093575,0
+all scored fires with this version,label,severity: unburnt,dnbr_reference,6,4,0.2768,0.2328,0.2818,0.4397,1.0,0.2818,70925.0,19985.6,-50939.4,-71.8215,499640,0,1273485,0
+all scored fires with this version,label,severity: low canopy scorch,model,6,4,0.8927,0.9351,0.8304,0.9073,1.0,0.8304,301814.0,250626.2,-51187.8,-16.96,6265656,0,1279695,0
+all scored fires with this version,label,severity: low canopy scorch,model_filtered,6,4,0.9131,0.9548,0.8552,0.9219,1.0,0.8552,301814.0,258109.4,-43704.7,-14.4807,6452734,0,1092617,0
+all scored fires with this version,label,severity: low canopy scorch,dnbr_baseline,6,4,0.9661,0.9763,0.95,0.9744,1.0,0.95,301814.0,286735.4,-15078.6,-4.996,7168385,0,376966,0
+all scored fires with this version,label,severity: low canopy scorch,dnbr_reference,6,4,0.9251,0.9467,0.8909,0.9423,1.0,0.8909,301814.0,268875.1,-32939.0,-10.9137,6721877,0,823474,0
+all scored fires with this version,label,severity: medium canopy scorch,model,6,4,0.9848,0.9975,0.9614,0.9803,1.0,0.9614,101691.4,97765.9,-3925.5,-3.8602,2444147,0,98137,0
+all scored fires with this version,label,severity: medium canopy scorch,model_filtered,6,4,0.9869,0.9977,0.9669,0.9832,1.0,0.9669,101691.4,98328.8,-3362.5,-3.3066,2458221,0,84063,0
+all scored fires with this version,label,severity: medium canopy scorch,dnbr_baseline,6,4,0.9996,0.9998,0.9992,0.9996,1.0,0.9992,101691.4,101612.3,-79.1,-0.0778,2540307,0,1977,0
+all scored fires with this version,label,severity: medium canopy scorch,dnbr_reference,6,4,0.9991,0.9996,0.9981,0.999,1.0,0.9981,101691.4,101493.3,-198.0,-0.1947,2537333,0,4951,0
+all scored fires with this version,label,severity: high canopy scorch,model,6,4,0.9992,0.9999,0.9984,0.9992,1.0,0.9984,340910.2,340356.6,-553.6,-0.1624,8508915,0,13840,0
+all scored fires with this version,label,severity: high canopy scorch,model_filtered,6,4,0.9994,0.9999,0.9987,0.9993,1.0,0.9987,340910.2,340458.6,-451.6,-0.1325,8511464,0,11291,0
+all scored fires with this version,label,severity: high canopy scorch,dnbr_baseline,6,4,1.0,1.0,1.0,1.0,1.0,1.0,340910.2,340900.2,-10.0,-0.0029,8522505,0,250,0
+all scored fires with this version,label,severity: high canopy scorch,dnbr_reference,6,4,1.0,1.0,1.0,1.0,1.0,1.0,340910.2,340893.8,-16.4,-0.0048,8522345,0,410,0
+all scored fires with this version,label,severity: canopy burnt,model,6,4,0.9999,1.0,0.9998,0.9999,1.0,0.9998,132488.0,132463.5,-24.5,-0.0185,3311588,0,613,0
+all scored fires with this version,label,severity: canopy burnt,model_filtered,6,4,0.9999,1.0,0.9999,0.9999,1.0,0.9999,132488.0,132468.9,-19.1,-0.0144,3311723,0,478,0
+all scored fires with this version,label,severity: canopy burnt,dnbr_baseline,6,4,1.0,1.0,1.0,1.0,1.0,1.0,132488.0,132485.0,-3.0,-0.0023,3312126,0,75,0
+all scored fires with this version,label,severity: canopy burnt,dnbr_reference,6,4,1.0,1.0,1.0,1.0,1.0,1.0,132488.0,132482.3,-5.8,-0.0043,3312057,0,144,0
+all scored fires with this version,label,"public, burncube_data",model,6,6,0.9124,0.9198,0.8728,0.9321,0.9752,0.8926,939585.9,859969.4,-79616.6,-8.4736,20966086,533148,2523562,9520342
+all scored fires with this version,label,"public, burncube_data",model_filtered,6,6,0.9293,0.9454,0.8881,0.9408,0.9806,0.904,939585.9,866245.6,-73340.4,-7.8056,21235577,420562,2254071,9632928
+all scored fires with this version,label,"public, burncube_data",dnbr_baseline,6,6,0.8961,0.8909,0.8924,0.9431,0.9468,0.9395,939585.9,932419.9,-7166.0,-0.7627,22069259,1241238,1420389,8812252
+all scored fires with this version,label,"public, burncube_data",dnbr_reference,6,6,0.8914,0.9035,0.8911,0.9424,0.9732,0.9135,939585.9,881909.0,-57676.9,-6.1385,21457549,590176,2032099,9463314
+all scored fires with this version,label,"private, burncube_data",model,6,5,0.4202,0.524,0.455,0.6254,0.779,0.5224,62885.3,42177.0,-20708.3,-32.9303,821349,233076,750784,4706138
+all scored fires with this version,label,"private, burncube_data",model_filtered,6,5,0.4387,0.5208,0.472,0.6413,0.8322,0.5216,62885.3,39411.9,-23473.4,-37.3273,819987,165311,752146,4773903
+all scored fires with this version,label,"private, burncube_data",dnbr_baseline,6,5,0.2829,0.2497,0.3544,0.5233,0.4076,0.7306,62885.3,112709.3,49824.0,79.2299,1148593,1669140,423540,3270074
+all scored fires with this version,label,"private, burncube_data",dnbr_reference,6,5,0.298,0.2575,0.3655,0.5353,0.4405,0.682,62885.3,97360.7,34475.4,54.8227,1072241,1361777,499892,3577437
+all scored fires with this version,burncube,burncube_data,model,6,6,0.6466,0.6528,0.7164,0.8348,0.9843,0.7247,1225304.2,902146.4,-323157.8,-26.3737,22199528,354131,8433076,9067750
+all scored fires with this version,burncube,burncube_data,model_filtered,6,6,0.6517,0.6555,0.7244,0.8402,0.9884,0.7306,1225304.2,905657.5,-319646.7,-26.0871,22379629,261808,8252975,9160073
+all scored fires with this version,burncube,burncube_data,dnbr_baseline,6,6,0.6471,0.6222,0.7329,0.8458,0.9188,0.7837,1225304.2,1045129.2,-180175.0,-14.7045,24005419,2122811,6627185,7299070
+all scored fires with this version,burncube_severe,burncube_data,model,6,6,0.8286,0.8332,0.8302,0.9072,0.9625,0.858,1011999.8,902146.4,-109853.5,-10.8551,21706969,846690,3593027,13907799
+all scored fires with this version,burncube_severe,burncube_data,model_filtered,6,6,0.8364,0.8459,0.8411,0.9137,0.9673,0.8657,1011999.8,905657.5,-106342.4,-10.5081,21901447,739990,3398549,14014499
+all scored fires with this version,burncube_severe,burncube_data,dnbr_baseline,6,6,0.7825,0.8023,0.8015,0.8898,0.8757,0.9044,1011999.8,1045129.2,33129.4,3.2737,22880155,3248075,2419841,11506414

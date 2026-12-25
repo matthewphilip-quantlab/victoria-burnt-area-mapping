@@ -1,0 +1,15 @@
+$ python scripts/run_phase_08.py --step score --final-run
+start 2026-12-25T08:46:31Z at commit 8a408c29d9f7e2ca9bc02175791c4e78733e1c27
+counted 2020-W202034022: 0 s
+counted 2020-W202036026: 35 s
+counted 2020-W202041035: 149 s
+counted 2020-W202041060: 23 s
+counted 2020-W202041066: 2 s
+counted 2020-W202034022: 0 s
+counted 2020-W202036026: 5 s
+counted 2020-W202041035: 19 s
+counted 2020-W202041060: 3 s
+counted 2020-W202041066: 0 s
+counted 2020-W202045016-C13: 215 s
+Wrote reports/metrics/phase_08.json
+end 2026-12-25T08:55:07Z, exit code 0

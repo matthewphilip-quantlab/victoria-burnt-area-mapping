@@ -1,0 +1,1001 @@
+fire_id,scope,reference,subset,method,tp,fp,fn,tn
+2020-W202034022,grid,label,all,model,11999,249,713,11604
+2020-W202034022,own,label,all,model,11999,249,713,11604
+2020-W202034022,grid,label,all,model_filtered,12250,66,462,11787
+2020-W202034022,own,label,all,model_filtered,12250,66,462,11787
+2020-W202034022,grid,label,all,dnbr_baseline,11346,150,1366,11703
+2020-W202034022,own,label,all,dnbr_baseline,11346,150,1366,11703
+2020-W202034022,grid,label,all,dnbr_reference,10092,82,2620,11771
+2020-W202034022,own,label,all,dnbr_reference,10092,82,2620,11771
+2020-W202034022,grid,label,burncube_data,model,11999,249,713,11604
+2020-W202034022,own,label,burncube_data,model,11999,249,713,11604
+2020-W202034022,grid,label,burncube_data,model_filtered,12250,66,462,11787
+2020-W202034022,own,label,burncube_data,model_filtered,12250,66,462,11787
+2020-W202034022,grid,label,burncube_data,dnbr_baseline,11346,150,1366,11703
+2020-W202034022,own,label,burncube_data,dnbr_baseline,11346,150,1366,11703
+2020-W202034022,grid,label,burncube_data,dnbr_reference,10092,82,2620,11771
+2020-W202034022,own,label,burncube_data,dnbr_reference,10092,82,2620,11771
+2020-W202034022,grid,label,burncube_data,burncube,12672,8596,40,3257
+2020-W202034022,own,label,burncube_data,burncube,12672,8596,40,3257
+2020-W202034022,grid,label,burncube_data,burncube_severe,11365,951,1347,10902
+2020-W202034022,own,label,burncube_data,burncube_severe,11365,951,1347,10902
+2020-W202034022,grid,label,public,model,11999,244,713,9637
+2020-W202034022,own,label,public,model,11999,244,713,9637
+2020-W202034022,grid,label,public,model_filtered,12250,66,462,9815
+2020-W202034022,own,label,public,model_filtered,12250,66,462,9815
+2020-W202034022,grid,label,public,dnbr_baseline,11346,59,1366,9822
+2020-W202034022,own,label,public,dnbr_baseline,11346,59,1366,9822
+2020-W202034022,grid,label,public,dnbr_reference,10092,35,2620,9846
+2020-W202034022,own,label,public,dnbr_reference,10092,35,2620,9846
+2020-W202034022,grid,label,"public, burncube_data",burncube,12672,6926,40,2955
+2020-W202034022,own,label,"public, burncube_data",burncube,12672,6926,40,2955
+2020-W202034022,grid,label,"public, burncube_data",burncube_severe,11365,697,1347,9184
+2020-W202034022,own,label,"public, burncube_data",burncube_severe,11365,697,1347,9184
+2020-W202034022,grid,label,private,model,0,5,0,1967
+2020-W202034022,own,label,private,model,0,5,0,1967
+2020-W202034022,grid,label,private,model_filtered,0,0,0,1972
+2020-W202034022,own,label,private,model_filtered,0,0,0,1972
+2020-W202034022,grid,label,private,dnbr_baseline,0,91,0,1881
+2020-W202034022,own,label,private,dnbr_baseline,0,91,0,1881
+2020-W202034022,grid,label,private,dnbr_reference,0,47,0,1925
+2020-W202034022,own,label,private,dnbr_reference,0,47,0,1925
+2020-W202034022,grid,label,"private, burncube_data",burncube,0,1670,0,302
+2020-W202034022,own,label,"private, burncube_data",burncube,0,1670,0,302
+2020-W202034022,grid,label,"private, burncube_data",burncube_severe,0,254,0,1718
+2020-W202034022,own,label,"private, burncube_data",burncube_severe,0,254,0,1718
+2020-W202034022,grid,label,label edge: 40 to 100 m,model,1915,40,464,1983
+2020-W202034022,own,label,label edge: 40 to 100 m,model,1915,40,464,1983
+2020-W202034022,grid,label,label edge: 40 to 100 m,model_filtered,2006,17,373,2006
+2020-W202034022,own,label,label edge: 40 to 100 m,model_filtered,2006,17,373,2006
+2020-W202034022,grid,label,label edge: 40 to 100 m,dnbr_baseline,1802,46,577,1977
+2020-W202034022,own,label,label edge: 40 to 100 m,dnbr_baseline,1802,46,577,1977
+2020-W202034022,grid,label,label edge: 40 to 100 m,dnbr_reference,1542,31,837,1992
+2020-W202034022,own,label,label edge: 40 to 100 m,dnbr_reference,1542,31,837,1992
+2020-W202034022,grid,label,label edge: 100 to 500 m,model,9393,131,226,7002
+2020-W202034022,own,label,label edge: 100 to 500 m,model,9393,131,226,7002
+2020-W202034022,grid,label,label edge: 100 to 500 m,model_filtered,9531,16,88,7117
+2020-W202034022,own,label,label edge: 100 to 500 m,model_filtered,9531,16,88,7117
+2020-W202034022,grid,label,label edge: 100 to 500 m,dnbr_baseline,8889,86,730,7047
+2020-W202034022,own,label,label edge: 100 to 500 m,dnbr_baseline,8889,86,730,7047
+2020-W202034022,grid,label,label edge: 100 to 500 m,dnbr_reference,7954,43,1665,7090
+2020-W202034022,own,label,label edge: 100 to 500 m,dnbr_reference,7954,43,1665,7090
+2020-W202034022,grid,label,label edge: 500 m or more,model,691,78,23,2619
+2020-W202034022,own,label,label edge: 500 m or more,model,691,78,23,2619
+2020-W202034022,grid,label,label edge: 500 m or more,model_filtered,713,33,1,2664
+2020-W202034022,own,label,label edge: 500 m or more,model_filtered,713,33,1,2664
+2020-W202034022,grid,label,label edge: 500 m or more,dnbr_baseline,655,18,59,2679
+2020-W202034022,own,label,label edge: 500 m or more,dnbr_baseline,655,18,59,2679
+2020-W202034022,grid,label,label edge: 500 m or more,dnbr_reference,596,8,118,2689
+2020-W202034022,own,label,label edge: 500 m or more,dnbr_reference,596,8,118,2689
+2020-W202034022,grid,label,cloud: within 500 m,model,2122,6,48,967
+2020-W202034022,own,label,cloud: within 500 m,model,2122,6,48,967
+2020-W202034022,grid,label,cloud: within 500 m,model_filtered,2155,0,15,973
+2020-W202034022,own,label,cloud: within 500 m,model_filtered,2155,0,15,973
+2020-W202034022,grid,label,cloud: within 500 m,dnbr_baseline,2030,103,140,870
+2020-W202034022,own,label,cloud: within 500 m,dnbr_baseline,2030,103,140,870
+2020-W202034022,grid,label,cloud: within 500 m,dnbr_reference,1921,61,249,912
+2020-W202034022,own,label,cloud: within 500 m,dnbr_reference,1921,61,249,912
+2020-W202034022,grid,label,cloud: beyond 500 m,model,9877,243,665,10637
+2020-W202034022,own,label,cloud: beyond 500 m,model,9877,243,665,10637
+2020-W202034022,grid,label,cloud: beyond 500 m,model_filtered,10095,66,447,10814
+2020-W202034022,own,label,cloud: beyond 500 m,model_filtered,10095,66,447,10814
+2020-W202034022,grid,label,cloud: beyond 500 m,dnbr_baseline,9316,47,1226,10833
+2020-W202034022,own,label,cloud: beyond 500 m,dnbr_baseline,9316,47,1226,10833
+2020-W202034022,grid,label,cloud: beyond 500 m,dnbr_reference,8171,21,2371,10859
+2020-W202034022,own,label,cloud: beyond 500 m,dnbr_reference,8171,21,2371,10859
+2020-W202034022,grid,label,NDVI before: below 0.3,model,0,0,0,0
+2020-W202034022,own,label,NDVI before: below 0.3,model,0,0,0,0
+2020-W202034022,grid,label,NDVI before: below 0.3,model_filtered,0,0,0,0
+2020-W202034022,own,label,NDVI before: below 0.3,model_filtered,0,0,0,0
+2020-W202034022,grid,label,NDVI before: below 0.3,dnbr_baseline,0,0,0,0
+2020-W202034022,own,label,NDVI before: below 0.3,dnbr_baseline,0,0,0,0
+2020-W202034022,grid,label,NDVI before: below 0.3,dnbr_reference,0,0,0,0
+2020-W202034022,own,label,NDVI before: below 0.3,dnbr_reference,0,0,0,0
+2020-W202034022,grid,label,NDVI before: 0.3 to 0.6,model,13,0,1,216
+2020-W202034022,own,label,NDVI before: 0.3 to 0.6,model,13,0,1,216
+2020-W202034022,grid,label,NDVI before: 0.3 to 0.6,model_filtered,14,0,0,216
+2020-W202034022,own,label,NDVI before: 0.3 to 0.6,model_filtered,14,0,0,216
+2020-W202034022,grid,label,NDVI before: 0.3 to 0.6,dnbr_baseline,12,11,2,205
+2020-W202034022,own,label,NDVI before: 0.3 to 0.6,dnbr_baseline,12,11,2,205
+2020-W202034022,grid,label,NDVI before: 0.3 to 0.6,dnbr_reference,12,3,2,213
+2020-W202034022,own,label,NDVI before: 0.3 to 0.6,dnbr_reference,12,3,2,213
+2020-W202034022,grid,label,NDVI before: 0.6 or more,model,11986,249,712,11388
+2020-W202034022,own,label,NDVI before: 0.6 or more,model,11986,249,712,11388
+2020-W202034022,grid,label,NDVI before: 0.6 or more,model_filtered,12236,66,462,11571
+2020-W202034022,own,label,NDVI before: 0.6 or more,model_filtered,12236,66,462,11571
+2020-W202034022,grid,label,NDVI before: 0.6 or more,dnbr_baseline,11334,139,1364,11498
+2020-W202034022,own,label,NDVI before: 0.6 or more,dnbr_baseline,11334,139,1364,11498
+2020-W202034022,grid,label,NDVI before: 0.6 or more,dnbr_reference,10080,79,2618,11558
+2020-W202034022,own,label,NDVI before: 0.6 or more,dnbr_reference,10080,79,2618,11558
+2020-W202034022,grid,label,severity: no data,model,11999,0,713,0
+2020-W202034022,own,label,severity: no data,model,11999,0,713,0
+2020-W202034022,grid,label,severity: no data,model_filtered,12250,0,462,0
+2020-W202034022,own,label,severity: no data,model_filtered,12250,0,462,0
+2020-W202034022,grid,label,severity: no data,dnbr_baseline,11346,0,1366,0
+2020-W202034022,own,label,severity: no data,dnbr_baseline,11346,0,1366,0
+2020-W202034022,grid,label,severity: no data,dnbr_reference,10092,0,2620,0
+2020-W202034022,own,label,severity: no data,dnbr_reference,10092,0,2620,0
+2020-W202034022,grid,label,severity: non-woody,model,0,0,0,0
+2020-W202034022,own,label,severity: non-woody,model,0,0,0,0
+2020-W202034022,grid,label,severity: non-woody,model_filtered,0,0,0,0
+2020-W202034022,own,label,severity: non-woody,model_filtered,0,0,0,0
+2020-W202034022,grid,label,severity: non-woody,dnbr_baseline,0,0,0,0
+2020-W202034022,own,label,severity: non-woody,dnbr_baseline,0,0,0,0
+2020-W202034022,grid,label,severity: non-woody,dnbr_reference,0,0,0,0
+2020-W202034022,own,label,severity: non-woody,dnbr_reference,0,0,0,0
+2020-W202034022,grid,label,severity: unburnt,model,0,0,0,0
+2020-W202034022,own,label,severity: unburnt,model,0,0,0,0
+2020-W202034022,grid,label,severity: unburnt,model_filtered,0,0,0,0
+2020-W202034022,own,label,severity: unburnt,model_filtered,0,0,0,0
+2020-W202034022,grid,label,severity: unburnt,dnbr_baseline,0,0,0,0
+2020-W202034022,own,label,severity: unburnt,dnbr_baseline,0,0,0,0
+2020-W202034022,grid,label,severity: unburnt,dnbr_reference,0,0,0,0
+2020-W202034022,own,label,severity: unburnt,dnbr_reference,0,0,0,0
+2020-W202034022,grid,label,severity: low canopy scorch,model,0,0,0,0
+2020-W202034022,own,label,severity: low canopy scorch,model,0,0,0,0
+2020-W202034022,grid,label,severity: low canopy scorch,model_filtered,0,0,0,0
+2020-W202034022,own,label,severity: low canopy scorch,model_filtered,0,0,0,0
+2020-W202034022,grid,label,severity: low canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202034022,own,label,severity: low canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202034022,grid,label,severity: low canopy scorch,dnbr_reference,0,0,0,0
+2020-W202034022,own,label,severity: low canopy scorch,dnbr_reference,0,0,0,0
+2020-W202034022,grid,label,severity: medium canopy scorch,model,0,0,0,0
+2020-W202034022,own,label,severity: medium canopy scorch,model,0,0,0,0
+2020-W202034022,grid,label,severity: medium canopy scorch,model_filtered,0,0,0,0
+2020-W202034022,own,label,severity: medium canopy scorch,model_filtered,0,0,0,0
+2020-W202034022,grid,label,severity: medium canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202034022,own,label,severity: medium canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202034022,grid,label,severity: medium canopy scorch,dnbr_reference,0,0,0,0
+2020-W202034022,own,label,severity: medium canopy scorch,dnbr_reference,0,0,0,0
+2020-W202034022,grid,label,severity: high canopy scorch,model,0,0,0,0
+2020-W202034022,own,label,severity: high canopy scorch,model,0,0,0,0
+2020-W202034022,grid,label,severity: high canopy scorch,model_filtered,0,0,0,0
+2020-W202034022,own,label,severity: high canopy scorch,model_filtered,0,0,0,0
+2020-W202034022,grid,label,severity: high canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202034022,own,label,severity: high canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202034022,grid,label,severity: high canopy scorch,dnbr_reference,0,0,0,0
+2020-W202034022,own,label,severity: high canopy scorch,dnbr_reference,0,0,0,0
+2020-W202034022,grid,label,severity: canopy burnt,model,0,0,0,0
+2020-W202034022,own,label,severity: canopy burnt,model,0,0,0,0
+2020-W202034022,grid,label,severity: canopy burnt,model_filtered,0,0,0,0
+2020-W202034022,own,label,severity: canopy burnt,model_filtered,0,0,0,0
+2020-W202034022,grid,label,severity: canopy burnt,dnbr_baseline,0,0,0,0
+2020-W202034022,own,label,severity: canopy burnt,dnbr_baseline,0,0,0,0
+2020-W202034022,grid,label,severity: canopy burnt,dnbr_reference,0,0,0,0
+2020-W202034022,own,label,severity: canopy burnt,dnbr_reference,0,0,0,0
+2020-W202034022,grid,label,severity: outside the map,model,0,0,0,0
+2020-W202034022,own,label,severity: outside the map,model,0,0,0,0
+2020-W202034022,grid,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202034022,own,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202034022,grid,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202034022,own,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202034022,grid,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202034022,own,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202034022,grid,label,"public, burncube_data",model,11999,244,713,9637
+2020-W202034022,own,label,"public, burncube_data",model,11999,244,713,9637
+2020-W202034022,grid,label,"public, burncube_data",model_filtered,12250,66,462,9815
+2020-W202034022,own,label,"public, burncube_data",model_filtered,12250,66,462,9815
+2020-W202034022,grid,label,"public, burncube_data",dnbr_baseline,11346,59,1366,9822
+2020-W202034022,own,label,"public, burncube_data",dnbr_baseline,11346,59,1366,9822
+2020-W202034022,grid,label,"public, burncube_data",dnbr_reference,10092,35,2620,9846
+2020-W202034022,own,label,"public, burncube_data",dnbr_reference,10092,35,2620,9846
+2020-W202034022,grid,label,"private, burncube_data",model,0,5,0,1967
+2020-W202034022,own,label,"private, burncube_data",model,0,5,0,1967
+2020-W202034022,grid,label,"private, burncube_data",model_filtered,0,0,0,1972
+2020-W202034022,own,label,"private, burncube_data",model_filtered,0,0,0,1972
+2020-W202034022,grid,label,"private, burncube_data",dnbr_baseline,0,91,0,1881
+2020-W202034022,own,label,"private, burncube_data",dnbr_baseline,0,91,0,1881
+2020-W202034022,grid,label,"private, burncube_data",dnbr_reference,0,47,0,1925
+2020-W202034022,own,label,"private, burncube_data",dnbr_reference,0,47,0,1925
+2020-W202034022,grid,burncube,burncube_data,model,12215,33,9053,3264
+2020-W202034022,own,burncube,burncube_data,model,12215,33,9053,3264
+2020-W202034022,grid,burncube,burncube_data,model_filtered,12296,20,8972,3277
+2020-W202034022,own,burncube,burncube_data,model_filtered,12296,20,8972,3277
+2020-W202034022,grid,burncube,burncube_data,dnbr_baseline,11484,12,9784,3285
+2020-W202034022,own,burncube,burncube_data,dnbr_baseline,11484,12,9784,3285
+2020-W202034022,grid,burncube_severe,burncube_data,model,11160,1088,1156,11161
+2020-W202034022,own,burncube_severe,burncube_data,model,11160,1088,1156,11161
+2020-W202034022,grid,burncube_severe,burncube_data,model_filtered,11292,1024,1024,11225
+2020-W202034022,own,burncube_severe,burncube_data,model_filtered,11292,1024,1024,11225
+2020-W202034022,grid,burncube_severe,burncube_data,dnbr_baseline,10720,776,1596,11473
+2020-W202034022,own,burncube_severe,burncube_data,dnbr_baseline,10720,776,1596,11473
+2020-W202036026,grid,label,all,model,2555907,20962,127901,1633711
+2020-W202036026,own,label,all,model,2555907,20962,127901,1633711
+2020-W202036026,grid,label,all,model_filtered,2580317,16104,103491,1638569
+2020-W202036026,own,label,all,model_filtered,2580317,16104,103491,1638569
+2020-W202036026,grid,label,all,dnbr_baseline,2620935,332528,62873,1322145
+2020-W202036026,own,label,all,dnbr_baseline,2620935,332528,62873,1322145
+2020-W202036026,grid,label,all,dnbr_reference,2590280,126847,93528,1527826
+2020-W202036026,own,label,all,dnbr_reference,2590280,126847,93528,1527826
+2020-W202036026,grid,label,burncube_data,model,2555907,20962,127901,1633711
+2020-W202036026,own,label,burncube_data,model,2555907,20962,127901,1633711
+2020-W202036026,grid,label,burncube_data,model_filtered,2580317,16104,103491,1638569
+2020-W202036026,own,label,burncube_data,model_filtered,2580317,16104,103491,1638569
+2020-W202036026,grid,label,burncube_data,dnbr_baseline,2620935,332528,62873,1322145
+2020-W202036026,own,label,burncube_data,dnbr_baseline,2620935,332528,62873,1322145
+2020-W202036026,grid,label,burncube_data,dnbr_reference,2590280,126847,93528,1527826
+2020-W202036026,own,label,burncube_data,dnbr_reference,2590280,126847,93528,1527826
+2020-W202036026,grid,label,burncube_data,burncube,2667835,1001643,15973,653030
+2020-W202036026,own,label,burncube_data,burncube,2667835,1001643,15973,653030
+2020-W202036026,grid,label,burncube_data,burncube_severe,2562793,207541,121015,1447132
+2020-W202036026,own,label,burncube_data,burncube_severe,2562793,207541,121015,1447132
+2020-W202036026,grid,label,public,model,2536916,19619,117302,1435244
+2020-W202036026,own,label,public,model,2536916,19619,117302,1435244
+2020-W202036026,grid,label,public,model_filtered,2561171,15452,93047,1439411
+2020-W202036026,own,label,public,model_filtered,2561171,15452,93047,1439411
+2020-W202036026,grid,label,public,dnbr_baseline,2596293,236338,57925,1218525
+2020-W202036026,own,label,public,dnbr_baseline,2596293,236338,57925,1218525
+2020-W202036026,grid,label,public,dnbr_reference,2567223,64627,86995,1390236
+2020-W202036026,own,label,public,dnbr_reference,2567223,64627,86995,1390236
+2020-W202036026,grid,label,"public, burncube_data",burncube,2641574,936769,12644,518094
+2020-W202036026,own,label,"public, burncube_data",burncube,2641574,936769,12644,518094
+2020-W202036026,grid,label,"public, burncube_data",burncube_severe,2544559,196264,109659,1258599
+2020-W202036026,own,label,"public, burncube_data",burncube_severe,2544559,196264,109659,1258599
+2020-W202036026,grid,label,private,model,18991,1343,10599,198467
+2020-W202036026,own,label,private,model,18991,1343,10599,198467
+2020-W202036026,grid,label,private,model_filtered,19146,652,10444,199158
+2020-W202036026,own,label,private,model_filtered,19146,652,10444,199158
+2020-W202036026,grid,label,private,dnbr_baseline,24642,96190,4948,103620
+2020-W202036026,own,label,private,dnbr_baseline,24642,96190,4948,103620
+2020-W202036026,grid,label,private,dnbr_reference,23057,62220,6533,137590
+2020-W202036026,own,label,private,dnbr_reference,23057,62220,6533,137590
+2020-W202036026,grid,label,"private, burncube_data",burncube,26261,64874,3329,134936
+2020-W202036026,own,label,"private, burncube_data",burncube,26261,64874,3329,134936
+2020-W202036026,grid,label,"private, burncube_data",burncube_severe,18234,11277,11356,188533
+2020-W202036026,own,label,"private, burncube_data",burncube_severe,18234,11277,11356,188533
+2020-W202036026,grid,label,label edge: 40 to 100 m,model,46650,5212,14947,41825
+2020-W202036026,own,label,label edge: 40 to 100 m,model,46650,5212,14947,41825
+2020-W202036026,grid,label,label edge: 40 to 100 m,model_filtered,48707,4679,12890,42358
+2020-W202036026,own,label,label edge: 40 to 100 m,model_filtered,48707,4679,12890,42358
+2020-W202036026,grid,label,label edge: 40 to 100 m,dnbr_baseline,53285,12783,8312,34254
+2020-W202036026,own,label,label edge: 40 to 100 m,dnbr_baseline,53285,12783,8312,34254
+2020-W202036026,grid,label,label edge: 40 to 100 m,dnbr_reference,50067,7883,11530,39154
+2020-W202036026,own,label,label edge: 40 to 100 m,dnbr_reference,50067,7883,11530,39154
+2020-W202036026,grid,label,label edge: 100 to 500 m,model,306000,8935,43922,216106
+2020-W202036026,own,label,label edge: 100 to 500 m,model,306000,8935,43922,216106
+2020-W202036026,grid,label,label edge: 100 to 500 m,model_filtered,312217,8345,37705,216696
+2020-W202036026,own,label,label edge: 100 to 500 m,model_filtered,312217,8345,37705,216696
+2020-W202036026,grid,label,label edge: 100 to 500 m,dnbr_baseline,328213,34900,21709,190141
+2020-W202036026,own,label,label edge: 100 to 500 m,dnbr_baseline,328213,34900,21709,190141
+2020-W202036026,grid,label,label edge: 100 to 500 m,dnbr_reference,318243,17740,31679,207301
+2020-W202036026,own,label,label edge: 100 to 500 m,dnbr_reference,318243,17740,31679,207301
+2020-W202036026,grid,label,label edge: 500 m or more,model,2203257,6815,69032,1375780
+2020-W202036026,own,label,label edge: 500 m or more,model,2203257,6815,69032,1375780
+2020-W202036026,grid,label,label edge: 500 m or more,model_filtered,2219393,3080,52896,1379515
+2020-W202036026,own,label,label edge: 500 m or more,model_filtered,2219393,3080,52896,1379515
+2020-W202036026,grid,label,label edge: 500 m or more,dnbr_baseline,2239437,284845,32852,1097750
+2020-W202036026,own,label,label edge: 500 m or more,dnbr_baseline,2239437,284845,32852,1097750
+2020-W202036026,grid,label,label edge: 500 m or more,dnbr_reference,2221970,101224,50319,1281371
+2020-W202036026,own,label,label edge: 500 m or more,dnbr_reference,2221970,101224,50319,1281371
+2020-W202036026,grid,label,cloud: within 500 m,model,327876,1433,14885,112292
+2020-W202036026,own,label,cloud: within 500 m,model,327876,1433,14885,112292
+2020-W202036026,grid,label,cloud: within 500 m,model_filtered,330531,761,12230,112964
+2020-W202036026,own,label,cloud: within 500 m,model_filtered,330531,761,12230,112964
+2020-W202036026,grid,label,cloud: within 500 m,dnbr_baseline,333952,17584,8809,96141
+2020-W202036026,own,label,cloud: within 500 m,dnbr_baseline,333952,17584,8809,96141
+2020-W202036026,grid,label,cloud: within 500 m,dnbr_reference,330623,6969,12138,106756
+2020-W202036026,own,label,cloud: within 500 m,dnbr_reference,330623,6969,12138,106756
+2020-W202036026,grid,label,cloud: beyond 500 m,model,2228031,19529,113016,1521419
+2020-W202036026,own,label,cloud: beyond 500 m,model,2228031,19529,113016,1521419
+2020-W202036026,grid,label,cloud: beyond 500 m,model_filtered,2249786,15343,91261,1525605
+2020-W202036026,own,label,cloud: beyond 500 m,model_filtered,2249786,15343,91261,1525605
+2020-W202036026,grid,label,cloud: beyond 500 m,dnbr_baseline,2286983,314944,54064,1226004
+2020-W202036026,own,label,cloud: beyond 500 m,dnbr_baseline,2286983,314944,54064,1226004
+2020-W202036026,grid,label,cloud: beyond 500 m,dnbr_reference,2259657,119878,81390,1421070
+2020-W202036026,own,label,cloud: beyond 500 m,dnbr_reference,2259657,119878,81390,1421070
+2020-W202036026,grid,label,NDVI before: below 0.3,model,101,38,88,1097
+2020-W202036026,own,label,NDVI before: below 0.3,model,101,38,88,1097
+2020-W202036026,grid,label,NDVI before: below 0.3,model_filtered,96,0,93,1135
+2020-W202036026,own,label,NDVI before: below 0.3,model_filtered,96,0,93,1135
+2020-W202036026,grid,label,NDVI before: below 0.3,dnbr_baseline,148,602,41,533
+2020-W202036026,own,label,NDVI before: below 0.3,dnbr_baseline,148,602,41,533
+2020-W202036026,grid,label,NDVI before: below 0.3,dnbr_reference,133,220,56,915
+2020-W202036026,own,label,NDVI before: below 0.3,dnbr_reference,133,220,56,915
+2020-W202036026,grid,label,NDVI before: 0.3 to 0.6,model,814745,5322,52125,910637
+2020-W202036026,own,label,NDVI before: 0.3 to 0.6,model,814745,5322,52125,910637
+2020-W202036026,grid,label,NDVI before: 0.3 to 0.6,model_filtered,823093,2341,43777,913618
+2020-W202036026,own,label,NDVI before: 0.3 to 0.6,model_filtered,823093,2341,43777,913618
+2020-W202036026,grid,label,NDVI before: 0.3 to 0.6,dnbr_baseline,844248,273392,22622,642567
+2020-W202036026,own,label,NDVI before: 0.3 to 0.6,dnbr_baseline,844248,273392,22622,642567
+2020-W202036026,grid,label,NDVI before: 0.3 to 0.6,dnbr_reference,834001,97281,32869,818678
+2020-W202036026,own,label,NDVI before: 0.3 to 0.6,dnbr_reference,834001,97281,32869,818678
+2020-W202036026,grid,label,NDVI before: 0.6 or more,model,1741061,15602,75688,721977
+2020-W202036026,own,label,NDVI before: 0.6 or more,model,1741061,15602,75688,721977
+2020-W202036026,grid,label,NDVI before: 0.6 or more,model_filtered,1757128,13763,59621,723816
+2020-W202036026,own,label,NDVI before: 0.6 or more,model_filtered,1757128,13763,59621,723816
+2020-W202036026,grid,label,NDVI before: 0.6 or more,dnbr_baseline,1776539,58534,40210,679045
+2020-W202036026,own,label,NDVI before: 0.6 or more,dnbr_baseline,1776539,58534,40210,679045
+2020-W202036026,grid,label,NDVI before: 0.6 or more,dnbr_reference,1756146,29346,60603,708233
+2020-W202036026,own,label,NDVI before: 0.6 or more,dnbr_reference,1756146,29346,60603,708233
+2020-W202036026,grid,label,severity: no data,model,1898,0,1391,0
+2020-W202036026,own,label,severity: no data,model,1898,0,1391,0
+2020-W202036026,grid,label,severity: no data,model_filtered,1907,0,1382,0
+2020-W202036026,own,label,severity: no data,model_filtered,1907,0,1382,0
+2020-W202036026,grid,label,severity: no data,dnbr_baseline,2594,0,695,0
+2020-W202036026,own,label,severity: no data,dnbr_baseline,2594,0,695,0
+2020-W202036026,grid,label,severity: no data,dnbr_reference,2183,0,1106,0
+2020-W202036026,own,label,severity: no data,dnbr_reference,2183,0,1106,0
+2020-W202036026,grid,label,severity: non-woody,model,7440,0,9202,0
+2020-W202036026,own,label,severity: non-woody,model,7440,0,9202,0
+2020-W202036026,grid,label,severity: non-woody,model_filtered,7513,0,9129,0
+2020-W202036026,own,label,severity: non-woody,model_filtered,7513,0,9129,0
+2020-W202036026,grid,label,severity: non-woody,dnbr_baseline,12283,0,4359,0
+2020-W202036026,own,label,severity: non-woody,dnbr_baseline,12283,0,4359,0
+2020-W202036026,grid,label,severity: non-woody,dnbr_reference,11063,0,5579,0
+2020-W202036026,own,label,severity: non-woody,dnbr_reference,11063,0,5579,0
+2020-W202036026,grid,label,severity: unburnt,model,18115,0,65603,0
+2020-W202036026,own,label,severity: unburnt,model,18115,0,65603,0
+2020-W202036026,grid,label,severity: unburnt,model_filtered,24408,0,59310,0
+2020-W202036026,own,label,severity: unburnt,model_filtered,24408,0,59310,0
+2020-W202036026,grid,label,severity: unburnt,dnbr_baseline,35872,0,47846,0
+2020-W202036026,own,label,severity: unburnt,dnbr_baseline,35872,0,47846,0
+2020-W202036026,grid,label,severity: unburnt,dnbr_reference,24363,0,59355,0
+2020-W202036026,own,label,severity: unburnt,dnbr_reference,24363,0,59355,0
+2020-W202036026,grid,label,severity: low canopy scorch,model,616447,0,51313,0
+2020-W202036026,own,label,severity: low canopy scorch,model,616447,0,51313,0
+2020-W202036026,grid,label,severity: low canopy scorch,model_filtered,634401,0,33359,0
+2020-W202036026,own,label,severity: low canopy scorch,model_filtered,634401,0,33359,0
+2020-W202036026,grid,label,severity: low canopy scorch,dnbr_baseline,657821,0,9939,0
+2020-W202036026,own,label,severity: low canopy scorch,dnbr_baseline,657821,0,9939,0
+2020-W202036026,grid,label,severity: low canopy scorch,dnbr_reference,640376,0,27384,0
+2020-W202036026,own,label,severity: low canopy scorch,dnbr_reference,640376,0,27384,0
+2020-W202036026,grid,label,severity: medium canopy scorch,model,344340,0,340,0
+2020-W202036026,own,label,severity: medium canopy scorch,model,344340,0,340,0
+2020-W202036026,grid,label,severity: medium canopy scorch,model_filtered,344394,0,286,0
+2020-W202036026,own,label,severity: medium canopy scorch,model_filtered,344394,0,286,0
+2020-W202036026,grid,label,severity: medium canopy scorch,dnbr_baseline,344659,0,21,0
+2020-W202036026,own,label,severity: medium canopy scorch,dnbr_baseline,344659,0,21,0
+2020-W202036026,grid,label,severity: medium canopy scorch,dnbr_reference,344592,0,88,0
+2020-W202036026,own,label,severity: medium canopy scorch,dnbr_reference,344592,0,88,0
+2020-W202036026,grid,label,severity: high canopy scorch,model,1076710,0,52,0
+2020-W202036026,own,label,severity: high canopy scorch,model,1076710,0,52,0
+2020-W202036026,grid,label,severity: high canopy scorch,model_filtered,1076737,0,25,0
+2020-W202036026,own,label,severity: high canopy scorch,model_filtered,1076737,0,25,0
+2020-W202036026,grid,label,severity: high canopy scorch,dnbr_baseline,1076749,0,13,0
+2020-W202036026,own,label,severity: high canopy scorch,dnbr_baseline,1076749,0,13,0
+2020-W202036026,grid,label,severity: high canopy scorch,dnbr_reference,1076746,0,16,0
+2020-W202036026,own,label,severity: high canopy scorch,dnbr_reference,1076746,0,16,0
+2020-W202036026,grid,label,severity: canopy burnt,model,490957,0,0,0
+2020-W202036026,own,label,severity: canopy burnt,model,490957,0,0,0
+2020-W202036026,grid,label,severity: canopy burnt,model_filtered,490957,0,0,0
+2020-W202036026,own,label,severity: canopy burnt,model_filtered,490957,0,0,0
+2020-W202036026,grid,label,severity: canopy burnt,dnbr_baseline,490957,0,0,0
+2020-W202036026,own,label,severity: canopy burnt,dnbr_baseline,490957,0,0,0
+2020-W202036026,grid,label,severity: canopy burnt,dnbr_reference,490957,0,0,0
+2020-W202036026,own,label,severity: canopy burnt,dnbr_reference,490957,0,0,0
+2020-W202036026,grid,label,severity: outside the map,model,0,0,0,0
+2020-W202036026,own,label,severity: outside the map,model,0,0,0,0
+2020-W202036026,grid,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202036026,own,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202036026,grid,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202036026,own,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202036026,grid,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202036026,own,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202036026,grid,label,"public, burncube_data",model,2536916,19619,117302,1435244
+2020-W202036026,own,label,"public, burncube_data",model,2536916,19619,117302,1435244
+2020-W202036026,grid,label,"public, burncube_data",model_filtered,2561171,15452,93047,1439411
+2020-W202036026,own,label,"public, burncube_data",model_filtered,2561171,15452,93047,1439411
+2020-W202036026,grid,label,"public, burncube_data",dnbr_baseline,2596293,236338,57925,1218525
+2020-W202036026,own,label,"public, burncube_data",dnbr_baseline,2596293,236338,57925,1218525
+2020-W202036026,grid,label,"public, burncube_data",dnbr_reference,2567223,64627,86995,1390236
+2020-W202036026,own,label,"public, burncube_data",dnbr_reference,2567223,64627,86995,1390236
+2020-W202036026,grid,label,"private, burncube_data",model,18991,1343,10599,198467
+2020-W202036026,own,label,"private, burncube_data",model,18991,1343,10599,198467
+2020-W202036026,grid,label,"private, burncube_data",model_filtered,19146,652,10444,199158
+2020-W202036026,own,label,"private, burncube_data",model_filtered,19146,652,10444,199158
+2020-W202036026,grid,label,"private, burncube_data",dnbr_baseline,24642,96190,4948,103620
+2020-W202036026,own,label,"private, burncube_data",dnbr_baseline,24642,96190,4948,103620
+2020-W202036026,grid,label,"private, burncube_data",dnbr_reference,23057,62220,6533,137590
+2020-W202036026,own,label,"private, burncube_data",dnbr_reference,23057,62220,6533,137590
+2020-W202036026,grid,burncube,burncube_data,model,2570993,5876,1098485,663127
+2020-W202036026,own,burncube,burncube_data,model,2570993,5876,1098485,663127
+2020-W202036026,grid,burncube,burncube_data,model_filtered,2591004,5417,1078474,663586
+2020-W202036026,own,burncube,burncube_data,model_filtered,2591004,5417,1078474,663586
+2020-W202036026,grid,burncube,burncube_data,dnbr_baseline,2802928,150535,866550,518468
+2020-W202036026,own,burncube,burncube_data,dnbr_baseline,2802928,150535,866550,518468
+2020-W202036026,grid,burncube_severe,burncube_data,model,2530631,46238,239703,1521909
+2020-W202036026,own,burncube_severe,burncube_data,model,2530631,46238,239703,1521909
+2020-W202036026,grid,burncube_severe,burncube_data,model_filtered,2543766,52655,226568,1515492
+2020-W202036026,own,burncube_severe,burncube_data,model_filtered,2543766,52655,226568,1515492
+2020-W202036026,grid,burncube_severe,burncube_data,dnbr_baseline,2614795,338668,155539,1229479
+2020-W202036026,own,burncube_severe,burncube_data,dnbr_baseline,2614795,338668,155539,1229479
+2020-W202041035,grid,label,all,model,6655562,537323,665113,7795788
+2020-W202041035,own,label,all,model,6655562,521352,665113,7530643
+2020-W202041035,grid,label,all,model_filtered,6704286,382424,616389,7950687
+2020-W202041035,own,label,all,model_filtered,6704286,372889,616389,7679106
+2020-W202041035,grid,label,all,dnbr_baseline,6880789,1902509,439886,6430602
+2020-W202041035,own,label,all,dnbr_baseline,6880789,1802363,439886,6249632
+2020-W202041035,grid,label,all,dnbr_reference,6726785,1307341,593890,7025770
+2020-W202041035,own,label,all,dnbr_reference,6726785,1236304,593890,6815691
+2020-W202041035,grid,label,burncube_data,model,6655562,537323,665113,7795788
+2020-W202041035,own,label,burncube_data,model,6655562,521352,665113,7530643
+2020-W202041035,grid,label,burncube_data,model_filtered,6704286,382424,616389,7950687
+2020-W202041035,own,label,burncube_data,model_filtered,6704286,372889,616389,7679106
+2020-W202041035,grid,label,burncube_data,dnbr_baseline,6880789,1902509,439886,6430602
+2020-W202041035,own,label,burncube_data,dnbr_baseline,6880789,1802363,439886,6249632
+2020-W202041035,grid,label,burncube_data,dnbr_reference,6726785,1307341,593890,7025770
+2020-W202041035,own,label,burncube_data,dnbr_reference,6726785,1236304,593890,6815691
+2020-W202041035,grid,label,burncube_data,burncube,7003676,3255918,316999,5077193
+2020-W202041035,own,label,burncube_data,burncube,7003676,3177991,316999,4874004
+2020-W202041035,grid,label,burncube_data,burncube_severe,6676183,1293298,644492,7039813
+2020-W202041035,own,label,burncube_data,burncube_severe,6676183,1282374,644492,6769621
+2020-W202041035,grid,label,public,model,6340558,339823,260962,4670523
+2020-W202041035,own,label,public,model,6340558,331025,260962,4522659
+2020-W202041035,grid,label,public,model_filtered,6393176,242351,208344,4767995
+2020-W202041035,own,label,public,model_filtered,6393176,237336,208344,4616348
+2020-W202041035,grid,label,public,dnbr_baseline,6400166,696507,201354,4313839
+2020-W202041035,own,label,public,dnbr_baseline,6400166,670032,201354,4183652
+2020-W202041035,grid,label,public,dnbr_reference,6282391,300615,319129,4709731
+2020-W202041035,own,label,public,dnbr_reference,6282391,289931,319129,4563753
+2020-W202041035,grid,label,"public, burncube_data",burncube,6553895,2930462,47625,2079884
+2020-W202041035,own,label,"public, burncube_data",burncube,6553895,2861284,47625,1992400
+2020-W202041035,grid,label,"public, burncube_data",burncube_severe,6391353,1213425,210167,3796921
+2020-W202041035,own,label,"public, burncube_data",burncube_severe,6391353,1204068,210167,3649616
+2020-W202041035,grid,label,private,model,315004,197500,404151,3125265
+2020-W202041035,own,label,private,model,315004,190327,404151,3007984
+2020-W202041035,grid,label,private,model_filtered,311110,140073,408045,3182692
+2020-W202041035,own,label,private,model_filtered,311110,135553,408045,3062758
+2020-W202041035,grid,label,private,dnbr_baseline,480623,1206002,238532,2116763
+2020-W202041035,own,label,private,dnbr_baseline,480623,1132331,238532,2065980
+2020-W202041035,grid,label,private,dnbr_reference,444394,1006726,274761,2316039
+2020-W202041035,own,label,private,dnbr_reference,444394,946373,274761,2251938
+2020-W202041035,grid,label,"private, burncube_data",burncube,449781,325456,269374,2997309
+2020-W202041035,own,label,"private, burncube_data",burncube,449781,316707,269374,2881604
+2020-W202041035,grid,label,"private, burncube_data",burncube_severe,284830,79873,434325,3242892
+2020-W202041035,own,label,"private, burncube_data",burncube_severe,284830,78306,434325,3120005
+2020-W202041035,grid,label,label edge: 40 to 100 m,model,140603,45999,65349,142314
+2020-W202041035,own,label,label edge: 40 to 100 m,model,140603,45999,65349,142314
+2020-W202041035,grid,label,label edge: 40 to 100 m,model_filtered,144803,42108,61149,146205
+2020-W202041035,own,label,label edge: 40 to 100 m,model_filtered,144803,42108,61149,146205
+2020-W202041035,grid,label,label edge: 40 to 100 m,dnbr_baseline,163001,78532,42951,109781
+2020-W202041035,own,label,label edge: 40 to 100 m,dnbr_baseline,163001,78532,42951,109781
+2020-W202041035,grid,label,label edge: 40 to 100 m,dnbr_reference,151488,61228,54464,127085
+2020-W202041035,own,label,label edge: 40 to 100 m,dnbr_reference,151488,61228,54464,127085
+2020-W202041035,grid,label,label edge: 100 to 500 m,model,902025,83743,217243,790194
+2020-W202041035,own,label,label edge: 100 to 500 m,model,902025,83743,217243,790194
+2020-W202041035,grid,label,label edge: 100 to 500 m,model_filtered,911420,73079,207848,800858
+2020-W202041035,own,label,label edge: 100 to 500 m,model_filtered,911420,73079,207848,800858
+2020-W202041035,grid,label,label edge: 100 to 500 m,dnbr_baseline,978989,227074,140279,646863
+2020-W202041035,own,label,label edge: 100 to 500 m,dnbr_baseline,978989,227074,140279,646863
+2020-W202041035,grid,label,label edge: 100 to 500 m,dnbr_reference,938600,155740,180668,718197
+2020-W202041035,own,label,label edge: 100 to 500 m,dnbr_reference,938600,155740,180668,718197
+2020-W202041035,grid,label,label edge: 500 m or more,model,5612934,407581,382521,6863280
+2020-W202041035,own,label,label edge: 500 m or more,model,5612934,391610,382521,6598135
+2020-W202041035,grid,label,label edge: 500 m or more,model_filtered,5648063,267237,347392,7003624
+2020-W202041035,own,label,label edge: 500 m or more,model_filtered,5648063,257702,347392,6732043
+2020-W202041035,grid,label,label edge: 500 m or more,dnbr_baseline,5738799,1596903,256656,5673958
+2020-W202041035,own,label,label edge: 500 m or more,dnbr_baseline,5738799,1496757,256656,5492988
+2020-W202041035,grid,label,label edge: 500 m or more,dnbr_reference,5636697,1090373,358758,6180488
+2020-W202041035,own,label,label edge: 500 m or more,dnbr_reference,5636697,1019336,358758,5970409
+2020-W202041035,grid,label,cloud: within 500 m,model,802238,37105,106446,908018
+2020-W202041035,own,label,cloud: within 500 m,model,802238,37105,106446,908018
+2020-W202041035,grid,label,cloud: within 500 m,model_filtered,810071,26673,98613,918450
+2020-W202041035,own,label,cloud: within 500 m,model_filtered,810071,26673,98613,918450
+2020-W202041035,grid,label,cloud: within 500 m,dnbr_baseline,838934,122931,69750,822192
+2020-W202041035,own,label,cloud: within 500 m,dnbr_baseline,838934,122931,69750,822192
+2020-W202041035,grid,label,cloud: within 500 m,dnbr_reference,822341,69579,86343,875544
+2020-W202041035,own,label,cloud: within 500 m,dnbr_reference,822341,69579,86343,875544
+2020-W202041035,grid,label,cloud: beyond 500 m,model,5853324,500218,558667,6887770
+2020-W202041035,own,label,cloud: beyond 500 m,model,5853324,484247,558667,6622625
+2020-W202041035,grid,label,cloud: beyond 500 m,model_filtered,5894215,355751,517776,7032237
+2020-W202041035,own,label,cloud: beyond 500 m,model_filtered,5894215,346216,517776,6760656
+2020-W202041035,grid,label,cloud: beyond 500 m,dnbr_baseline,6041855,1779578,370136,5608410
+2020-W202041035,own,label,cloud: beyond 500 m,dnbr_baseline,6041855,1679432,370136,5427440
+2020-W202041035,grid,label,cloud: beyond 500 m,dnbr_reference,5904444,1237762,507547,6150226
+2020-W202041035,own,label,cloud: beyond 500 m,dnbr_reference,5904444,1166725,507547,5940147
+2020-W202041035,grid,label,NDVI before: below 0.3,model,1723,2840,5492,51633
+2020-W202041035,own,label,NDVI before: below 0.3,model,1723,2779,5492,50786
+2020-W202041035,grid,label,NDVI before: below 0.3,model_filtered,2111,1953,5104,52520
+2020-W202041035,own,label,NDVI before: below 0.3,model_filtered,2111,1932,5104,51633
+2020-W202041035,grid,label,NDVI before: below 0.3,dnbr_baseline,2084,4230,5131,50243
+2020-W202041035,own,label,NDVI before: below 0.3,dnbr_baseline,2084,4131,5131,49434
+2020-W202041035,grid,label,NDVI before: below 0.3,dnbr_reference,1658,2467,5557,52006
+2020-W202041035,own,label,NDVI before: below 0.3,dnbr_reference,1658,2411,5557,51154
+2020-W202041035,grid,label,NDVI before: 0.3 to 0.6,model,948140,123847,229094,3050541
+2020-W202041035,own,label,NDVI before: 0.3 to 0.6,model,948140,121608,229094,2983588
+2020-W202041035,grid,label,NDVI before: 0.3 to 0.6,model_filtered,953487,82785,223747,3091603
+2020-W202041035,own,label,NDVI before: 0.3 to 0.6,model_filtered,953487,81576,223747,3023620
+2020-W202041035,grid,label,NDVI before: 0.3 to 0.6,dnbr_baseline,989719,606797,187515,2567591
+2020-W202041035,own,label,NDVI before: 0.3 to 0.6,dnbr_baseline,989719,587449,187515,2517747
+2020-W202041035,grid,label,NDVI before: 0.3 to 0.6,dnbr_reference,956686,413064,220548,2761324
+2020-W202041035,own,label,NDVI before: 0.3 to 0.6,dnbr_reference,956686,402188,220548,2703008
+2020-W202041035,grid,label,NDVI before: 0.6 or more,model,5705699,410636,430527,4693614
+2020-W202041035,own,label,NDVI before: 0.6 or more,model,5705699,396965,430527,4496269
+2020-W202041035,grid,label,NDVI before: 0.6 or more,model_filtered,5748688,297686,387538,4806564
+2020-W202041035,own,label,NDVI before: 0.6 or more,model_filtered,5748688,289381,387538,4603853
+2020-W202041035,grid,label,NDVI before: 0.6 or more,dnbr_baseline,5888986,1291482,247240,3812768
+2020-W202041035,own,label,NDVI before: 0.6 or more,dnbr_baseline,5888986,1210783,247240,3682451
+2020-W202041035,grid,label,NDVI before: 0.6 or more,dnbr_reference,5768441,891810,367785,4212440
+2020-W202041035,own,label,NDVI before: 0.6 or more,dnbr_reference,5768441,831705,367785,4061529
+2020-W202041035,grid,label,severity: no data,model,63935,0,6010,0
+2020-W202041035,own,label,severity: no data,model,63935,0,6010,0
+2020-W202041035,grid,label,severity: no data,model_filtered,64302,0,5643,0
+2020-W202041035,own,label,severity: no data,model_filtered,64302,0,5643,0
+2020-W202041035,grid,label,severity: no data,dnbr_baseline,65553,0,4392,0
+2020-W202041035,own,label,severity: no data,dnbr_baseline,65553,0,4392,0
+2020-W202041035,grid,label,severity: no data,dnbr_reference,64535,0,5410,0
+2020-W202041035,own,label,severity: no data,dnbr_reference,64535,0,5410,0
+2020-W202041035,grid,label,severity: non-woody,model,70573,0,361760,0
+2020-W202041035,own,label,severity: non-woody,model,70573,0,361760,0
+2020-W202041035,grid,label,severity: non-woody,model_filtered,65684,0,366649,0
+2020-W202041035,own,label,severity: non-woody,model_filtered,65684,0,366649,0
+2020-W202041035,grid,label,severity: non-woody,dnbr_baseline,218577,0,213756,0
+2020-W202041035,own,label,severity: non-woody,dnbr_baseline,218577,0,213756,0
+2020-W202041035,grid,label,severity: non-woody,dnbr_reference,189693,0,242640,0
+2020-W202041035,own,label,severity: non-woody,dnbr_reference,189693,0,242640,0
+2020-W202041035,grid,label,severity: unburnt,model,444500,0,249463,0
+2020-W202041035,own,label,severity: unburnt,model,444500,0,249463,0
+2020-W202041035,grid,label,severity: unburnt,model_filtered,483035,0,210928,0
+2020-W202041035,own,label,severity: unburnt,model_filtered,483035,0,210928,0
+2020-W202041035,grid,label,severity: unburnt,dnbr_baseline,484335,0,209628,0
+2020-W202041035,own,label,severity: unburnt,dnbr_baseline,484335,0,209628,0
+2020-W202041035,grid,label,severity: unburnt,dnbr_reference,383186,0,310777,0
+2020-W202041035,own,label,severity: unburnt,dnbr_reference,383186,0,310777,0
+2020-W202041035,grid,label,severity: low canopy scorch,model,2442103,0,46446,0
+2020-W202041035,own,label,severity: low canopy scorch,model,2442103,0,46446,0
+2020-W202041035,grid,label,severity: low canopy scorch,model_filtered,2456851,0,31698,0
+2020-W202041035,own,label,severity: low canopy scorch,model_filtered,2456851,0,31698,0
+2020-W202041035,grid,label,severity: low canopy scorch,dnbr_baseline,2476619,0,11930,0
+2020-W202041035,own,label,severity: low canopy scorch,dnbr_baseline,2476619,0,11930,0
+2020-W202041035,grid,label,severity: low canopy scorch,dnbr_reference,2453738,0,34811,0
+2020-W202041035,own,label,severity: low canopy scorch,dnbr_reference,2453738,0,34811,0
+2020-W202041035,grid,label,severity: medium canopy scorch,model,354621,0,1111,0
+2020-W202041035,own,label,severity: medium canopy scorch,model,354621,0,1111,0
+2020-W202041035,grid,label,severity: medium canopy scorch,model_filtered,354646,0,1086,0
+2020-W202041035,own,label,severity: medium canopy scorch,model_filtered,354646,0,1086,0
+2020-W202041035,grid,label,severity: medium canopy scorch,dnbr_baseline,355630,0,102,0
+2020-W202041035,own,label,severity: medium canopy scorch,dnbr_baseline,355630,0,102,0
+2020-W202041035,grid,label,severity: medium canopy scorch,dnbr_reference,355569,0,163,0
+2020-W202041035,own,label,severity: medium canopy scorch,dnbr_reference,355569,0,163,0
+2020-W202041035,grid,label,severity: high canopy scorch,model,2268565,0,318,0
+2020-W202041035,own,label,severity: high canopy scorch,model,2268565,0,318,0
+2020-W202041035,grid,label,severity: high canopy scorch,model_filtered,2268501,0,382,0
+2020-W202041035,own,label,severity: high canopy scorch,model_filtered,2268501,0,382,0
+2020-W202041035,grid,label,severity: high canopy scorch,dnbr_baseline,2268808,0,75,0
+2020-W202041035,own,label,severity: high canopy scorch,dnbr_baseline,2268808,0,75,0
+2020-W202041035,grid,label,severity: high canopy scorch,dnbr_reference,2268799,0,84,0
+2020-W202041035,own,label,severity: high canopy scorch,dnbr_reference,2268799,0,84,0
+2020-W202041035,grid,label,severity: canopy burnt,model,1011265,0,5,0
+2020-W202041035,own,label,severity: canopy burnt,model,1011265,0,5,0
+2020-W202041035,grid,label,severity: canopy burnt,model_filtered,1011267,0,3,0
+2020-W202041035,own,label,severity: canopy burnt,model_filtered,1011267,0,3,0
+2020-W202041035,grid,label,severity: canopy burnt,dnbr_baseline,1011267,0,3,0
+2020-W202041035,own,label,severity: canopy burnt,dnbr_baseline,1011267,0,3,0
+2020-W202041035,grid,label,severity: canopy burnt,dnbr_reference,1011265,0,5,0
+2020-W202041035,own,label,severity: canopy burnt,dnbr_reference,1011265,0,5,0
+2020-W202041035,grid,label,severity: outside the map,model,0,0,0,0
+2020-W202041035,own,label,severity: outside the map,model,0,0,0,0
+2020-W202041035,grid,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202041035,own,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202041035,grid,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202041035,own,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202041035,grid,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202041035,own,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202041035,grid,label,"public, burncube_data",model,6340558,339823,260962,4670523
+2020-W202041035,own,label,"public, burncube_data",model,6340558,331025,260962,4522659
+2020-W202041035,grid,label,"public, burncube_data",model_filtered,6393176,242351,208344,4767995
+2020-W202041035,own,label,"public, burncube_data",model_filtered,6393176,237336,208344,4616348
+2020-W202041035,grid,label,"public, burncube_data",dnbr_baseline,6400166,696507,201354,4313839
+2020-W202041035,own,label,"public, burncube_data",dnbr_baseline,6400166,670032,201354,4183652
+2020-W202041035,grid,label,"public, burncube_data",dnbr_reference,6282391,300615,319129,4709731
+2020-W202041035,own,label,"public, burncube_data",dnbr_reference,6282391,289931,319129,4563753
+2020-W202041035,grid,label,"private, burncube_data",model,315004,197500,404151,3125265
+2020-W202041035,own,label,"private, burncube_data",model,315004,190327,404151,3007984
+2020-W202041035,grid,label,"private, burncube_data",model_filtered,311110,140073,408045,3182692
+2020-W202041035,own,label,"private, burncube_data",model_filtered,311110,135553,408045,3062758
+2020-W202041035,grid,label,"private, burncube_data",dnbr_baseline,480623,1206002,238532,2116763
+2020-W202041035,own,label,"private, burncube_data",dnbr_baseline,480623,1132331,238532,2065980
+2020-W202041035,grid,label,"private, burncube_data",dnbr_reference,444394,1006726,274761,2316039
+2020-W202041035,own,label,"private, burncube_data",dnbr_reference,444394,946373,274761,2251938
+2020-W202041035,grid,burncube,burncube_data,model,6915444,277441,3344150,5116751
+2020-W202041035,own,burncube,burncube_data,model,6907541,269373,3274126,4921630
+2020-W202041035,grid,burncube,burncube_data,model_filtered,6892026,194684,3367568,5199508
+2020-W202041035,own,burncube,burncube_data,model_filtered,6887221,189954,3294446,5001049
+2020-W202041035,grid,burncube,burncube_data,dnbr_baseline,7262448,1520850,2997146,3873342
+2020-W202041035,own,burncube,burncube_data,dnbr_baseline,7241471,1441681,2940196,3749322
+2020-W202041035,grid,burncube_severe,burncube_data,model,6688832,504053,1280649,7180252
+2020-W202041035,own,burncube_severe,burncube_data,model,6685115,491799,1273442,6922314
+2020-W202041035,grid,burncube_severe,burncube_data,model_filtered,6702773,383937,1266708,7300368
+2020-W202041035,own,burncube_severe,burncube_data,model_filtered,6699941,377234,1258616,7036879
+2020-W202041035,grid,burncube_severe,burncube_data,dnbr_baseline,6795889,1987409,1173592,5696896
+2020-W202041035,own,burncube_severe,burncube_data,dnbr_baseline,6789403,1893749,1169154,5520364
+2020-W202041060,grid,label,all,model,836251,11637,133077,1114480
+2020-W202041060,own,label,all,model,836251,11637,133077,1114480
+2020-W202041060,grid,label,all,model_filtered,838671,6763,130657,1119354
+2020-W202041060,own,label,all,model_filtered,838671,6763,130657,1119354
+2020-W202041060,grid,label,all,dnbr_baseline,863215,93707,106113,1032410
+2020-W202041060,own,label,all,dnbr_baseline,863215,93707,106113,1032410
+2020-W202041060,grid,label,all,dnbr_reference,843121,57094,126207,1069023
+2020-W202041060,own,label,all,dnbr_reference,843121,57094,126207,1069023
+2020-W202041060,grid,label,burncube_data,model,836251,11637,133077,1114480
+2020-W202041060,own,label,burncube_data,model,836251,11637,133077,1114480
+2020-W202041060,grid,label,burncube_data,model_filtered,838671,6763,130657,1119354
+2020-W202041060,own,label,burncube_data,model_filtered,838671,6763,130657,1119354
+2020-W202041060,grid,label,burncube_data,dnbr_baseline,863215,93707,106113,1032410
+2020-W202041060,own,label,burncube_data,dnbr_baseline,863215,93707,106113,1032410
+2020-W202041060,grid,label,burncube_data,dnbr_reference,843121,57094,126207,1069023
+2020-W202041060,own,label,burncube_data,dnbr_reference,843121,57094,126207,1069023
+2020-W202041060,grid,label,burncube_data,burncube,902531,348626,66797,777491
+2020-W202041060,own,label,burncube_data,burncube,902531,348626,66797,777491
+2020-W202041060,grid,label,burncube_data,burncube_severe,793009,152919,176319,973198
+2020-W202041060,own,label,burncube_data,burncube_severe,793009,152919,176319,973198
+2020-W202041060,grid,label,public,model,720511,5825,33733,834140
+2020-W202041060,own,label,public,model,720511,5825,33733,834140
+2020-W202041060,grid,label,public,model_filtered,724962,3494,29282,836471
+2020-W202041060,own,label,public,model_filtered,724962,3494,29282,836471
+2020-W202041060,grid,label,public,dnbr_baseline,727713,24382,26531,815583
+2020-W202041060,own,label,public,dnbr_baseline,727713,24382,26531,815583
+2020-W202041060,grid,label,public,dnbr_reference,719104,10865,35140,829100
+2020-W202041060,own,label,public,dnbr_reference,719104,10865,35140,829100
+2020-W202041060,grid,label,"public, burncube_data",burncube,738170,323290,16074,516675
+2020-W202041060,own,label,"public, burncube_data",burncube,738170,323290,16074,516675
+2020-W202041060,grid,label,"public, burncube_data",burncube_severe,696579,148596,57665,691369
+2020-W202041060,own,label,"public, burncube_data",burncube_severe,696579,148596,57665,691369
+2020-W202041060,grid,label,private,model,115740,5812,99344,280340
+2020-W202041060,own,label,private,model,115740,5812,99344,280340
+2020-W202041060,grid,label,private,model_filtered,113709,3269,101375,282883
+2020-W202041060,own,label,private,model_filtered,113709,3269,101375,282883
+2020-W202041060,grid,label,private,dnbr_baseline,135502,69325,79582,216827
+2020-W202041060,own,label,private,dnbr_baseline,135502,69325,79582,216827
+2020-W202041060,grid,label,private,dnbr_reference,124017,46229,91067,239923
+2020-W202041060,own,label,private,dnbr_reference,124017,46229,91067,239923
+2020-W202041060,grid,label,"private, burncube_data",burncube,164361,25336,50723,260816
+2020-W202041060,own,label,"private, burncube_data",burncube,164361,25336,50723,260816
+2020-W202041060,grid,label,"private, burncube_data",burncube_severe,96430,4323,118654,281829
+2020-W202041060,own,label,"private, burncube_data",burncube_severe,96430,4323,118654,281829
+2020-W202041060,grid,label,label edge: 40 to 100 m,model,23203,2319,13142,35311
+2020-W202041060,own,label,label edge: 40 to 100 m,model,23203,2319,13142,35311
+2020-W202041060,grid,label,label edge: 40 to 100 m,model_filtered,24295,1602,12050,36028
+2020-W202041060,own,label,label edge: 40 to 100 m,model_filtered,24295,1602,12050,36028
+2020-W202041060,grid,label,label edge: 40 to 100 m,dnbr_baseline,26194,6744,10151,30886
+2020-W202041060,own,label,label edge: 40 to 100 m,dnbr_baseline,26194,6744,10151,30886
+2020-W202041060,grid,label,label edge: 40 to 100 m,dnbr_reference,24130,4046,12215,33584
+2020-W202041060,own,label,label edge: 40 to 100 m,dnbr_reference,24130,4046,12215,33584
+2020-W202041060,grid,label,label edge: 100 to 500 m,model,145751,2421,44335,204959
+2020-W202041060,own,label,label edge: 100 to 500 m,model,145751,2421,44335,204959
+2020-W202041060,grid,label,label edge: 100 to 500 m,model_filtered,147151,1226,42935,206154
+2020-W202041060,own,label,label edge: 100 to 500 m,model_filtered,147151,1226,42935,206154
+2020-W202041060,grid,label,label edge: 100 to 500 m,dnbr_baseline,156444,25187,33642,182193
+2020-W202041060,own,label,label edge: 100 to 500 m,dnbr_baseline,156444,25187,33642,182193
+2020-W202041060,grid,label,label edge: 100 to 500 m,dnbr_reference,150159,14403,39927,192977
+2020-W202041060,own,label,label edge: 100 to 500 m,dnbr_reference,150159,14403,39927,192977
+2020-W202041060,grid,label,label edge: 500 m or more,model,667297,6897,75600,874210
+2020-W202041060,own,label,label edge: 500 m or more,model,667297,6897,75600,874210
+2020-W202041060,grid,label,label edge: 500 m or more,model_filtered,667225,3935,75672,877172
+2020-W202041060,own,label,label edge: 500 m or more,model_filtered,667225,3935,75672,877172
+2020-W202041060,grid,label,label edge: 500 m or more,dnbr_baseline,680577,61776,62320,819331
+2020-W202041060,own,label,label edge: 500 m or more,dnbr_baseline,680577,61776,62320,819331
+2020-W202041060,grid,label,label edge: 500 m or more,dnbr_reference,668832,38645,74065,842462
+2020-W202041060,own,label,label edge: 500 m or more,dnbr_reference,668832,38645,74065,842462
+2020-W202041060,grid,label,cloud: within 500 m,model,188700,3761,25032,390279
+2020-W202041060,own,label,cloud: within 500 m,model,188700,3761,25032,390279
+2020-W202041060,grid,label,cloud: within 500 m,model_filtered,190054,2312,23678,391728
+2020-W202041060,own,label,cloud: within 500 m,model_filtered,190054,2312,23678,391728
+2020-W202041060,grid,label,cloud: within 500 m,dnbr_baseline,196671,21165,17061,372875
+2020-W202041060,own,label,cloud: within 500 m,dnbr_baseline,196671,21165,17061,372875
+2020-W202041060,grid,label,cloud: within 500 m,dnbr_reference,192782,12270,20950,381770
+2020-W202041060,own,label,cloud: within 500 m,dnbr_reference,192782,12270,20950,381770
+2020-W202041060,grid,label,cloud: beyond 500 m,model,647551,7876,108045,724201
+2020-W202041060,own,label,cloud: beyond 500 m,model,647551,7876,108045,724201
+2020-W202041060,grid,label,cloud: beyond 500 m,model_filtered,648617,4451,106979,727626
+2020-W202041060,own,label,cloud: beyond 500 m,model_filtered,648617,4451,106979,727626
+2020-W202041060,grid,label,cloud: beyond 500 m,dnbr_baseline,666544,72542,89052,659535
+2020-W202041060,own,label,cloud: beyond 500 m,dnbr_baseline,666544,72542,89052,659535
+2020-W202041060,grid,label,cloud: beyond 500 m,dnbr_reference,650339,44824,105257,687253
+2020-W202041060,own,label,cloud: beyond 500 m,dnbr_reference,650339,44824,105257,687253
+2020-W202041060,grid,label,NDVI before: below 0.3,model,862,807,4472,4846
+2020-W202041060,own,label,NDVI before: below 0.3,model,862,807,4472,4846
+2020-W202041060,grid,label,NDVI before: below 0.3,model_filtered,769,677,4565,4976
+2020-W202041060,own,label,NDVI before: below 0.3,model_filtered,769,677,4565,4976
+2020-W202041060,grid,label,NDVI before: below 0.3,dnbr_baseline,1228,1247,4106,4406
+2020-W202041060,own,label,NDVI before: below 0.3,dnbr_baseline,1228,1247,4106,4406
+2020-W202041060,grid,label,NDVI before: below 0.3,dnbr_reference,878,991,4456,4662
+2020-W202041060,own,label,NDVI before: below 0.3,dnbr_reference,878,991,4456,4662
+2020-W202041060,grid,label,NDVI before: 0.3 to 0.6,model,318298,5297,96471,551973
+2020-W202041060,own,label,NDVI before: 0.3 to 0.6,model,318298,5297,96471,551973
+2020-W202041060,grid,label,NDVI before: 0.3 to 0.6,model_filtered,317276,2589,97493,554681
+2020-W202041060,own,label,NDVI before: 0.3 to 0.6,model_filtered,317276,2589,97493,554681
+2020-W202041060,grid,label,NDVI before: 0.3 to 0.6,dnbr_baseline,333879,57285,80890,499985
+2020-W202041060,own,label,NDVI before: 0.3 to 0.6,dnbr_baseline,333879,57285,80890,499985
+2020-W202041060,grid,label,NDVI before: 0.3 to 0.6,dnbr_reference,322217,33969,92552,523301
+2020-W202041060,own,label,NDVI before: 0.3 to 0.6,dnbr_reference,322217,33969,92552,523301
+2020-W202041060,grid,label,NDVI before: 0.6 or more,model,517091,5533,32134,557661
+2020-W202041060,own,label,NDVI before: 0.6 or more,model,517091,5533,32134,557661
+2020-W202041060,grid,label,NDVI before: 0.6 or more,model_filtered,520626,3497,28599,559697
+2020-W202041060,own,label,NDVI before: 0.6 or more,model_filtered,520626,3497,28599,559697
+2020-W202041060,grid,label,NDVI before: 0.6 or more,dnbr_baseline,528108,35175,21117,528019
+2020-W202041060,own,label,NDVI before: 0.6 or more,dnbr_baseline,528108,35175,21117,528019
+2020-W202041060,grid,label,NDVI before: 0.6 or more,dnbr_reference,520026,22134,29199,541060
+2020-W202041060,own,label,NDVI before: 0.6 or more,dnbr_reference,520026,22134,29199,541060
+2020-W202041060,grid,label,severity: no data,model,581,0,3,0
+2020-W202041060,own,label,severity: no data,model,581,0,3,0
+2020-W202041060,grid,label,severity: no data,model_filtered,581,0,3,0
+2020-W202041060,own,label,severity: no data,model_filtered,581,0,3,0
+2020-W202041060,grid,label,severity: no data,dnbr_baseline,582,0,2,0
+2020-W202041060,own,label,severity: no data,dnbr_baseline,582,0,2,0
+2020-W202041060,grid,label,severity: no data,dnbr_reference,582,0,2,0
+2020-W202041060,own,label,severity: no data,dnbr_reference,582,0,2,0
+2020-W202041060,grid,label,severity: non-woody,model,30279,0,90630,0
+2020-W202041060,own,label,severity: non-woody,model,30279,0,90630,0
+2020-W202041060,grid,label,severity: non-woody,model_filtered,27794,0,93115,0
+2020-W202041060,own,label,severity: non-woody,model_filtered,27794,0,93115,0
+2020-W202041060,grid,label,severity: non-woody,dnbr_baseline,47321,0,73588,0
+2020-W202041060,own,label,severity: non-woody,dnbr_baseline,47321,0,73588,0
+2020-W202041060,grid,label,severity: non-woody,dnbr_reference,37987,0,82922,0
+2020-W202041060,own,label,severity: non-woody,dnbr_reference,37987,0,82922,0
+2020-W202041060,grid,label,severity: unburnt,model,4337,0,30701,0
+2020-W202041060,own,label,severity: unburnt,model,4337,0,30701,0
+2020-W202041060,grid,label,severity: unburnt,model_filtered,6494,0,28544,0
+2020-W202041060,own,label,severity: unburnt,model_filtered,6494,0,28544,0
+2020-W202041060,grid,label,severity: unburnt,dnbr_baseline,9617,0,25421,0
+2020-W202041060,own,label,severity: unburnt,dnbr_baseline,9617,0,25421,0
+2020-W202041060,grid,label,severity: unburnt,dnbr_reference,6119,0,28919,0
+2020-W202041060,own,label,severity: unburnt,dnbr_reference,6119,0,28919,0
+2020-W202041060,grid,label,severity: low canopy scorch,model,206729,0,11558,0
+2020-W202041060,own,label,severity: low canopy scorch,model,206729,0,11558,0
+2020-W202041060,grid,label,severity: low canopy scorch,model_filtered,209456,0,8831,0
+2020-W202041060,own,label,severity: low canopy scorch,model_filtered,209456,0,8831,0
+2020-W202041060,grid,label,severity: low canopy scorch,dnbr_baseline,211192,0,7095,0
+2020-W202041060,own,label,severity: low canopy scorch,dnbr_baseline,211192,0,7095,0
+2020-W202041060,grid,label,severity: low canopy scorch,dnbr_reference,203964,0,14323,0
+2020-W202041060,own,label,severity: low canopy scorch,dnbr_reference,203964,0,14323,0
+2020-W202041060,grid,label,severity: medium canopy scorch,model,89884,0,160,0
+2020-W202041060,own,label,severity: medium canopy scorch,model,89884,0,160,0
+2020-W202041060,grid,label,severity: medium canopy scorch,model_filtered,89903,0,141,0
+2020-W202041060,own,label,severity: medium canopy scorch,model_filtered,89903,0,141,0
+2020-W202041060,grid,label,severity: medium canopy scorch,dnbr_baseline,90039,0,5,0
+2020-W202041060,own,label,severity: medium canopy scorch,dnbr_baseline,90039,0,5,0
+2020-W202041060,grid,label,severity: medium canopy scorch,dnbr_reference,90007,0,37,0
+2020-W202041060,own,label,severity: medium canopy scorch,dnbr_reference,90007,0,37,0
+2020-W202041060,grid,label,severity: high canopy scorch,model,345461,0,18,0
+2020-W202041060,own,label,severity: high canopy scorch,model,345461,0,18,0
+2020-W202041060,grid,label,severity: high canopy scorch,model_filtered,345458,0,21,0
+2020-W202041060,own,label,severity: high canopy scorch,model_filtered,345458,0,21,0
+2020-W202041060,grid,label,severity: high canopy scorch,dnbr_baseline,345477,0,2,0
+2020-W202041060,own,label,severity: high canopy scorch,dnbr_baseline,345477,0,2,0
+2020-W202041060,grid,label,severity: high canopy scorch,dnbr_reference,345476,0,3,0
+2020-W202041060,own,label,severity: high canopy scorch,dnbr_reference,345476,0,3,0
+2020-W202041060,grid,label,severity: canopy burnt,model,158980,0,7,0
+2020-W202041060,own,label,severity: canopy burnt,model,158980,0,7,0
+2020-W202041060,grid,label,severity: canopy burnt,model_filtered,158985,0,2,0
+2020-W202041060,own,label,severity: canopy burnt,model_filtered,158985,0,2,0
+2020-W202041060,grid,label,severity: canopy burnt,dnbr_baseline,158987,0,0,0
+2020-W202041060,own,label,severity: canopy burnt,dnbr_baseline,158987,0,0,0
+2020-W202041060,grid,label,severity: canopy burnt,dnbr_reference,158986,0,1,0
+2020-W202041060,own,label,severity: canopy burnt,dnbr_reference,158986,0,1,0
+2020-W202041060,grid,label,severity: outside the map,model,0,0,0,0
+2020-W202041060,own,label,severity: outside the map,model,0,0,0,0
+2020-W202041060,grid,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202041060,own,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202041060,grid,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202041060,own,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202041060,grid,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202041060,own,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202041060,grid,label,"public, burncube_data",model,720511,5825,33733,834140
+2020-W202041060,own,label,"public, burncube_data",model,720511,5825,33733,834140
+2020-W202041060,grid,label,"public, burncube_data",model_filtered,724962,3494,29282,836471
+2020-W202041060,own,label,"public, burncube_data",model_filtered,724962,3494,29282,836471
+2020-W202041060,grid,label,"public, burncube_data",dnbr_baseline,727713,24382,26531,815583
+2020-W202041060,own,label,"public, burncube_data",dnbr_baseline,727713,24382,26531,815583
+2020-W202041060,grid,label,"public, burncube_data",dnbr_reference,719104,10865,35140,829100
+2020-W202041060,own,label,"public, burncube_data",dnbr_reference,719104,10865,35140,829100
+2020-W202041060,grid,label,"private, burncube_data",model,115740,5812,99344,280340
+2020-W202041060,own,label,"private, burncube_data",model,115740,5812,99344,280340
+2020-W202041060,grid,label,"private, burncube_data",model_filtered,113709,3269,101375,282883
+2020-W202041060,own,label,"private, burncube_data",model_filtered,113709,3269,101375,282883
+2020-W202041060,grid,label,"private, burncube_data",dnbr_baseline,135502,69325,79582,216827
+2020-W202041060,own,label,"private, burncube_data",dnbr_baseline,135502,69325,79582,216827
+2020-W202041060,grid,label,"private, burncube_data",dnbr_reference,124017,46229,91067,239923
+2020-W202041060,own,label,"private, burncube_data",dnbr_reference,124017,46229,91067,239923
+2020-W202041060,grid,burncube,burncube_data,model,826424,21464,424733,822824
+2020-W202041060,own,burncube,burncube_data,model,826424,21464,424733,822824
+2020-W202041060,grid,burncube,burncube_data,model_filtered,827329,18105,423828,826183
+2020-W202041060,own,burncube,burncube_data,model_filtered,827329,18105,423828,826183
+2020-W202041060,grid,burncube,burncube_data,dnbr_baseline,851677,105245,399480,739043
+2020-W202041060,own,burncube,burncube_data,dnbr_baseline,851677,105245,399480,739043
+2020-W202041060,grid,burncube_severe,burncube_data,model,779511,68377,166417,1081140
+2020-W202041060,own,burncube_severe,burncube_data,model,779511,68377,166417,1081140
+2020-W202041060,grid,burncube_severe,burncube_data,model_filtered,779823,65611,166105,1083906
+2020-W202041060,own,burncube_severe,burncube_data,model_filtered,779823,65611,166105,1083906
+2020-W202041060,grid,burncube_severe,burncube_data,dnbr_baseline,786049,170873,159879,978644
+2020-W202041060,own,burncube_severe,burncube_data,dnbr_baseline,786049,170873,159879,978644
+2020-W202041066,grid,label,all,model,76211,1671,6602,93534
+2020-W202041066,own,label,all,model,76211,1671,6602,93534
+2020-W202041066,grid,label,all,model_filtered,77053,1036,5760,94169
+2020-W202041066,own,label,all,model_filtered,77053,1036,5760,94169
+2020-W202041066,grid,label,all,dnbr_baseline,77891,11047,4922,84158
+2020-W202041066,own,label,all,dnbr_baseline,77891,11047,4922,84158
+2020-W202041066,grid,label,all,dnbr_reference,76398,5770,6415,89435
+2020-W202041066,own,label,all,dnbr_reference,76398,5770,6415,89435
+2020-W202041066,grid,label,burncube_data,model,76211,1671,6602,93534
+2020-W202041066,own,label,burncube_data,model,76211,1671,6602,93534
+2020-W202041066,grid,label,burncube_data,model_filtered,77053,1036,5760,94169
+2020-W202041066,own,label,burncube_data,model_filtered,77053,1036,5760,94169
+2020-W202041066,grid,label,burncube_data,dnbr_baseline,77891,11047,4922,84158
+2020-W202041066,own,label,burncube_data,dnbr_baseline,77891,11047,4922,84158
+2020-W202041066,grid,label,burncube_data,dnbr_reference,76398,5770,6415,89435
+2020-W202041066,own,label,burncube_data,dnbr_reference,76398,5770,6415,89435
+2020-W202041066,grid,label,burncube_data,burncube,81780,56822,1033,38383
+2020-W202041066,own,label,burncube_data,burncube,81780,56822,1033,38383
+2020-W202041066,grid,label,burncube_data,burncube_severe,77856,6782,4957,88423
+2020-W202041066,own,label,burncube_data,burncube_severe,77856,6782,4957,88423
+2020-W202041066,grid,label,public,model,76187,1179,6597,83028
+2020-W202041066,own,label,public,model,76187,1179,6597,83028
+2020-W202041066,grid,label,public,model_filtered,77029,792,5755,83415
+2020-W202041066,own,label,public,model_filtered,77029,792,5755,83415
+2020-W202041066,grid,label,public,dnbr_baseline,77867,5193,4917,79014
+2020-W202041066,own,label,public,dnbr_baseline,77867,5193,4917,79014
+2020-W202041066,grid,label,public,dnbr_reference,76374,2388,6410,81819
+2020-W202041066,own,label,public,dnbr_reference,76374,2388,6410,81819
+2020-W202041066,grid,label,"public, burncube_data",burncube,81751,54210,1033,29997
+2020-W202041066,own,label,"public, burncube_data",burncube,81751,54210,1033,29997
+2020-W202041066,grid,label,"public, burncube_data",burncube_severe,77835,6345,4949,77862
+2020-W202041066,own,label,"public, burncube_data",burncube_severe,77835,6345,4949,77862
+2020-W202041066,grid,label,private,model,24,492,5,10506
+2020-W202041066,own,label,private,model,24,492,5,10506
+2020-W202041066,grid,label,private,model_filtered,24,244,5,10754
+2020-W202041066,own,label,private,model_filtered,24,244,5,10754
+2020-W202041066,grid,label,private,dnbr_baseline,24,5854,5,5144
+2020-W202041066,own,label,private,dnbr_baseline,24,5854,5,5144
+2020-W202041066,grid,label,private,dnbr_reference,24,3382,5,7616
+2020-W202041066,own,label,private,dnbr_reference,24,3382,5,7616
+2020-W202041066,grid,label,"private, burncube_data",burncube,29,2612,0,8386
+2020-W202041066,own,label,"private, burncube_data",burncube,29,2612,0,8386
+2020-W202041066,grid,label,"private, burncube_data",burncube_severe,21,437,8,10561
+2020-W202041066,own,label,"private, burncube_data",burncube_severe,21,437,8,10561
+2020-W202041066,grid,label,label edge: 40 to 100 m,model,5272,562,982,5551
+2020-W202041066,own,label,label edge: 40 to 100 m,model,5272,562,982,5551
+2020-W202041066,grid,label,label edge: 40 to 100 m,model_filtered,5458,418,796,5695
+2020-W202041066,own,label,label edge: 40 to 100 m,model_filtered,5458,418,796,5695
+2020-W202041066,grid,label,label edge: 40 to 100 m,dnbr_baseline,5505,934,749,5179
+2020-W202041066,own,label,label edge: 40 to 100 m,dnbr_baseline,5505,934,749,5179
+2020-W202041066,grid,label,label edge: 40 to 100 m,dnbr_reference,5235,509,1019,5604
+2020-W202041066,own,label,label edge: 40 to 100 m,dnbr_reference,5235,509,1019,5604
+2020-W202041066,grid,label,label edge: 100 to 500 m,model,27356,511,2903,27878
+2020-W202041066,own,label,label edge: 100 to 500 m,model,27356,511,2903,27878
+2020-W202041066,grid,label,label edge: 100 to 500 m,model_filtered,27765,352,2494,28037
+2020-W202041066,own,label,label edge: 100 to 500 m,model_filtered,27765,352,2494,28037
+2020-W202041066,grid,label,label edge: 100 to 500 m,dnbr_baseline,28213,2999,2046,25390
+2020-W202041066,own,label,label edge: 100 to 500 m,dnbr_baseline,28213,2999,2046,25390
+2020-W202041066,grid,label,label edge: 100 to 500 m,dnbr_reference,27452,1373,2807,27016
+2020-W202041066,own,label,label edge: 100 to 500 m,dnbr_reference,27452,1373,2807,27016
+2020-W202041066,grid,label,label edge: 500 m or more,model,43583,598,2717,60105
+2020-W202041066,own,label,label edge: 500 m or more,model,43583,598,2717,60105
+2020-W202041066,grid,label,label edge: 500 m or more,model_filtered,43830,266,2470,60437
+2020-W202041066,own,label,label edge: 500 m or more,model_filtered,43830,266,2470,60437
+2020-W202041066,grid,label,label edge: 500 m or more,dnbr_baseline,44173,7114,2127,53589
+2020-W202041066,own,label,label edge: 500 m or more,dnbr_baseline,44173,7114,2127,53589
+2020-W202041066,grid,label,label edge: 500 m or more,dnbr_reference,43711,3888,2589,56815
+2020-W202041066,own,label,label edge: 500 m or more,dnbr_reference,43711,3888,2589,56815
+2020-W202041066,grid,label,cloud: within 500 m,model,0,0,0,0
+2020-W202041066,own,label,cloud: within 500 m,model,0,0,0,0
+2020-W202041066,grid,label,cloud: within 500 m,model_filtered,0,0,0,0
+2020-W202041066,own,label,cloud: within 500 m,model_filtered,0,0,0,0
+2020-W202041066,grid,label,cloud: within 500 m,dnbr_baseline,0,0,0,0
+2020-W202041066,own,label,cloud: within 500 m,dnbr_baseline,0,0,0,0
+2020-W202041066,grid,label,cloud: within 500 m,dnbr_reference,0,0,0,0
+2020-W202041066,own,label,cloud: within 500 m,dnbr_reference,0,0,0,0
+2020-W202041066,grid,label,cloud: beyond 500 m,model,76211,1671,6602,93534
+2020-W202041066,own,label,cloud: beyond 500 m,model,76211,1671,6602,93534
+2020-W202041066,grid,label,cloud: beyond 500 m,model_filtered,77053,1036,5760,94169
+2020-W202041066,own,label,cloud: beyond 500 m,model_filtered,77053,1036,5760,94169
+2020-W202041066,grid,label,cloud: beyond 500 m,dnbr_baseline,77891,11047,4922,84158
+2020-W202041066,own,label,cloud: beyond 500 m,dnbr_baseline,77891,11047,4922,84158
+2020-W202041066,grid,label,cloud: beyond 500 m,dnbr_reference,76398,5770,6415,89435
+2020-W202041066,own,label,cloud: beyond 500 m,dnbr_reference,76398,5770,6415,89435
+2020-W202041066,grid,label,NDVI before: below 0.3,model,4,339,46,2671
+2020-W202041066,own,label,NDVI before: below 0.3,model,4,339,46,2671
+2020-W202041066,grid,label,NDVI before: below 0.3,model_filtered,0,170,50,2840
+2020-W202041066,own,label,NDVI before: below 0.3,model_filtered,0,170,50,2840
+2020-W202041066,grid,label,NDVI before: below 0.3,dnbr_baseline,0,2341,50,669
+2020-W202041066,own,label,NDVI before: below 0.3,dnbr_baseline,0,2341,50,669
+2020-W202041066,grid,label,NDVI before: below 0.3,dnbr_reference,0,1500,50,1510
+2020-W202041066,own,label,NDVI before: below 0.3,dnbr_reference,0,1500,50,1510
+2020-W202041066,grid,label,NDVI before: 0.3 to 0.6,model,21892,392,4041,35409
+2020-W202041066,own,label,NDVI before: 0.3 to 0.6,model,21892,392,4041,35409
+2020-W202041066,grid,label,NDVI before: 0.3 to 0.6,model_filtered,22232,182,3701,35619
+2020-W202041066,own,label,NDVI before: 0.3 to 0.6,model_filtered,22232,182,3701,35619
+2020-W202041066,grid,label,NDVI before: 0.3 to 0.6,dnbr_baseline,22604,4956,3329,30845
+2020-W202041066,own,label,NDVI before: 0.3 to 0.6,dnbr_baseline,22604,4956,3329,30845
+2020-W202041066,grid,label,NDVI before: 0.3 to 0.6,dnbr_reference,21956,2851,3977,32950
+2020-W202041066,own,label,NDVI before: 0.3 to 0.6,dnbr_reference,21956,2851,3977,32950
+2020-W202041066,grid,label,NDVI before: 0.6 or more,model,54315,940,2515,55454
+2020-W202041066,own,label,NDVI before: 0.6 or more,model,54315,940,2515,55454
+2020-W202041066,grid,label,NDVI before: 0.6 or more,model_filtered,54821,684,2009,55710
+2020-W202041066,own,label,NDVI before: 0.6 or more,model_filtered,54821,684,2009,55710
+2020-W202041066,grid,label,NDVI before: 0.6 or more,dnbr_baseline,55287,3750,1543,52644
+2020-W202041066,own,label,NDVI before: 0.6 or more,dnbr_baseline,55287,3750,1543,52644
+2020-W202041066,grid,label,NDVI before: 0.6 or more,dnbr_reference,54442,1419,2388,54975
+2020-W202041066,own,label,NDVI before: 0.6 or more,dnbr_reference,54442,1419,2388,54975
+2020-W202041066,grid,label,severity: no data,model,76211,0,6602,0
+2020-W202041066,own,label,severity: no data,model,76211,0,6602,0
+2020-W202041066,grid,label,severity: no data,model_filtered,77053,0,5760,0
+2020-W202041066,own,label,severity: no data,model_filtered,77053,0,5760,0
+2020-W202041066,grid,label,severity: no data,dnbr_baseline,77891,0,4922,0
+2020-W202041066,own,label,severity: no data,dnbr_baseline,77891,0,4922,0
+2020-W202041066,grid,label,severity: no data,dnbr_reference,76398,0,6415,0
+2020-W202041066,own,label,severity: no data,dnbr_reference,76398,0,6415,0
+2020-W202041066,grid,label,severity: non-woody,model,0,0,0,0
+2020-W202041066,own,label,severity: non-woody,model,0,0,0,0
+2020-W202041066,grid,label,severity: non-woody,model_filtered,0,0,0,0
+2020-W202041066,own,label,severity: non-woody,model_filtered,0,0,0,0
+2020-W202041066,grid,label,severity: non-woody,dnbr_baseline,0,0,0,0
+2020-W202041066,own,label,severity: non-woody,dnbr_baseline,0,0,0,0
+2020-W202041066,grid,label,severity: non-woody,dnbr_reference,0,0,0,0
+2020-W202041066,own,label,severity: non-woody,dnbr_reference,0,0,0,0
+2020-W202041066,grid,label,severity: unburnt,model,0,0,0,0
+2020-W202041066,own,label,severity: unburnt,model,0,0,0,0
+2020-W202041066,grid,label,severity: unburnt,model_filtered,0,0,0,0
+2020-W202041066,own,label,severity: unburnt,model_filtered,0,0,0,0
+2020-W202041066,grid,label,severity: unburnt,dnbr_baseline,0,0,0,0
+2020-W202041066,own,label,severity: unburnt,dnbr_baseline,0,0,0,0
+2020-W202041066,grid,label,severity: unburnt,dnbr_reference,0,0,0,0
+2020-W202041066,own,label,severity: unburnt,dnbr_reference,0,0,0,0
+2020-W202041066,grid,label,severity: low canopy scorch,model,0,0,0,0
+2020-W202041066,own,label,severity: low canopy scorch,model,0,0,0,0
+2020-W202041066,grid,label,severity: low canopy scorch,model_filtered,0,0,0,0
+2020-W202041066,own,label,severity: low canopy scorch,model_filtered,0,0,0,0
+2020-W202041066,grid,label,severity: low canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202041066,own,label,severity: low canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202041066,grid,label,severity: low canopy scorch,dnbr_reference,0,0,0,0
+2020-W202041066,own,label,severity: low canopy scorch,dnbr_reference,0,0,0,0
+2020-W202041066,grid,label,severity: medium canopy scorch,model,0,0,0,0
+2020-W202041066,own,label,severity: medium canopy scorch,model,0,0,0,0
+2020-W202041066,grid,label,severity: medium canopy scorch,model_filtered,0,0,0,0
+2020-W202041066,own,label,severity: medium canopy scorch,model_filtered,0,0,0,0
+2020-W202041066,grid,label,severity: medium canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202041066,own,label,severity: medium canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202041066,grid,label,severity: medium canopy scorch,dnbr_reference,0,0,0,0
+2020-W202041066,own,label,severity: medium canopy scorch,dnbr_reference,0,0,0,0
+2020-W202041066,grid,label,severity: high canopy scorch,model,0,0,0,0
+2020-W202041066,own,label,severity: high canopy scorch,model,0,0,0,0
+2020-W202041066,grid,label,severity: high canopy scorch,model_filtered,0,0,0,0
+2020-W202041066,own,label,severity: high canopy scorch,model_filtered,0,0,0,0
+2020-W202041066,grid,label,severity: high canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202041066,own,label,severity: high canopy scorch,dnbr_baseline,0,0,0,0
+2020-W202041066,grid,label,severity: high canopy scorch,dnbr_reference,0,0,0,0
+2020-W202041066,own,label,severity: high canopy scorch,dnbr_reference,0,0,0,0
+2020-W202041066,grid,label,severity: canopy burnt,model,0,0,0,0
+2020-W202041066,own,label,severity: canopy burnt,model,0,0,0,0
+2020-W202041066,grid,label,severity: canopy burnt,model_filtered,0,0,0,0
+2020-W202041066,own,label,severity: canopy burnt,model_filtered,0,0,0,0
+2020-W202041066,grid,label,severity: canopy burnt,dnbr_baseline,0,0,0,0
+2020-W202041066,own,label,severity: canopy burnt,dnbr_baseline,0,0,0,0
+2020-W202041066,grid,label,severity: canopy burnt,dnbr_reference,0,0,0,0
+2020-W202041066,own,label,severity: canopy burnt,dnbr_reference,0,0,0,0
+2020-W202041066,grid,label,severity: outside the map,model,0,0,0,0
+2020-W202041066,own,label,severity: outside the map,model,0,0,0,0
+2020-W202041066,grid,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202041066,own,label,severity: outside the map,model_filtered,0,0,0,0
+2020-W202041066,grid,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202041066,own,label,severity: outside the map,dnbr_baseline,0,0,0,0
+2020-W202041066,grid,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202041066,own,label,severity: outside the map,dnbr_reference,0,0,0,0
+2020-W202041066,grid,label,"public, burncube_data",model,76187,1179,6597,83028
+2020-W202041066,own,label,"public, burncube_data",model,76187,1179,6597,83028
+2020-W202041066,grid,label,"public, burncube_data",model_filtered,77029,792,5755,83415
+2020-W202041066,own,label,"public, burncube_data",model_filtered,77029,792,5755,83415
+2020-W202041066,grid,label,"public, burncube_data",dnbr_baseline,77867,5193,4917,79014
+2020-W202041066,own,label,"public, burncube_data",dnbr_baseline,77867,5193,4917,79014
+2020-W202041066,grid,label,"public, burncube_data",dnbr_reference,76374,2388,6410,81819
+2020-W202041066,own,label,"public, burncube_data",dnbr_reference,76374,2388,6410,81819
+2020-W202041066,grid,label,"private, burncube_data",model,24,492,5,10506
+2020-W202041066,own,label,"private, burncube_data",model,24,492,5,10506
+2020-W202041066,grid,label,"private, burncube_data",model_filtered,24,244,5,10754
+2020-W202041066,own,label,"private, burncube_data",model_filtered,24,244,5,10754
+2020-W202041066,grid,label,"private, burncube_data",dnbr_baseline,24,5854,5,5144
+2020-W202041066,own,label,"private, burncube_data",dnbr_baseline,24,5854,5,5144
+2020-W202041066,grid,label,"private, burncube_data",dnbr_reference,24,3382,5,7616
+2020-W202041066,own,label,"private, burncube_data",dnbr_reference,24,3382,5,7616
+2020-W202041066,grid,burncube,burncube_data,model,76972,910,61630,38506
+2020-W202041066,own,burncube,burncube_data,model,76972,910,61630,38506
+2020-W202041066,grid,burncube,burncube_data,model_filtered,77392,697,61210,38719
+2020-W202041066,own,burncube,burncube_data,model_filtered,77392,697,61210,38719
+2020-W202041066,grid,burncube,burncube_data,dnbr_baseline,81531,7407,57071,32009
+2020-W202041066,own,burncube,burncube_data,dnbr_baseline,81531,7407,57071,32009
+2020-W202041066,grid,burncube_severe,burncube_data,model,74614,3268,10024,90112
+2020-W202041066,own,burncube_severe,burncube_data,model,74614,3268,10024,90112
+2020-W202041066,grid,burncube_severe,burncube_data,model_filtered,74860,3229,9778,90151
+2020-W202041066,own,burncube_severe,burncube_data,model_filtered,74860,3229,9778,90151
+2020-W202041066,grid,burncube_severe,burncube_data,dnbr_baseline,76372,12566,8266,80814
+2020-W202041066,own,burncube_severe,burncube_data,dnbr_baseline,76372,12566,8266,80814
