@@ -1,10 +1,254 @@
-# Phase 8/9 — Final evaluation, Part A: rules, rehearsal and test data
+# Phase 8/9 — Final evaluation
+
+**DS purpose:** Measure once how well the frozen model maps burnt land in a region it has never seen, and report the outcome honestly, whatever it is.
+
+**The test target is met on the official set: mean per-fire IoU 0.894 for the model against 0.828 for the frozen baseline.** This covers five fires and only **41.7%** of the evaluated hectares.
+
+**The largest fire tells a different story.** The Snowy Complex is not in the official score, because no image pair passed the rules. In the supplementary result with corrected dates, the baseline beats the model there: 0.865 against 0.819.
+
+The test set was scored once, on 2026-12-25 from 08:46:31 to 08:55:07 UTC, with the rules frozen at 03:51:55 UTC ([log](phase_08/scoring_run.log)). The results were committed (`a1a8f81`) before this text was written.
+
+## Official result
+
+Five fires, all tier 1. Mean per-fire IoU is the official score. The other columns count each pixel once over all five fires.
+
+| Method | Mean per-fire IoU | Pooled IoU | Precision | Recall | F1 | Area error | Hectares covered |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Model (official)** | 0.894 | 0.872 | 0.948 | 0.916 | 0.932 | -3.4% | 41.7% |
+| Model, 5x5 filter (secondary) | 0.913 | 0.891 | 0.963 | 0.923 | 0.942 | -4.2% | 41.7% |
+| dNBR baseline 0.07 | 0.828 | 0.785 | 0.824 | 0.944 | 0.880 | +14.7% | 41.7% |
+| dNBR above 0.10 (untuned) | 0.835 | 0.820 | 0.878 | 0.926 | 0.901 | +5.5% | 41.7% |
+
+| Success criterion (PRD) | Result | Met? |
+| --- | --- | --- |
+| Mean per-fire IoU above the frozen baseline (the test target) | 0.894 against 0.828 | **Met** |
+| Area error within ±15% | -3.4% | **Met** |
+
+- **The mean and the pooled scores agree:** the model wins on both, against the baseline and against dNBR above 0.10.
+- The model has the higher IoU on 5 of 5 fires. Five fires are too few to claim statistical significance.
+- **The baseline finds more of the burnt land** (recall 0.944 against 0.916). The model wins because it marks far less unburnt land as burnt (precision 0.948 against 0.824).
+- The area error of -3.4% is partly a cancellation: 555,871 false positives against 933,406 missed pixels. Per fire it runs from -12.5% to -1.7%.
+- The 5x5 filter scores higher (0.913). It is secondary and does not replace the official result (C11).
+- All five fires are tier 1, so "tier 1 alone" gives the same numbers.
+
+## Per fire
+
+| Fire | Method | IoU | Precision | Recall | F1 | Label ha | Mapped ha | Area error |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2020-W202034022 Glen Valley | Model | 0.926 | 0.980 | 0.944 | 0.961 | 508.5 | 489.9 | -3.7% |
+| 2020-W202034022 Glen Valley | Model, 5x5 filter | 0.959 | 0.995 | 0.964 | 0.979 | 508.5 | 492.6 | -3.1% |
+| 2020-W202034022 Glen Valley | dNBR baseline 0.07 | 0.882 | 0.987 | 0.893 | 0.937 | 508.5 | 459.8 | -9.6% |
+| 2020-W202034022 Glen Valley | dNBR above 0.10 | 0.789 | 0.992 | 0.794 | 0.882 | 508.5 | 407.0 | -20.0% |
+| 2020-W202036026 Walwa | Model | 0.945 | 0.992 | 0.952 | 0.972 | 107,352.3 | 103,074.8 | -4.0% |
+| 2020-W202036026 Walwa | Model, 5x5 filter | 0.956 | 0.994 | 0.961 | 0.977 | 107,352.3 | 103,856.8 | -3.3% |
+| 2020-W202036026 Walwa | dNBR baseline 0.07 | 0.869 | 0.887 | 0.977 | 0.930 | 107,352.3 | 118,138.5 | +10.0% |
+| 2020-W202036026 Walwa | dNBR above 0.10 | 0.922 | 0.953 | 0.965 | 0.959 | 107,352.3 | 108,685.1 | +1.2% |
+| 2020-W202041035 Tambo Complex | Model | 0.847 | 0.925 | 0.909 | 0.917 | 292,827.0 | 287,715.4 | -1.7% |
+| 2020-W202041035 Tambo Complex | Model, 5x5 filter | 0.870 | 0.946 | 0.916 | 0.931 | 292,827.0 | 283,468.4 | -3.2% |
+| 2020-W202041035 Tambo Complex | dNBR baseline 0.07 | 0.746 | 0.783 | 0.940 | 0.855 | 292,827.0 | 351,331.9 | +20.0% |
+| 2020-W202041035 Tambo Complex | dNBR above 0.10 | 0.780 | 0.837 | 0.919 | 0.876 | 292,827.0 | 321,365.0 | +9.7% |
+| 2020-W202041060 Shannonvale | Model | 0.852 | 0.986 | 0.863 | 0.920 | 38,773.1 | 33,915.5 | -12.5% |
+| 2020-W202041060 Shannonvale | Model, 5x5 filter | 0.859 | 0.992 | 0.865 | 0.924 | 38,773.1 | 33,817.4 | -12.8% |
+| 2020-W202041060 Shannonvale | dNBR baseline 0.07 | 0.812 | 0.902 | 0.891 | 0.896 | 38,773.1 | 38,276.9 | -1.3% |
+| 2020-W202041060 Shannonvale | dNBR above 0.10 | 0.821 | 0.937 | 0.870 | 0.902 | 38,773.1 | 36,008.6 | -7.1% |
+| 2020-W202041066 Bindi | Model | 0.902 | 0.979 | 0.920 | 0.949 | 3,312.5 | 3,115.3 | -6.0% |
+| 2020-W202041066 Bindi | Model, 5x5 filter | 0.919 | 0.987 | 0.930 | 0.958 | 3,312.5 | 3,123.6 | -5.7% |
+| 2020-W202041066 Bindi | dNBR baseline 0.07 | 0.830 | 0.876 | 0.941 | 0.907 | 3,312.5 | 3,557.5 | +7.4% |
+| 2020-W202041066 Bindi | dNBR above 0.10 | 0.862 | 0.930 | 0.923 | 0.926 | 3,312.5 | 3,286.7 | -0.8% |
+
+![IoU per fire](figures/phase_08/test/official/iou_per_fire.png)
+
+## Supplementary result (C13): the Snowy Complex with corrected dates
+
+**This result does not decide whether the test target is met.** It never replaces the official one.
+
+The Snowy Complex alone (`2020-W202045016-C13`, 559,697.8 ha of valid burnt label):
+
+| Method | Mean per-fire IoU | Pooled IoU | Precision | Recall | F1 | Area error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Model | 0.819 | 0.819 | 0.980 | 0.833 | 0.900 | -15.0% |
+| Model, 5x5 filter | 0.834 | 0.834 | 0.982 | 0.846 | 0.909 | -13.8% |
+| dNBR baseline 0.07 | 0.865 | 0.865 | 0.943 | 0.912 | 0.927 | -3.3% |
+| dNBR above 0.10 | 0.842 | 0.842 | 0.953 | 0.878 | 0.914 | -7.9% |
+
+All six fires together, 98.8% of the evaluated hectares:
+
+| Method | Mean per-fire IoU | Pooled IoU | Precision | Recall | F1 | Area error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Model | 0.882 | 0.844 | 0.966 | 0.869 | 0.915 | -10.0% |
+| Model, 5x5 filter | 0.899 | 0.860 | 0.974 | 0.880 | 0.925 | -9.7% |
+| dNBR baseline 0.07 | 0.834 | 0.830 | 0.889 | 0.926 | 0.907 | +4.3% |
+| dNBR above 0.10 | 0.836 | 0.834 | 0.920 | 0.899 | 0.909 | -2.3% |
+
+- **On the Snowy Complex the baseline beats the model**, also after the 5x5 filter. dNBR above 0.10 beats the model too.
+- The model misses 16.7% of the burnt pixels there. Its area error is -15.05%, just outside ±15%.
+- With all six fires the model still leads, on the mean (0.882 against 0.834) and on the pooled IoU. **The pooled lead is small: 0.844 against 0.830**, because this one fire holds more than half of the burnt pixels.
+- The area error of the six fires is -10.0% for the model and +4.3% for the baseline.
+
+## Comparison with BurnCube
+
+BurnCube is an **interim** product. It covers the **whole financial year** (1 July 2019 to 30 June 2020), so it can include burns outside the dates of our images. It is **not ground truth**. Every valid pixel has BurnCube data, so all methods are scored on the same pixels.
+
+The five official fires, against the label:
+
+| Method | Mean per-fire IoU | Pooled IoU | Precision | Recall | F1 | Area error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Model | 0.894 | 0.872 | 0.948 | 0.916 | 0.932 | -3.4% |
+| dNBR baseline 0.07 | 0.828 | 0.785 | 0.824 | 0.944 | 0.880 | +14.7% |
+| BurnCube `wofsmoderate` | 0.650 | 0.681 | 0.699 | 0.964 | 0.810 | +37.9% |
+| BurnCube `wofssevere` | 0.814 | 0.796 | 0.860 | 0.914 | 0.886 | +6.3% |
+
+The Snowy Complex alone (supplementary), against the label:
+
+| Method | Mean per-fire IoU | Pooled IoU | Precision | Recall | F1 | Area error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Model | 0.819 | 0.819 | 0.980 | 0.833 | 0.900 | -15.0% |
+| dNBR baseline 0.07 | 0.865 | 0.865 | 0.943 | 0.912 | 0.927 | -3.3% |
+| BurnCube `wofsmoderate` | 0.854 | 0.854 | 0.871 | 0.979 | 0.921 | +12.4% |
+| BurnCube `wofssevere` | 0.876 | 0.876 | 0.943 | 0.925 | 0.934 | -1.9% |
+
+- On the official fires the model agrees better with the label than both BurnCube layers.
+- On the Snowy Complex both BurnCube layers score higher than the model. With all six fires, `wofssevere` and the model are nearly equal on pooled IoU (0.845 and 0.844).
+- With BurnCube as the reference on the five fires, the mean IoU of the model is 0.626 (`wofsmoderate`) and 0.828 (`wofssevere`). The baseline gets 0.615 and 0.766.
+
+## Validation against test
+
+| | Validation, 45 fires | Test, 5 fires (41.7% of the hectares) | Change |
+| --- | ---: | ---: | ---: |
+| Model, mean per-fire IoU | 0.933 | 0.894 | -0.039 |
+| Baseline, mean per-fire IoU | 0.823 | 0.828 | +0.005 |
+| Lead of the model | 0.110 | 0.067 | -0.044 |
+| Model, pooled IoU | 0.897 | 0.872 | -0.025 |
+| Baseline, pooled IoU | 0.735 | 0.785 | +0.050 |
+
+The model loses some accuracy in the new region and the baseline does not. These are **possible causes, not proven ones**:
+
+- **The labels.** The large polygons contain farmland and unburnt patches. In the official fires 86% of the missed pixels lie in the severity classes "non-woody" and "unburnt".
+- **Long gaps between the images.** The Tambo pair spans 16 November to 27 February and the Snowy pair 1 November to 20 March. Vegetation can recover before the second image, and lightly burnt land may then look unburnt.
+- **Light burns under a living canopy.** On the Snowy Complex the model finds 72% of the class "low canopy scorch", the baseline 92%. The training fires may hold too few such cases.
+- **Few fires.** With five fires, one or two difficult ones move the mean a lot.
+
+## Error analysis (C12)
+
+IoU, precision and recall are pooled here. "Fires" is the number of official fires with burnt label pixels in the class. The Snowy columns are supplementary.
+
+| Class | Valid pixels | Fires | Model IoU | Baseline IoU | Model precision | Model recall | Snowy: pixels | Snowy: model IoU | Snowy: baseline IoU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Public land | 17,348,078 | 5 | 0.926 | 0.889 | 0.964 | 0.959 | 16,520,161 | 0.831 | 0.893 |
+| Private land | 4,661,101 | 4 | 0.387 | 0.283 | 0.694 | 0.467 | 2,048,784 | 0.573 | 0.488 |
+| Edge distance 40 to 100 m | 593,643 | 5 | 0.594 | 0.607 | 0.801 | 0.696 | 367,782 | 0.495 | 0.563 |
+| Edge distance 100 to 500 m | 3,041,034 | 5 | 0.775 | 0.754 | 0.936 | 0.818 | 1,870,858 | 0.638 | 0.711 |
+| Edge distance 500 m or more | 18,374,502 | 5 | 0.901 | 0.798 | 0.955 | 0.942 | 16,330,305 | 0.845 | 0.888 |
+| Masked cloud within 500 m | 2,921,208 | 4 | 0.875 | 0.842 | 0.969 | 0.900 | 3,896,318 | 0.773 | 0.883 |
+| Masked cloud beyond 500 m | 19,087,971 | 5 | 0.871 | 0.778 | 0.945 | 0.918 | 14,672,627 | 0.833 | 0.859 |
+| NDVI before the fire below 0.3 | 76,151 | 4 | 0.161 | 0.164 | 0.404 | 0.210 | 101,689 | 0.386 | 0.354 |
+| NDVI before the fire 0.3 to 0.6 | 7,099,262 | 5 | 0.803 | 0.643 | 0.941 | 0.846 | 1,841,687 | 0.687 | 0.654 |
+| NDVI before the fire 0.6 or more | 14,833,766 | 5 | 0.893 | 0.836 | 0.950 | 0.937 | 16,625,569 | 0.827 | 0.878 |
+
+- **Private land is the weakest large class:** IoU 0.387 against 0.926 on public land. The baseline is lower still (0.283). Land tenure is as of 2026.
+- **The baseline is slightly ahead of the model in two official classes:** 40 to 100 m from the edge (0.607 against 0.594) and NDVI below 0.3 (0.164 against 0.161). The second class is small.
+- Nearness to masked cloud makes little difference in the official fires. On the Snowy Complex the model's IoU drops to 0.773 near cloud.
+
+**Recall by fire severity class.** Only recall is reported, because the classes exist inside the label only. The label includes unburnt patches inside the polygon, so low recall in "unburnt" is expected.
+
+| Class in the severity map | Burnt label pixels | Fires | Model recall | Baseline recall | Missed by the model (share of all misses) | Snowy: pixels | Snowy: model recall | Snowy: baseline recall | Snowy: missed by the model |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| No data in the map (not a severity class) | 169,343 | 5 | 0.913 | 0.933 | 14,719 (2%) | 458,802 | 0.974 | 0.989 | 11,746 (1%) |
+| non-woody | 569,884 | 3 | 0.190 | 0.488 | 461,592 (49%) | 168,036 | 0.138 | 0.626 | 144,914 (6%) |
+| Unburnt (low recall expected) | 812,719 | 3 | 0.575 | 0.652 | 345,767 (37%) | 960,406 | 0.059 | 0.156 | 903,323 (39%) |
+| low canopy scorch | 3,374,596 | 3 | 0.968 | 0.991 | 109,317 (12%) | 4,170,755 | 0.719 | 0.917 | 1,170,378 (50%) |
+| medium canopy scorch | 790,456 | 3 | 0.998 | 1.000 | 1,611 (0%) | 1,751,828 | 0.945 | 0.999 | 96,526 (4%) |
+| high canopy scorch | 3,691,124 | 3 | 1.000 | 1.000 | 388 (0%) | 4,831,631 | 0.997 | 1.000 | 13,452 (1%) |
+| canopy burnt | 1,661,214 | 3 | 1.000 | 1.000 | 12 (0%) | 1,650,987 | 1.000 | 1.000 | 601 (0%) |
+
+- Where the canopy was scorched at a medium level or more, the model finds more than 99.7% in the official fires.
+- **On the Snowy Complex half of the misses are "low canopy scorch".** The map calls this land burnt, so these look like real model errors rather than label noise.
+- Glen Valley and Bindi are not covered by the map. All their burnt pixels are in the "no data" row.
+
+## What the error maps show
+
+- **Green farmland and clearings inside the polygons** are missed in Tambo and Shannonvale. The baseline and BurnCube leave parts of the same patches out, and the images show no scar there.
+- **The older scar in Bindi** is missed as one block by the model and the baseline. It was already visible before the fire, so nothing changed between the images.
+- **Scattered false positives in the north of the Tambo grid.** Tambo holds 94% of the model's false positives, counted on each fire's own grid. The baseline marks much more there, farmland included.
+- **The Snowy Complex** has speckled misses across the north and centre, often near cloud. Two larger patches, in the north-west and the south, are also missed by the baseline.
+- **BurnCube `wofsmoderate`** marks wide areas outside the polygons on all five fires. One such block in Tambo looks like an old scar in our pre-fire image.
+
+Figures: [Glen Valley](figures/phase_08/test/official/errors_2020-W202034022.jpg), [Walwa](figures/phase_08/test/official/errors_2020-W202036026.jpg), [Tambo](figures/phase_08/test/official/errors_2020-W202041035.jpg), [Shannonvale](figures/phase_08/test/official/errors_2020-W202041060.jpg), [Bindi](figures/phase_08/test/official/errors_2020-W202041066.jpg), [Snowy Complex](figures/phase_08/test/supplementary/2020-W202045016-C13/errors_2020-W202045016-C13.jpg), [IoU per fire with the Snowy Complex](figures/phase_08/test/supplementary/2020-W202045016-C13/iou_per_fire.png).
+
+## Limitations
+
+- **Five fires.** No statistical significance is claimed. Tambo alone holds 66% of the burnt pixels in the pooled scores.
+- **Two large fires are not in the official score.** The Snowy Complex (665,370.2 ha): smoke before its recorded start and winter images after its end leave both composites below the 90% of C6. Hotham Heights (14,069.9 ha): two hazy images were rejected by eye, and the composite covers 86.0%.
+- **The official set may flatter the model.** It scores lower on the Snowy Complex than on any official fire.
+- **Label noise.** Polygons include farmland and unburnt patches, and the Bindi label counts an older scar as burnt.
+- **Unmasked cloud and shadow:** about 2% of the land in the Snowy post-fire image, and about 2% of the box in Glen Valley. Both are estimates by eye.
+- **Only valid pixels count.** Hectares leave out the 40 m grey zone, cloud and water, so they are not the full burnt area.
+- **Order of events in Part A.** The test lock was opened before the code was committed, and rules were corrected after fire outlines, hotspot dates and cloud cover had been read. No test label or prediction existed then. C13 was written after the problem with the Snowy dates was known. At that time the five ready fires had labels, but the Snowy Complex had no image or label, and no prediction existed for any test fire.
+
+## What was done
+
+- The audit of Part A2 was saved, and all checks before the run passed: tests, frozen rules, both data audits, memory and disk.
+- The score lock was opened in its own commit (`8a408c2`), the run finished without an error, and the lock was closed again.
+- **The scores were computed again from `counts.csv`** by a separate script that uses none of the frozen functions. It compared 4,882 values and found 0 differences. Valid pixels per fire equal the dataset summaries, and no `-C13` fire is in the official counts.
+- Nothing was retrained, tuned or changed.
+
+## Artefacts produced
+
+- `reports/metrics/phase_08.json` — headline scores and verdict
+- `reports/phase_08/test/official/`, `reports/phase_08/test/supplementary/2020-W202045016-C13/` — `counts.csv` and `summary.csv`
+- `reports/phase_08/scoring_run.log` — log of the single run
+- `scripts/recheck_scores.py`, `reports/phase_08/recheck_{per_fire,scores}.csv` — the separate recomputation
+- `reports/figures/phase_08/test/` — IoU per fire and error maps
+- `docs/audit/phase_08_part_A2_audit.md` — audit of Part A2
+
+## Metrics
+
+| Metric | Value | Source |
+| --- | --- | --- |
+| Mean per-fire IoU, model and baseline | 0.8945, 0.8278 | `reports/metrics/phase_08.json` → `test.official.all` |
+| Pooled IoU, model and baseline | 0.8719, 0.7855 | same |
+| Area error, model | -3.41% | same → `test.verdict.area_error_pct` |
+| Test target met | true | same → `test.verdict.test_target_met` |
+| Fires better than the baseline | 5 of 5 | same → `test.verdict.fires_better_than_baseline` |
+| Snowy Complex alone, and all six fires | tables above | same → `test.supplementary` |
+| Precision, recall, F1, error classes, BurnCube | tables above | `summary.csv` in `reports/phase_08/test/official/` and `.../supplementary/2020-W202045016-C13/` |
+| Scores per fire | table above | `reports/phase_08/recheck_per_fire.csv` |
+| Validation scores | 0.933, 0.823 | `reports/metrics/phase_06.json` → `validation`, `comparison` |
+| Share of the evaluated hectares, official and with the supplementary fire | 41.7%, 98.8% | `reports/metrics/phase_08_data.json` → `test_data`, `test_data_supplementary` |
+| Tests passed with the lock closed | 252 of 252 | same → `pytest` |
+
+## Deviations from PRD
+
+- None in Part B. The process deviation of Part A is listed under Limitations.
+
+## Open issues
+
+1. The model misses lightly burnt forest on the Snowy Complex. Nothing may be changed for it in this phase.
+2. The README has no test results yet. That is Phase 9.
+
+## How to reproduce
+
+The test set is scored once. The scoring step refuses to run while `reports/phase_08/test` exists or the lock is closed. The recomputation can be repeated at any time:
+
+```bash
+conda activate victoria-burnt
+python scripts/recheck_scores.py
+pytest
+```
+
+The single run was `python scripts/run_phase_08.py --step score --final-run` at commit `8a408c2`.
+
+---
+
+## History: Part A and Part A2 — rules, rehearsal and test data
+
+*Written before the scoring run and kept unchanged. Sentences such as "no result exists" describe the state at that time.*
 
 **DS purpose:** Fix every evaluation rule and test the scoring code on training-side fires first, so that the test set can be scored once, without choices made after seeing a result. This part then builds the East Gippsland test data.
 
 **No model, baseline or BurnCube result exists for the test set.** `evaluation.scores_locked` is still true.
 
-## What was done
+### What was done
 
 - The scoring code was compared with PRD C12, corrected, rehearsed on four fires outside the Test AOI and frozen.
 - 24 test fires were identified. Seven have 500 ha or more in the AOI and Victoria and are evaluated.
@@ -14,7 +258,7 @@
 - With the supplementary version, the set covers 1,150,956.9 ha, which is **98.8%** of the evaluated hectares.
 - Labels and features were rebuilt at 75,071 random pixels of the official set and 19,998 of the supplementary version by a second route: 0 differences in label, ignore reason and pixel owner.
 
-### C12 against the code
+#### C12 against the code
 
 | C12 rule | First version (`b580bfe`) | Now | Match |
 | --- | --- | --- | --- |
@@ -40,7 +284,7 @@ Where C12 leaves room, the code does this:
 - A composite pixel without a usable date keeps the class snow, or water before the fire, when a cloud-free date shows it. It is ignored for that reason.
 - For a composite, the C7 window for other fires runs from the earliest pre-fire date used to the latest post-fire date used.
 
-### Order of events
+#### Order of events
 
 This is stated plainly because it is a weakness of the process:
 
@@ -51,7 +295,7 @@ This is stated plainly because it is a weakness of the process:
 
 Evidence: file times and SHA-256 hashes in [first_freeze_file_times.csv](phase_08/first_freeze_file_times.csv), and the freeze files with a [note](phase_08/frozen_rules_note.md). Files changed after the first freeze, before the C12 correction: `configs/config.yaml` (lock and comment), `src/victoria_burnt/imagery.py`, `scripts/check_test_data.py` (new), `README.md`, `tests/test_config.py`, `tests/test_benchmark.py`, `tests/test_phase_03.py`. The frozen modules kept their hashes until then.
 
-### A bug found in the test images
+#### A bug found in the test images
 
 On 2020-01-28 two scenes per tile overlap. The first scene's "no data" flag hid the data of the second, and the log called 0% of `2020-W202044043` clear. The true value is 83.5%.
 
@@ -60,7 +304,7 @@ On 2020-01-28 two scenes per tile overlap. The first scene's "no data" flag hid 
 - Phase 3 has nine dates with doubled scenes. All nine keep the same values.
 - Of the 334 Phase 3 dates that span several tiles, only those among the nine were computed again. None of the 334 lies within 0.5 points below a C6 limit, so an effect of the size seen here could not change a selection.
 
-### Rehearsal
+#### Rehearsal
 
 | Fire | Tier | Why chosen | Result |
 | --- | --- | --- | --- |
@@ -71,7 +315,7 @@ On 2020-01-28 two scenes per tile overlap. The first scene's "no data" flag hid 
 
 The first version differed from Phase 4 in 367 label pixels of `2020-W202014018`, because it counted the neighbours as burnt. With C12 the difference is gone. The rehearsal scores are not reported: the model was trained on these fires.
 
-### Test fires of 500 ha or more
+#### Test fires of 500 ha or more
 
 | Fire | Name | Start | C2 end | ha | Pre | Post | Status |
 | --- | --- | --- | --- | ---: | --- | --- | --- |
@@ -90,7 +334,7 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 - `2020-W202045016`: the hotspots show the area burning at least 15 days before its recorded start (next section). Several fires were probably merged into this complex.
 - `2020-W202036026`: two large parts lie 9.8 km apart.
 
-### `2020-W202045016`: how the end date comes about
+#### `2020-W202045016`: how the end date comes about
 
 - Recorded start 2020-01-06, C2 end 2020-06-07, 20,346 detections on 89 days.
 - Before the recorded start there are **37,600 detections on 15 days**, back to 2019-12-22, the first day searched. The other six fires have at most 10.
@@ -113,7 +357,7 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 - The last detection, on 7 June, is a single one outside the polygon. It alone moves the end date from 27 May to 7 June.
 - Under C2 the post-fire image would come from June or July, five months after most of the burning.
 
-### Images rejected by eye
+#### Images rejected by eye
 
 The state of Part A. The 23 rejected dates of the Snowy Complex are in [visual_check.csv](phase_08/visual_check.csv).
 
@@ -126,14 +370,14 @@ The state of Part A. The 23 rejected dates of the Snowy Complex are in [visual_c
 
 **The two verdicts on 2 and 7 February decide the tier of `2020-W202044043`.** With both rejected, its composite covers 86.0% of the polygon, below the 90% of C6. With them it passed. The verdicts were written before the new composite was computed and were not changed afterwards. The pass for 2020-01-18 is borderline (haze, ground visible).
 
-### Data sources
+#### Data sources
 
 - **Scene lists.** The DEA STAC service was offline from 23 December 2026. The lists were read from the STAC records in DEA's public bucket. Check: for 59 fires and 1,281 scenes of Phase 3, both ways give the same scenes and data types.
 - **BurnCube:** downloaded for the five ready fires; no pixel without an observation. The product has interim status and covers 1 July 2019 to 30 June 2020. Only files, grid and coverage were checked, not the values against the labels.
 - **PLM25:** 90,536 records, CC BY 4.0. It shows land tenure as of 2026, not 2020.
 - **Severity map:** ordered by Philip through [DataShare](https://datashare.maps.vic.gov.au/search?md=7b4e8b68-7803-5844-8b12-4edda539cb4d), on disk since 2026-12-25. See "Part A2, STEP 2".
 
-### Part A2, STEP 1: code for PRD C13
+#### Part A2, STEP 1: code for PRD C13
 
 STEP 1 of [phase_08_part_A2.md](../docs/phase_08_part_A2.md) is finished. The rules were frozen at 03:51:55 UTC on 2026-12-25 in [frozen_rules_c13.json](phase_08/frozen_rules_c13.json) and committed in `c80b259`. No image of `2020-W202045016` had been opened or downloaded at that time. Everything above this section is the state of Part A, except the status of this fire.
 
@@ -145,7 +389,7 @@ STEP 1 of [phase_08_part_A2.md](../docs/phase_08_part_A2.md) is finished. The ru
 - **Dry run.** `select`, `build` and `audit` also ran for both versions on the rehearsal fires, with a supplementary composite (`2018-W201812048`). Its tables went to a temporary folder and are not kept.
 - **Not rehearsed on a real fire:** corrected dates that differ from the recorded ones. No rehearsal fire has them, so only unit tests cover this.
 
-### Part A2, STEP 2: the Snowy Complex
+#### Part A2, STEP 2: the Snowy Complex
 
 **Dates (point 8).** `--step dates` gives the values listed in the handover below, now saved in [corrected_dates.csv](phase_08/corrected_dates.csv). C13 applies to `2020-W202045016` only: 66.1% of its detections lie before the recorded start. Detections per week from the corrected start, 2019-11-25:
 
@@ -215,7 +459,7 @@ Up to the day of the supplementary pre-fire image (2019-11-01) there are 0 detec
 - **Both audits** pass, with the frozen rules unchanged.
 - The data folder grew from 16.1 to 36.9 GB in STEP 2, features included. This is below the 60 GB limit.
 
-### Handover for STEP 2 (written before it, now done)
+#### Handover for STEP 2 (written before it, now done)
 
 **Philip's decisions.** C2 is unchanged. The rejections of 2 and 7 February for `2020-W202044043` stand, so it stays tier 3. The image pair of `2020-W202041066` stays.
 
@@ -267,7 +511,7 @@ python scripts/check_test_data.py --region supplementary --samples 20000
 - **Not run yet:** `report_corrected_dates.py` and `check_test_data.py --region supplementary`. Neither is frozen, so they can be fixed.
 - **Do not rerun `report_end_date.py`.** It reads every saved hotspot file, so its counts before the start date would now include the longer search.
 
-## Artefacts produced
+### Artefacts produced
 
 - `src/victoria_burnt/{composite,evaluation,testset}.py`, `scripts/run_phase_08.py` — composites, scoring, test data; steps for rehearsal, data and scoring
 - `scripts/check_test_data.py`, `scripts/report_end_date.py` — independent pixel check; end date analysis
@@ -286,7 +530,7 @@ python scripts/check_test_data.py --region supplementary --samples 20000
 - `reports/figures/phase_08/{images,alignment}/` — image and alignment figures. The composite shown for `2020-W202044043` is the first one, which includes the rejected dates.
 - `data/interim/phase_08/test_datasets/` — features and labels, not committed
 
-## Metrics
+### Metrics
 
 | Metric | Value | Source |
 | --- | --- | --- |
@@ -303,13 +547,13 @@ python scripts/check_test_data.py --region supplementary --samples 20000
 | Edge distance class differences, official | 7, on the class limit | `reports/phase_08/pixel_check_test.csv` |
 | Tests passed after STEP 2 of Part A2 | 252 of 252 | `reports/metrics/phase_08_data.json` → `pytest` |
 
-## Deviations from PRD
+### Deviations from PRD
 
 - None in the rules. The process deviation (lock opened before the commit) is described under "Order of events".
 - The first build wrote the test datasets into `data/processed`, next to the training fires. A Phase 4 test caught it. They were built again in their own folder, with the same labels, and the test was not loosened. No training step ran in between.
 - Edge distance classes come from a drawn buffer, so pixels within 0.64 m of a limit can fall in the neighbouring class. This touches the error analysis only.
 
-## Open issues
+### Open issues
 
 1. **Part B, the single scoring run**, has not started. `evaluation.scores_locked` is still true.
 2. **The official result covers 41.7% of the evaluated hectares.** This needs to stand next to every official score.
@@ -317,7 +561,7 @@ python scripts/check_test_data.py --region supplementary --samples 20000
 4. The severity map has no data for `2020-W202034022` and `2020-W202041066`. Recall by severity class leaves them out.
 5. `2020-W202034022`: one cloud shadow and a few small clouds, about 2% of the box, are not masked.
 
-## How to reproduce
+### How to reproduce
 
 The state of Part A comes from commit `ba556b5`, where `select` still had the option `--hold`. With the code in force:
 
