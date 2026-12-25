@@ -5,9 +5,13 @@ from __future__ import annotations
 import json
 import re
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
+import rasterio
+import rasterio.features
+import rasterio.warp
 import shapely
 
 from victoria_burnt import imagery, webmap
@@ -115,6 +119,21 @@ def test_the_page_is_complete_and_small(page):
     assert sum(p.stat().st_size for p in MAP.rglob("*") if p.is_file()) < SETTINGS["max_total_mb"] * 1e6
 
 
+def test_the_grey_zone_lies_on_the_outline_to_the_pixel(page):
+    """``webmap.alignment`` cannot see a shift below 40 m, because the grey zone hides it. The grey zone itself can."""
+    for fire in page[1]["fires"]:
+        shown = webmap.read_classes(MAP / "overlays" / f"{fire['id']}_errors_model.png")
+        (south, west), (north, east) = fire["bounds"]
+        left, bottom, right, top = rasterio.warp.transform_bounds(webmap.GEOGRAPHIC, webmap.WEB, west, south, east, north)
+        transform = rasterio.transform.from_bounds(left, bottom, right, top, *shown.shape[::-1])
+        line = gpd.GeoSeries([shapely.geometry.shape(fire["outline"]).boundary], crs=webmap.GEOGRAPHIC).to_crs(CFG.area_crs).buffer(CFG.grey_zone_m)
+        band = rasterio.features.geometry_mask(line.to_crs(webmap.WEB), shown.shape, transform, invert=True)
+        band &= shown != webmap.OUTSIDE
+        unscored = shown == webmap.ERRORS["not_scored"]
+        share = {(dy, dx): unscored[np.roll(band, (dy, dx), (0, 1))].mean() for dy in range(-2, 3) for dx in range(-2, 3)}
+        assert max(share, key=share.get) == (0, 0), (fire["id"], share)
+
+
 def test_every_number_on_the_page_is_a_committed_one(page):
     _, data = page
     scores = pd.read_csv(CFG.paths.reports / "phase_08" / "recheck_per_fire.csv").set_index(["result", "fire_id", "method"])
@@ -131,3 +150,43 @@ def test_every_number_on_the_page_is_a_committed_one(page):
 
 def test_the_score_lock_is_closed():
     assert CFG.evaluation.scores_locked is True
+
+
+# --- README and summary -----------------------------------------------------------------------
+
+
+def committed_scores() -> dict[str, dict[str, tuple[str, str, str]]]:
+    """Block -> method -> mean IoU, pooled IoU and area error, written as in the README."""
+    test, out = CFG.paths.reports / "phase_08" / "test", {}
+    for block, folder, fires in (("OFFICIAL", "official", "all"), ("SUPPLEMENTARY", "supplementary/2020-W202045016-C13", "supplementary fire alone")):
+        table = pd.read_csv(test / folder / "summary.csv")
+        table = table[(table["fires"] == fires) & (table["reference"] == "label")]
+        exact = pd.read_csv(CFG.paths.reports / "phase_08" / "recheck_scores.csv")  # six decimals, for rounding once only
+        exact = exact[(exact["result"] == block.lower()) & (exact["fires"] == fires)].set_index("method")
+        rows = {m: (r["mean_iou"], r["pooled_iou"], r["difference_pct"]) for m, r in exact.iterrows()}
+        for r in table[(table["subset"] == "burncube_data") & table["method"].str.startswith("burncube")].itertuples():
+            rows[r.method] = (r.mean_iou, r.pooled_iou, r.difference_pct)
+        out[block] = {m: (f"{a:.3f}", f"{b:.3f}", f"{c:+.1f}%") for m, (a, b, c) in rows.items()}
+    return out
+
+
+def test_the_results_table_of_the_readme_is_the_committed_result():
+    text = (CFG.repo_root / "README.md").read_text(encoding="utf-8").replace("*", "")
+    names = {"Model": "model", "dNBR baseline (above 0.07)": "dnbr_baseline", "dNBR above 0.10 (untuned reference)": "dnbr_reference", "Secondary: model with a 5x5 filter": "model_filtered",
+             "Interim product, not ground truth: BurnCube moderate": "burncube", "Interim product, not ground truth: BurnCube severe": "burncube_severe"}  # fmt: skip
+    expected, found, block = committed_scores(), {}, None
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip("| ").split("|")]
+        block = next((b for b in expected if line.startswith(f"| {b}:")), block)
+        if block and cells[0] in names and len(cells) == 4:
+            found.setdefault(block, {})[names[cells[0]]] = tuple(cells[1:])
+    assert found == expected
+
+
+@pytest.mark.parametrize("name", ["README.md", "docs/summary.md"])
+def test_the_headline_never_stands_without_its_limits(name):
+    text, scores = (CFG.repo_root / name).read_text(encoding="utf-8"), committed_scores()
+    share = json.loads((CFG.paths.metrics / "phase_08_data.json").read_text())["test_data"]["ready_share_pct"]
+    numbers = [scores[b][m][0] for b in scores for m in ("model", "dnbr_baseline")] + [f"{share}%", "five fires", "Snowy Complex"]
+    start = text.index(numbers[0]) - 400
+    assert all(number in text[max(start, 0) : start + 1400] for number in numbers)
