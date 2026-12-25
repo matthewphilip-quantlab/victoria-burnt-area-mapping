@@ -303,6 +303,11 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - An image is rejected by eye only for cloud, smoke, shadow or missing data. A burn scar that is already visible in a pre-fire image is reported, not rejected.
 - Known when this rule was written: the weekly detection counts from the recorded start, the number of detections before it, and the cloud cover of the C2 dates. Not known: any image, label or score of this fire.
 
+### C14. Phase 9 display and reproducibility
+- The probabilities of the scoring run were not saved. The frozen model may predict the scored fires again, for the interactive map only. The TP, FP, FN and TN of every map must equal the committed `counts.csv` (scope `grid`, reference `label`, subset `all`). If one count differs, the map is not made and the difference is reported.
+- No new score, threshold, subset or method is computed on the test set, and no committed result changes. `evaluation.scores_locked` stays true.
+- Reproducibility is shown in a clean clone: the environment is built from the lock file, the tests pass, the Phase 8 scores are recomputed from the committed counts, and the Phase 5 and Phase 6 metrics are produced again from the saved data. Downloading all imagery again is not required. What was not tested is stated in the README.
+
 ## Decision log
 
 Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; two items stay open until their phase.
@@ -335,6 +340,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C12 Phase 8 test protocol | One grid, image pair and mask set per test fire of at least 500 ha; other 2019–20 bushfires in a grid are ignored; composites only for an image without a qualifying date; official score is the mean per-fire IoU against the frozen baseline; pooled scores and area error use each pixel once; scoring runs once (2026-12-25) | Phase 8 |
 | C12 Severity map | The DataVic 2019–20 fire severity map is used for recall by severity class only, never as a label (2026-12-25) | Phase 8 |
 | C13 Fires with a wrong recorded start date | A test fire with more than 10% of its detections before its recorded start date gets a supplementary result with corrected dates. The official result follows C2, C6 and C12 and is never replaced by it (2026-12-25) | Phase 8 |
+| C14 Phase 9 display | Test predictions may be made again for the map only, if their counts equal the committed ones; no new score, no change to any result (2026-12-25) | Phase 9 |
 
 **Still open**
 
