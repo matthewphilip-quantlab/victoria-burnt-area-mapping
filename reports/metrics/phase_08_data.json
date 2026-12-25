@@ -180,7 +180,7 @@
     "scores": "not reported: the model was trained on these fires"
   },
   "test_data": {
-    "generated_utc": "2026-12-25T03:22:42+00:00",
+    "generated_utc": "2026-12-25T08:35:57+00:00",
     "area_crs": "EPSG:3577",
     "test_lock": false,
     "scores_locked": true,
@@ -189,23 +189,21 @@
     "evaluated": 7,
     "listed_only": 17,
     "listed_only_ha": 1621.4,
+    "ready": 5,
     "fires_per_tier": {
       "1": 5
     },
     "tier_3": [
-      "2020-W202044043"
-    ],
-    "waiting": [
+      "2020-W202044043",
       "2020-W202045016"
     ],
+    "waiting": [],
     "evaluated_ha": 1165026.8,
     "ready_ha": 485586.7,
     "ready_share_pct": 41.7,
-    "waiting_ha": 665370.2,
-    "share_if_the_waiting_fires_are_added_pct": 98.8,
     "ready_share_of_all_test_fires_pct": 41.6,
-    "images_rejected_by_eye": 4,
-    "severity_map_available": false,
+    "images_rejected_by_eye": 27,
+    "severity_map_available": true,
     "plm25": {
       "licence": "CC BY 4.0",
       "downloaded_utc": "2026-12-25T01:57:07+00:00",
@@ -214,9 +212,37 @@
     }
   },
   "pytest": {
-    "total": 242,
-    "passed": 242,
+    "total": 252,
+    "passed": 252,
     "failed": 0,
     "skipped": 0
+  },
+  "test_data_supplementary": {
+    "generated_utc": "2026-12-25T08:37:31+00:00",
+    "area_crs": "EPSG:3577",
+    "frozen_rules_unchanged": true,
+    "c13_applies_to": [
+      "2020-W202045016"
+    ],
+    "status": {
+      "2020-W202045016-C13": "tier 1"
+    },
+    "evaluated_ha": 1165026.8,
+    "sets": {
+      "2020-W202045016-C13": {
+        "tier": 1,
+        "scored_with": [
+          "2020-W202034022",
+          "2020-W202036026",
+          "2020-W202041035",
+          "2020-W202041060",
+          "2020-W202041066"
+        ],
+        "official_version_replaced": false,
+        "ready_ha": 1150956.9,
+        "ready_share_pct": 98.8
+      }
+    },
+    "images_rejected_by_eye": 0
   }
 }

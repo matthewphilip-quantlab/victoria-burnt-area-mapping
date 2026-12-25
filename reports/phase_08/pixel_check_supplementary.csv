@@ -1,0 +1,2 @@
+fire_id,pixels,n_used,n_grey_zone,n_no_data,n_cloud_or_shadow,n_snow,n_water,n_other_burnt_land,n_undefined_index,n_outside_victoria,n_outside_aoi,label_differs,reason_differs,left_out_within_2_cm_of_the_40_m_limit,largest_feature_difference,public_differs,edge_class_differs,near_cloud_differs,owner_checked,owner_differs
+2020-W202045016-C13,19998,4444,2222,2222,2222,2222,2222,2222,0,2222,0,0,0,2,1.6743155861753678e-07,0,0,0,19873,0

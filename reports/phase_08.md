@@ -10,8 +10,9 @@
 - 24 test fires were identified. Seven have 500 ha or more in the AOI and Victoria and are evaluated.
 - **Official: five fires are ready (tier 1), two fail (tier 3).** The five hold 485,586.7 ha, which is **41.7%** of the evaluated hectares. The Snowy Complex, `2020-W202045016`, is one of the two that fail.
 - **Supplementary (C13):** the Snowy Complex with corrected dates is tier 1. See "Part A2, STEP 2".
-- Every image was checked by eye. Four dates were rejected for smoke or cloud.
-- Labels and features were rebuilt at 75,071 random pixels by a second route: 0 differences in label, ignore reason and pixel owner.
+- Every image was checked by eye. 27 dates were rejected for smoke or cloud, 23 of them for the official Snowy Complex.
+- With the supplementary version, the set covers 1,150,956.9 ha, which is **98.8%** of the evaluated hectares.
+- Labels and features were rebuilt at 75,071 random pixels of the official set and 19,998 of the supplementary version by a second route: 0 differences in label, ignore reason and pixel owner.
 
 ### C12 against the code
 
@@ -114,6 +115,8 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 
 ### Images rejected by eye
 
+The state of Part A. The 23 rejected dates of the Snowy Complex are in [visual_check.csv](phase_08/visual_check.csv).
+
 | Fire | Date | Reason |
 | --- | --- | --- |
 | 2020-W202041060 | pre 2019-12-24 | Dense smoke over the north-east and south-east; replaced by 2019-12-09 |
@@ -128,7 +131,7 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 - **Scene lists.** The DEA STAC service was offline from 23 December 2026. The lists were read from the STAC records in DEA's public bucket. Check: for 59 fires and 1,281 scenes of Phase 3, both ways give the same scenes and data types.
 - **BurnCube:** downloaded for the five ready fires; no pixel without an observation. The product has interim status and covers 1 July 2019 to 30 June 2020. Only files, grid and coverage were checked, not the values against the labels.
 - **PLM25:** 90,536 records, CC BY 4.0. It shows land tenure as of 2026, not 2020.
-- **Severity map: not available.** It is offered only through an order form on [DataShare](https://datashare.maps.vic.gov.au/search?md=7b4e8b68-7803-5844-8b12-4edda539cb4d). The scoring step refuses to run without it.
+- **Severity map:** ordered by Philip through [DataShare](https://datashare.maps.vic.gov.au/search?md=7b4e8b68-7803-5844-8b12-4edda539cb4d), on disk since 2026-12-25. See "Part A2, STEP 2".
 
 ### Part A2, STEP 1: code for PRD C13
 
@@ -168,7 +171,7 @@ Up to the day of the supplementary pre-fire image (2019-11-01) there are 0 detec
 - Every verdict was committed before the composite that depends on it: post-fire dates in `b331c32`, pre-fire dates in `6abccef`.
 - The November image shows a few small burn scars bounded by tracks east of Cann River. In the March image roughly 2% of the land is cloud or shadow that the mask misses. Both are estimates by eye.
 
-**Two definitions of missing data in the frozen code.** Found in STEP 2 and not changed. The selection uses the contiguity flag of the product. The later check of saved images asks for a value in all ten saved bands. On the edges of steep slopes in winter shade the averaged 20 m pixel has a value while the flag says no. This moves the official post-fire composite across the 90% line, but not the tier:
+**Two definitions of missing data in the frozen code.** Found in STEP 2. Philip decided on 2026-12-25 to keep the frozen code and every tier as they are. The official version is tier 3 under both definitions, because its pre-fire composite reaches only 5.98%. The selection uses the contiguity flag of the product. The later check of saved images asks for a value in all ten saved bands. On the edges of steep slopes in winter shade the averaged 20 m pixel has a value while the flag says no. This moves the official post-fire composite across the 90% line, but not the tier:
 
 | Composites of the official version | Pre-fire | Post-fire | Meets C6 |
 | --- | ---: | ---: | --- |
@@ -181,7 +184,19 @@ Up to the day of the supplementary pre-fire image (2019-11-01) there are 0 detec
 - In the image pairs in use the two definitions differ by at most 0.07 points, and Hotham Heights has the same values under both.
 - Source: [composite_coverage.csv](phase_08/composite_coverage.csv).
 
-**Severity map.** The file arrived in `data/raw/severity/` on 2026-12-25. It is a 20 m raster in EPSG:3111 with exactly the classes 0 to 6 of the config.
+**Severity map (point 15).** The file `ANZVI0803008638_FireSeverityFinal_20200414.tif` is a 20 m raster in EPSG:3111 with exactly the classes 0 to 6 of the config. It is on the grids of all six datasets. Only classes and coverage were checked. Share of the polygon with a class other than "no data":
+
+| Fire | Mapped |
+| --- | ---: |
+| 2020-W202034022 Glen Valley | **0%** |
+| 2020-W202036026 Walwa | 99.8% |
+| 2020-W202041035 Tambo Complex | 99.0% |
+| 2020-W202041060 Shannonvale | 99.9% |
+| 2020-W202041066 Bindi | **0%** |
+| 2020-W202045016-C13 Snowy Complex | 95.6% |
+
+- The map does not cover Glen Valley and Bindi (4,091.8 ha together), so recall by severity class cannot include them.
+- `severity_map_coverage_pct` in the dataset summaries says 100% for all fires. It only means that the raster reaches there, because "no data" is a class in this file. Use [severity_check.csv](phase_08/severity_check.csv) instead.
 
 **Server outage and fallback.** The Victorian WFS server has answered with HTTP 504 since about 19:12 AEDT on 2026-12-25, and the build asks it for the land tenure source (PLM25). Philip decided the same day to use the files on disk in that case.
 
@@ -189,10 +204,18 @@ Up to the day of the supplementary pre-fire image (2019-11-01) there are 0 detec
 - It writes nothing, so the recorded sha256 and download date stay the same. Each use is logged with the word `FALLBACK`.
 - This file is not frozen, and no frozen file changed. Tests: `tests/test_download.py`.
 
-<!-- BUILD STATUS -->
-**Open: labels, features and layers**, and the checks that need them.
+- The fallback was used in both builds on 2026-12-25.
 
-### Handover for STEP 2
+**Datasets (points 12 to 14)**
+
+- **Supplementary version:** 32,932,400 pixels, of which 13,992,445 are burnt, 4,576,500 unburnt and 14,363,455 ignored. Most ignored pixels lie outside Victoria (9,655,882) or in cloud or shadow, grown by 100 m (2,788,429). The burnt pixels cover 559,697.8 ha.
+- **Alignment:** the outline follows the edge of the burn in the image and in the dNBR map ([figure](figures/phase_08/supplementary_alignment/2020-W202045016-C13.jpg)). Cloud, water, neighbouring fires and New South Wales are ignored as they should be. dNBR was only looked at in this figure; no statistic by class was computed.
+- **Five ready fires unchanged:** labels, features and all four layers have the same SHA-256 as before STEP 2. The pixel owners did not change either, because the official version was not added ([before](phase_08/dataset_hashes_before_a2.json), [after](phase_08/dataset_hashes_after_a2.json)).
+- **Independent pixel check:** 19,998 pixels of the supplementary version, 0 differences in label, ignore reason, public land, edge class, nearness to cloud and owner. The largest feature difference is 1.7e-07. The owner was compared at 19,873 pixels; the others lie almost equally far from two fires. The repeated check of the official set gives the same result as in Part A.
+- **Both audits** pass, with the frozen rules unchanged.
+- The data folder grew from 16.1 to 36.9 GB in STEP 2, features included. This is below the 60 GB limit.
+
+### Handover for STEP 2 (written before it, now done)
 
 **Philip's decisions.** C2 is unchanged. The rejections of 2 and 7 February for `2020-W202044043` stand, so it stays tier 3. The image pair of `2020-W202041066` stays.
 
@@ -243,12 +266,14 @@ python scripts/check_test_data.py --region supplementary --samples 20000
 - **Hashes.** `dataset_hashes_before_a2.json` holds the five ready fires before STEP 2. Labels and features must stay identical. Only `layer_own` may change, and only if the official version is added.
 - **Not run yet:** `report_corrected_dates.py` and `check_test_data.py --region supplementary`. Neither is frozen, so they can be fixed.
 - **Do not rerun `report_end_date.py`.** It reads every saved hotspot file, so its counts before the start date would now include the longer search.
-- **Severity map:** still missing on 2026-12-25. Scoring waits for it.
 
 ## Artefacts produced
 
 - `src/victoria_burnt/{composite,evaluation,testset}.py`, `scripts/run_phase_08.py` — composites, scoring, test data; steps for rehearsal, data and scoring
 - `scripts/check_test_data.py`, `scripts/report_end_date.py` — independent pixel check; end date analysis
+- `src/victoria_burnt/download.py`, `tests/test_download.py` — fallback to the files on disk, with tests
+- `scripts/check_severity_map.py`, `reports/phase_08/severity_check.csv` — classes and coverage of the severity map
+- `reports/phase_08/dataset_hashes_after_a2.json`, `pixel_check_supplementary.csv` — checks after STEP 2
 - `scripts/report_composite_coverage.py`, `reports/phase_08/composite_coverage.csv` — tier 3 composites with and without the verdicts by eye, under both definitions of missing data
 - `reports/phase_08/corrected_dates*.csv`, `reports/phase_08/supplementary_*.csv` — dates, scenes, verdicts and images of the C13 version
 - `src/victoria_burnt/supplement.py` — the supplementary version of a fire (C13)
@@ -266,13 +291,17 @@ python scripts/check_test_data.py --region supplementary --samples 20000
 | Metric | Value | Source |
 | --- | --- | --- |
 | Test fires, evaluated, listed only | 24, 7, 17 | `reports/metrics/phase_08_data.json` → `test_data` |
-| Ready fires per tier | 5 in tier 1, 0 in tier 2 | same → `test_data.fires_per_tier` |
-| Hectares that can be scored | 485,586.7 of 1,165,026.8 (41.7%) | same → `test_data.ready_share_pct` |
-| Share if the waiting fire is added | 98.8% | same → `test_data.share_if_the_waiting_fires_are_added_pct` |
+| Ready fires per tier, official | 5 in tier 1, 0 in tier 2 | same → `test_data.fires_per_tier` |
+| Evaluated fires in tier 3, official | 2 | same → `test_data.tier_3` |
+| Hectares that can be scored, official | 485,586.7 of 1,165,026.8 (41.7%) | same → `test_data.ready_share_pct` |
+| Hectares with the supplementary version | 1,150,956.9 of 1,165,026.8 (98.8%) | same → `test_data_supplementary.sets` |
+| Images rejected by eye, official and supplementary | 27, 0 | same → `images_rejected_by_eye` |
+| Datasets of the ready fires that changed in STEP 2 | 0 of 5 | `reports/phase_08/dataset_hashes_{before,after}_a2.json` |
 | Test label grids at each C12 freeze | 0 | `reports/phase_08/frozen_rules_c12*.json` |
-| Pixels checked by a second route | 75,071, label differences 0 | `reports/phase_08/pixel_check_test.csv` |
-| Edge distance class differences | 7, on the class limit | same |
-| Tests passed after STEP 1 of Part A2 | 242 of 242 | `reports/metrics/phase_08_data.json` → `pytest` |
+| Pixels checked by a second route, official | 75,071, label differences 0 | `reports/phase_08/pixel_check_test.csv` |
+| The same, supplementary | 19,998, label differences 0 | `reports/phase_08/pixel_check_supplementary.csv` |
+| Edge distance class differences, official | 7, on the class limit | `reports/phase_08/pixel_check_test.csv` |
+| Tests passed after STEP 2 of Part A2 | 252 of 252 | `reports/metrics/phase_08_data.json` → `pytest` |
 
 ## Deviations from PRD
 
@@ -282,10 +311,11 @@ python scripts/check_test_data.py --region supplementary --samples 20000
 
 ## Open issues
 
-1. **`2020-W202045016`** (665,370 ha, 57% of the evaluated hectares): STEP 2 of Part A2, see the handover.
-2. **Severity map**: Philip needs to order it and put the GeoTIFF in `data/raw/severity/`.
+1. **Part B, the single scoring run**, has not started. `evaluation.scores_locked` is still true.
+2. **The official result covers 41.7% of the evaluated hectares.** This needs to stand next to every official score.
 3. `2020-W202041066`: the pre-fire image already shows an older scar in the north-east of the polygon. The label counts this patch as burnt. Philip decided to keep the pair.
-4. `2020-W202034022`: one cloud shadow and a few small clouds, about 2% of the box, are not masked.
+4. The severity map has no data for `2020-W202034022` and `2020-W202041066`. Recall by severity class leaves them out.
+5. `2020-W202034022`: one cloud shadow and a few small clouds, about 2% of the box, are not masked.
 
 ## How to reproduce
 
@@ -294,9 +324,18 @@ The state of Part A comes from commit `ba556b5`, where `select` still had the op
 ```bash
 conda activate victoria-burnt
 python scripts/run_phase_08.py --step rehearse
+python scripts/run_phase_08.py --step dates
 python scripts/run_phase_08.py --step select --inspect-first 2020-W202045016
+python scripts/run_phase_08.py --step select --supplementary
+python scripts/report_corrected_dates.py
+python scripts/report_composite_coverage.py
 python scripts/run_phase_08.py --step build
+python scripts/run_phase_08.py --step build --supplementary
 python scripts/run_phase_08.py --step audit
+python scripts/run_phase_08.py --step audit --supplementary
+python scripts/hash_test_data.py reports/phase_08/dataset_hashes_after_a2.json
 python scripts/check_test_data.py --region test --samples 20000
+python scripts/check_test_data.py --region supplementary --samples 20000
+python scripts/check_severity_map.py
 pytest
 ```

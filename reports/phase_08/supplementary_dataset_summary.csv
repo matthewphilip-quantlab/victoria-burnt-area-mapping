@@ -1,0 +1,2 @@
+fire_id,name,tier,area_ha,pixels,burnt,unburnt,ignored,ignored_outside_victoria,ignored_outside_aoi,ignored_grey_zone,ignored_no_data,ignored_cloud_or_shadow,ignored_snow,ignored_water,ignored_other_burnt_land,ignored_undefined_index,burnt_ha,owned_pixels,owned_burnt,owned_unburnt,burnt_public,unburnt_public,burncube_pixels_never_observed,severity_map_coverage_pct
+2020-W202045016-C13,SNOWY 16 - SNOWY COMPLEX -,1,665370.2,32932400,13992445,4576500,14363455,9655882,0,313303,8900,2788429,3813,148299,1444829,0,559697.8,30962282,13992445,4078417,13384170,3135991,0,100.0
