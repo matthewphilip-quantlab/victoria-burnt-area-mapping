@@ -117,6 +117,8 @@ def test_the_page_is_complete_and_small(page):
     wanted = {f"{f['id']}_{layer}" for f in data["fires"] for layer in ("pre.webp", "post.webp", "model.png", "errors_model.png", "errors_baseline.png")}
     assert {p.name for p in (MAP / "overlays").iterdir() if not p.name.startswith(".")} == wanted
     assert sum(p.stat().st_size for p in MAP.rglob("*") if p.is_file()) < SETTINGS["max_total_mb"] * 1e6
+    start = (MAP.parent / "index.html").read_text(encoding="utf-8")  # the start page: relative links only, GitHub Pages uses a subfolder
+    assert 'content="0; url=map/"' in start and re.findall(r'(?:href|src)="([^"]*)"', start) == ["map/"]
 
 
 def test_the_grey_zone_lies_on_the_outline_to_the_pixel(page):

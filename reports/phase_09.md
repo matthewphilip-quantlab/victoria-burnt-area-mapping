@@ -79,10 +79,12 @@ Phase 9 passed its audit. These points were fixed before publishing. No model, m
 - **Area error of the Snowy Complex.** The README table and the map showed -15.0%, which looks like the ±15% target was met. The value is -15.05%. The README table now says so, and the map shows every area error with two decimals. The screenshot was taken again.
 - **Wording.** "By a hair" was removed from the README.
 - **Limits of the test.** The README and `docs/reproduce.md` now say that the downloads and the dataset build of Phase 4 were not tested again in a fresh clone, and that only one Mac was tested.
+- **Start page.** `docs/index.html` sends visitors of the site to the map, with a visible link in case that fails. The link is relative, because GitHub Pages serves the repo from a subfolder.
 
 ## Artefacts produced
 
 - `docs/map/index.html`, `docs/map/overlays/` — the interactive map
+- `docs/index.html` — start page that opens the map
 - `reports/phase_09/map_count_check.csv` — the count check
 - `reports/phase_09/map_overlay_check.csv` — size, class shares and position of every overlay
 - `reports/figures/phase_09/map.jpg` — screenshot for the README
