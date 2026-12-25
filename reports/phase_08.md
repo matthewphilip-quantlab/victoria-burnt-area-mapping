@@ -8,7 +8,8 @@
 
 - The scoring code was compared with PRD C12, corrected, rehearsed on four fires outside the Test AOI and frozen.
 - 24 test fires were identified. Seven have 500 ha or more in the AOI and Victoria and are evaluated.
-- **Five fires are ready (tier 1), one fails (tier 3), one waits for Philip.** The five hold 485,586.7 ha, which is **41.7%** of the evaluated hectares. With `2020-W202045016` it would be 98.8%.
+- **Official: five fires are ready (tier 1), two fail (tier 3).** The five hold 485,586.7 ha, which is **41.7%** of the evaluated hectares. The Snowy Complex, `2020-W202045016`, is one of the two that fail.
+- **Supplementary (C13):** the Snowy Complex with corrected dates is tier 1. See "Part A2, STEP 2".
 - Every image was checked by eye. Four dates were rejected for smoke or cloud.
 - Labels and features were rebuilt at 75,071 random pixels by a second route: 0 differences in label, ignore reason and pixel owner.
 
@@ -79,7 +80,7 @@ The first version differed from Phase 4 in 367 label pixels of `2020-W202014018`
 | 2020-W202041060 | Shannonvale | 2020-01-01 | 2020-01-25 | 44,329.3 | 2019-12-09 | 2020-02-22 | Tier 1 |
 | 2020-W202041066 | Bindi | 2020-01-02 | 2020-01-18 | 3,490.5 | 2019-12-26 | 2020-01-25 | Tier 1 |
 | 2020-W202044043 | Hotham Heights | 2019-12-31 | 2020-01-16 | 14,069.9 | 2019-12-24 | none | Tier 3 |
-| 2020-W202045016 | Snowy Complex | 2020-01-06 | 2020-06-07 | 665,370.2 | 2019-12-26 | open | Waits for Philip |
+| 2020-W202045016 | Snowy Complex | 2020-01-06 | 2020-06-07 | 665,370.2 | none | none | Tier 3 |
 
 The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/test_fires.csv). `2020-W202041064` had 1,530 ha in the AOI, but only 102 ha of it are in Victoria.
 
@@ -131,7 +132,7 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 
 ### Part A2, STEP 1: code for PRD C13
 
-STEP 1 of [phase_08_part_A2.md](../docs/phase_08_part_A2.md) is finished. The rules were frozen at 03:51:55 UTC on 2026-12-25 in [frozen_rules_c13.json](phase_08/frozen_rules_c13.json) and committed in `c80b259`. **STEP 2 has not started: no image of `2020-W202045016` has been opened or downloaded.** Everything above this section is the state of Part A.
+STEP 1 of [phase_08_part_A2.md](../docs/phase_08_part_A2.md) is finished. The rules were frozen at 03:51:55 UTC on 2026-12-25 in [frozen_rules_c13.json](phase_08/frozen_rules_c13.json) and committed in `c80b259`. No image of `2020-W202045016` had been opened or downloaded at that time. Everything above this section is the state of Part A, except the status of this fire.
 
 - The C13 parameters (10%, 14 days, 99%) are in the config. The hotspot search now also goes backwards until a gap of more than 14 days is seen.
 - A supplementary version has its own fire ID (`2020-W202045016-C13`), folders, tables and pixel ownership.
@@ -140,6 +141,50 @@ STEP 1 of [phase_08_part_A2.md](../docs/phase_08_part_A2.md) is finished. The ru
 - **Rehearsal.** The earlier checks still equal Phases 4 to 6. The supplementary path ran on `2020-W202014018` with the 10% limit forced. Its corrected dates equal its recorded dates, and both versions gave the same counts, as they should.
 - **Dry run.** `select`, `build` and `audit` also ran for both versions on the rehearsal fires, with a supplementary composite (`2018-W201812048`). Its tables went to a temporary folder and are not kept.
 - **Not rehearsed on a real fire:** corrected dates that differ from the recorded ones. No rehearsal fire has them, so only unit tests cover this.
+
+### Part A2, STEP 2: the Snowy Complex
+
+**Dates (point 8).** `--step dates` gives the values listed in the handover below, now saved in [corrected_dates.csv](phase_08/corrected_dates.csv). C13 applies to `2020-W202045016` only: 66.1% of its detections lie before the recorded start. Detections per week from the corrected start, 2019-11-25:
+
+| Week from | Detections | Week from | Detections | Week from | Detections |
+| --- | ---: | --- | ---: | --- | ---: |
+| 11-25 | 189 | 01-06 | 1,944 | 02-17 | 93 |
+| 12-02 | 103 | 01-13 | 6,926 | 02-24 | 126 |
+| 12-09 | 315 | 01-20 | 2,238 | 03-02 | 3 |
+| 12-16 | 1,689 | 01-27 | 7,114 | 03-09 | 69 |
+| 12-23 | 1,401 | 02-03 | 1,481 | 03-16 | 42 |
+| 12-30 | 35,982 | 02-10 | 1 | later | 316 |
+
+Up to the day of the supplementary pre-fire image (2019-11-01) there are 0 detections. The official version uses no pre-fire image. Up to 2019-12-26, the date that was rejected, there were 3,207 (5.3%).
+
+**Status**
+
+| Version | Tier | Pre-fire | Post-fire | Reason |
+| --- | --- | --- | --- | --- |
+| Official | **3, not scored** | Composite of 6 dates: 5.98% of the polygon clear | Composite of 7 dates: 88.46% clear | Both below the 90% of C6 |
+| Supplementary | **1** | 2019-11-01: 100.0% clear | 2020-03-20: 92.7% clear | One qualifying date on each side |
+
+- **2019-12-26, the only pre-fire date that qualified by the mask (93.2%), was rejected by eye.** Dense smoke hides the ground over the western third, and the mask calls most of it clear.
+- Every verdict was committed before the composite that depends on it: post-fire dates in `b331c32`, pre-fire dates in `6abccef`.
+- The November image shows a few small burn scars bounded by tracks east of Cann River. In the March image roughly 2% of the land is cloud or shadow that the mask misses. Both are estimates by eye.
+
+**Two definitions of missing data in the frozen code.** Found in STEP 2 and not changed. The selection uses the contiguity flag of the product. The later check of saved images asks for a value in all ten saved bands. On the edges of steep slopes in winter shade the averaged 20 m pixel has a value while the flag says no. This moves the official post-fire composite across the 90% line, but not the tier:
+
+| Composites of the official version | Pre-fire | Post-fire | Meets C6 |
+| --- | ---: | ---: | --- |
+| Flag, with the verdicts by eye (**official**) | 5.98% | 88.46% | No |
+| Flag, all dates | 95.54% | 89.20% | No |
+| Saved bands, with the verdicts by eye | 5.98% | 90.49% | No |
+| Saved bands, all dates | 95.54% | 91.12% | Yes |
+
+- Under the definition that selects images, the verdicts by eye did not decide the tier.
+- In the image pairs in use the two definitions differ by at most 0.07 points, and Hotham Heights has the same values under both.
+- Source: [composite_coverage.csv](phase_08/composite_coverage.csv).
+
+**Severity map.** The file arrived in `data/raw/severity/` on 2026-12-25. It is a 20 m raster in EPSG:3111 with exactly the classes 0 to 6 of the config.
+
+<!-- BUILD STATUS -->
+**Open: labels, features and layers.** The build asks the Victorian WFS server for the land tenure source before it reads the files on disk. That server has answered with HTTP 504 since about 19:12 AEDT on 2026-12-25. The alignment figures, the hash comparison, the pixel checks, the severity grids and both audits wait for the build.
 
 ### Handover for STEP 2
 
@@ -198,6 +243,8 @@ python scripts/check_test_data.py --region supplementary --samples 20000
 
 - `src/victoria_burnt/{composite,evaluation,testset}.py`, `scripts/run_phase_08.py` — composites, scoring, test data; steps for rehearsal, data and scoring
 - `scripts/check_test_data.py`, `scripts/report_end_date.py` — independent pixel check; end date analysis
+- `scripts/report_composite_coverage.py`, `reports/phase_08/composite_coverage.csv` — tier 3 composites with and without the verdicts by eye, under both definitions of missing data
+- `reports/phase_08/corrected_dates*.csv`, `reports/phase_08/supplementary_*.csv` — dates, scenes, verdicts and images of the C13 version
 - `src/victoria_burnt/supplement.py` — the supplementary version of a fire (C13)
 - `scripts/report_corrected_dates.py`, `scripts/hash_test_data.py` — detections per week and per image; hashes of the test data
 - `reports/phase_08/frozen_rules_c13.json` — rules in force; the three older versions stay

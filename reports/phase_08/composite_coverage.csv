@@ -1,0 +1,13 @@
+fire_id,role,dates,n_dates,has_data,clear_pct_polygon,clear_pct_bbox,meets_c6
+2020-W202044043,post,passed the visual check,3,flag,86.01,91.82,no
+2020-W202044043,post,passed the visual check,3,saved_bands,86.01,91.82,no
+2020-W202044043,post,all,6,flag,98.83,98.42,yes
+2020-W202044043,post,all,6,saved_bands,98.83,98.42,yes
+2020-W202045016,pre,passed the visual check,6,flag,5.98,11.83,no
+2020-W202045016,pre,passed the visual check,6,saved_bands,5.98,11.8,no
+2020-W202045016,pre,all,18,flag,95.54,93.6,yes
+2020-W202045016,pre,all,18,saved_bands,95.54,93.61,yes
+2020-W202045016,post,passed the visual check,7,flag,88.46,90.65,no
+2020-W202045016,post,passed the visual check,7,saved_bands,90.49,92.3,yes
+2020-W202045016,post,all,18,flag,89.2,91.18,no
+2020-W202045016,post,all,18,saved_bands,91.12,92.75,yes
