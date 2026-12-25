@@ -47,7 +47,7 @@ PHASE = 8
 BUILD_VERSION, REGION_VERSION = 2, 2
 # The files that decide a score. Fetching code may still be fixed after the test set is opened, these may not.
 FROZEN_CODE = ["baseline.py", "benchmark.py", "composite.py", "dataset.py", "evaluation.py", "features.py", "labels.py", "model.py", "rasterise.py", "testset.py"]
-FROZEN_FILE = "frozen_rules_c12.json"  # frozen_rules.json is the first version, written before C12 was known
+FROZEN_FILE = "frozen_rules_c12_v2.json"  # the versions before it stay on file, see frozen_rules_note.md
 VISUAL_COLUMNS = ["fire_id", "role", "date", "verdict", "reason"]
 COMPOSITE = "composite"  # decision in the scene log: the date fills part of a tier 2 image
 

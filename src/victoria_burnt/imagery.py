@@ -274,22 +274,35 @@ def _api_items(box: BaseGeometry, first: date, last: date, cfg: Config) -> list[
 
 
 def _load(items: list[pystac.Item], bands: dict[str, str], geobox: GeoBox, aoi: BaseGeometry, cfg: Config):
-    """Mosaic the tiles of one date onto the fire grid (first tile with data wins)."""
+    """Mosaic the scenes of one date onto the fire grid (first scene with data wins).
+
+    The contiguity flag 0 means "no data in this scene", but the mosaic takes it for a value. Where two scenes of a date
+    overlap, the 0 of the first would hide the data of the second, so a pixel has data when any scene of the date has.
+    """
+    data = _mosaic(items, bands, geobox, aoi, cfg, lambda *_: "one-date")
+    if data.sizes["time"] != 1:
+        raise ImageryError(f"Expected one mosaic, got {data.sizes['time']}")
+    data, flag = data.isel(time=0), cfg.imagery.contiguity_band
+    if flag in bands and len(items) > 1:
+        scenes = _mosaic(items, {flag: bands[flag]}, geobox, aoi, cfg, lambda item, *_: item.id)[flag]
+        data[flag] = data[flag].where(~(scenes == 1).any("time"), 1)
+    return data
+
+
+def _mosaic(items: list[pystac.Item], bands: dict[str, str], geobox: GeoBox, aoi: BaseGeometry, cfg: Config, groupby):
     assert_outside_test_aoi(shapely.box(*geobox.boundingbox), aoi, "image request")
     for attempt in range(1, cfg.sources.retries + 1):
         try:  # fail_on_error (the default) raises on any unreadable file, so a network error never leaves a hole
             data = odc.stac.load(
                 items, bands=list(bands), geobox=geobox, resampling=bands, fail_on_error=True,
-                groupby=lambda *_: "one-date", pool=cfg.imagery.read_workers,
+                groupby=groupby, pool=cfg.imagery.read_workers,
             )  # fmt: skip
             break
         except rasterio.errors.RasterioError:
             if attempt == cfg.sources.retries:
                 raise
             time.sleep(2**attempt)
-    if data.sizes["time"] != 1:
-        raise ImageryError(f"Expected one mosaic, got {data.sizes['time']}")
-    return data.isel(time=0)
+    return data
 
 
 def _tile(item: pystac.Item) -> str:

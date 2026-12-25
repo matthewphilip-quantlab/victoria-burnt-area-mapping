@@ -190,7 +190,7 @@ test:
   aoi_buffer_m: 5000          # test AOI: bounding box of the test polygons plus this buffer
 
 # Guard for the test set (see assert_test_unlocked). Opened on 2026-12-25 for Phase 8 Part A, after the rules, the scoring
-# code and the model were frozen in reports/phase_08/frozen_rules.json. evaluation.scores_locked still blocks every score.
+# code and the model were frozen in reports/phase_08/frozen_rules*.json (see frozen_rules_note.md). evaluation.scores_locked still blocks every score.
 test_lock: false
 
 # Source datasets, downloaded by scripts/download_labels.py (CC BY 4.0, attributed in README.md).

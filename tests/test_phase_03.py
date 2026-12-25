@@ -467,3 +467,23 @@ def test_an_interrupted_download_goes_on_with_the_missing_bands(tmp_path, monkey
     assert asked == ["a", "b", "b"]
     band("a", [SimpleNamespace(id="another scene")])  # other tiles, so the saved band is not reused
     assert asked == ["a", "b", "b", "a"]
+
+
+def test_no_data_in_one_scene_does_not_hide_the_data_of_another(monkeypatch):
+    """2020-01-28: two scenes per tile. The first one's contiguity 0 used to win over the second one's 1."""
+    xr = pytest.importorskip("xarray")
+    flag, fmask = CFG.imagery.contiguity_band, CFG.imagery.mask_band
+    scenes = {"a": np.array([[0, 1, 255, 0]], "uint8"), "b": np.array([[1, 1, 1, 0]], "uint8")}
+
+    def load(items, bands, geobox, groupby, **_):
+        stack = np.stack([scenes[i.id] for i in items])
+        if len({groupby(i, None, n) for n, i in enumerate(items)}) == 1:  # one mosaic: the first value that is not the nodata value 255
+            stack = np.where(stack[0] != 255, stack[0], stack[1])[None]
+        return xr.Dataset({b: (("time", "y", "x"), stack.copy() if b == flag else np.ones_like(stack)) for b in bands})
+
+    monkeypatch.setattr(imagery.odc.stac, "load", load)
+    items = [SimpleNamespace(id="a"), SimpleNamespace(id="b")]
+    geobox = imagery.GeoBox((1, 4), imagery.rasterio.Affine(20, 0, 0, 0, -20, 0), CFG.area_crs)
+    data = imagery._load(items, {fmask: "nearest", flag: "nearest"}, geobox, shapely.box(9e6, 9e6, 9.1e6, 9.1e6), CFG)
+    assert data[flag].values.tolist() == [[1, 1, 1, 0]] and data[flag].dtype == "uint8"
+    assert data[fmask].values.tolist() == [[1, 1, 1, 1]]

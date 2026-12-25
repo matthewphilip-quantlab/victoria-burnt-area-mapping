@@ -80,9 +80,20 @@ The model reaches a mean per-fire validation IoU of 0.933, against 0.823 for the
 
 **Data is not committed.** `data/raw`, `data/interim` and `data/processed` are git-ignored, as are rasters (`*.tif`, `*.nc`, `*.zarr`). Later phases download and build the data with scripts in this repo.
 
-**Locked test set.** East Gippsland 2019–20 stays locked until Phase 8. Any code that touches it calls `victoria_burnt.config.assert_test_unlocked(phase)` first.
+**Prepare the final evaluation (Phase 8 Part A).** The rules of PRD C12 and the scoring code were rehearsed outside the test area and frozen in [reports/phase_08/frozen_rules_c12_v2.json](reports/phase_08/frozen_rules_c12_v2.json). These steps build the East Gippsland test data and compute no score. An interrupted download continues where it stopped:
 
-No image or hotspot request may touch the test area: `victoria_burnt.areas.assert_outside_test_aoi()` raises before anything is requested.
+```bash
+python scripts/run_phase_08.py --step rehearse
+python scripts/run_phase_08.py --step select --hold 2020-W202045016
+python scripts/run_phase_08.py --step build
+python scripts/run_phase_08.py --step audit
+```
+
+Every image is checked by eye between `select` and `build`; the verdicts are in [reports/phase_08/visual_check.csv](reports/phase_08/visual_check.csv). `python scripts/check_test_data.py --region test --samples 20000` rebuilds labels and features at random pixels by another route and compares them. See [reports/phase_08.md](reports/phase_08.md).
+
+**Locked test set.** Two locks in `configs/config.yaml` protect East Gippsland 2019–20. `test_lock` was opened for Phase 8 Part A, and any code that touches the test data calls `victoria_burnt.config.assert_test_unlocked(phase)` first. `evaluation.scores_locked` stays true until Part B, so no method can be scored yet.
+
+Outside Phase 8, no image or hotspot request may touch the test area: `victoria_burnt.areas.assert_outside_test_aoi()` raises before anything is requested.
 
 Labels are always loaded with `victoria_burnt.labels.load_labels()`, which removes the test fires and every fire that could leak into the test area.
 
@@ -100,6 +111,6 @@ All sources are licensed under [Creative Commons Attribution 4.0 International (
 - [Fire History Records of Fires across Victoria](https://discover.data.vic.gov.au/dataset/fire-history-records-of-fires-across-victoria) © State of Victoria (Department of Energy, Environment and Climate Action), CC BY 4.0.
 - [Vicmap Admin – Local Government Area (LGA) Polygon Aligned to Property](https://discover.data.vic.gov.au/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property) © State of Victoria (Department of Transport and Planning), CC BY 4.0.
 - [DEA Hotspots](https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: MODIS and VIIRS detections near each fire were filtered and summarised into an estimated end date.
-- [Geoscience Australia Sentinel-2 Analysis Ready Data Collection 3](https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-sentinel-2a-msi/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: tiles were mosaicked per date, clipped to each fire and resampled to 20 m in EPSG:3577, and spectral indices and differences were computed. Contains modified Copernicus Sentinel data 2016–2024. This also applies to the image figures in `reports/figures/phase_03/`, `reports/figures/phase_04/`, `reports/figures/phase_05/` and `reports/figures/phase_06/`.
-- [Public Land Management (PLM25)](https://discover.data.vic.gov.au/dataset/public-land-management-plm25) © State of Victoria (Department of Energy, Environment and Climate Action), CC BY 4.0. Changed: polygons around one training fire were reprojected to EPSG:3577 and merged to measure its share of public land.
-- [DEA BurnCube, Sentinel-2, 2020 financial year](https://ecat.ga.gov.au/geonetwork/srv/api/records/0303294e-02d1-43bf-a43c-36519c2e4b49) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. An interim product, not quality assured. Changed: the window of one training fire was classified as burnt or unburnt and resampled to 20 m.
+- [Geoscience Australia Sentinel-2 Analysis Ready Data Collection 3](https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-sentinel-2a-msi/) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. Changed: tiles were mosaicked per date, clipped to each fire and resampled to 20 m in EPSG:3577, and spectral indices and differences were computed. Contains modified Copernicus Sentinel data 2016–2024. This also applies to the image figures in `reports/figures/phase_03/`, `reports/figures/phase_04/`, `reports/figures/phase_05/`, `reports/figures/phase_06/` and `reports/figures/phase_08/`.
+- [Public Land Management (PLM25)](https://discover.data.vic.gov.au/dataset/public-land-management-plm25) © State of Victoria (Department of Energy, Environment and Climate Action), CC BY 4.0. Changed: reprojected to EPSG:3577 and rasterised to 20 m as public or private land around the fires of Phase 8.
+- [DEA BurnCube, Sentinel-2, 2020 financial year](https://ecat.ga.gov.au/geonetwork/srv/api/records/0303294e-02d1-43bf-a43c-36519c2e4b49) © Commonwealth of Australia (Geoscience Australia), CC BY 4.0. An interim product, not quality assured. Changed: windows around the fires of Phase 8 were classified as burnt, unburnt or no data and resampled to 20 m.
