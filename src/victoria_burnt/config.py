@@ -213,6 +213,43 @@ class Sources:
     retries: int
     fire_history: SourceSpec
     lga: SourceSpec
+    plm25: SourceSpec
+
+
+@dataclass(frozen=True)
+class BurnCubeSource:
+    title: str
+    status: str
+    catalogue_url: str
+    doi: str
+    method_url: str
+    code_url: str
+    base_url: str
+    product: str
+    version: str
+    period: str
+    licence: str
+    licence_url: str
+    custodian: str
+    resolution_m: int
+    tile_size_m: int
+    tile_origin_m: list
+    layers: list
+    count_layer: str
+    min_observations: int
+    burnt_layer: str
+    burnt_above: int
+
+    def __post_init__(self) -> None:
+        unknown = {self.count_layer, self.burnt_layer} - set(self.layers)
+        if unknown:
+            raise ConfigError(f"burncube: {sorted(unknown)} not in burncube.layers")
+
+
+@dataclass(frozen=True)
+class SourceCheck:
+    plm25_fire: str
+    burncube_fire: str
 
 
 @dataclass(frozen=True)
@@ -347,6 +384,8 @@ class Config:
     sources: Sources
     hotspots: HotspotSource
     imagery: ImagerySource
+    burncube: BurnCubeSource
+    source_check: SourceCheck
     cloud_outlines: CloudOutlines
     labels: LabelSpec
     paths: Paths

@@ -189,6 +189,16 @@ sources:
     licence: "CC BY 4.0"
     licence_url: "https://creativecommons.org/licenses/by/4.0/"
     custodian: "Department of Transport and Planning (Vicmap), State of Victoria"
+  # Public land for the Phase 8 error analysis. Land outside every PLM25 polygon counts as private (PRD Data sources).
+  # Not downloaded by scripts/download_labels.py: scripts/check_phase_08_sources.py reads one training fire only.
+  plm25:
+    title: "Public Land Management (PLM25)"
+    catalogue_url: "https://discover.data.vic.gov.au/dataset/public-land-management-plm25"
+    layer: "open-data-platform:plm25"
+    folder: plm25          # inside paths.raw
+    licence: "CC BY 4.0"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    custodian: "Department of Energy, Environment and Climate Action (DEECA), State of Victoria"
 
 # DEA Hotspots archive (C2). Public WFS, no registration. Downloaded per fire by scripts/run_phase_03.py.
 hotspots:
@@ -251,6 +261,40 @@ imagery:
   figure_true_colour_max: 1800     # reflectance x 10,000 shown as full brightness
   figure_false_colour: [nbart_swir_3, nbart_nir_1, nbart_red]
   figure_false_colour_max: 4000
+
+# DEA BurnCube, the benchmark of Phase 8 (FR-8). Read from the public S3 bucket without credentials.
+# Interim product: a proof of concept of September 2023, not quality assured. See docs/phase_08_sources.md.
+burncube:
+  title: "BurnCube Summary, Sentinel-2A and 2B, 2020 Financial Year"
+  status: "interim"
+  catalogue_url: "https://ecat.ga.gov.au/geonetwork/srv/api/records/0303294e-02d1-43bf-a43c-36519c2e4b49"
+  doi: "https://dx.doi.org/10.26186/149057"
+  method_url: "https://d28rz98at9flks.cloudfront.net/149057/2.DRAFT-ARDC-WP5-HistoicBurntArea_149057_01_0.pdf"
+  code_url: "https://github.com/GeoscienceAustralia/burn-mapping/tree/4e6eda732"  # last commit before the files were made
+  base_url: "https://dea-public-data-dev.s3.ap-southeast-2.amazonaws.com/projects/burn_cube/derivative"
+  product: ga_s2_ard_bc_fyear_3
+  version: 3-0-0
+  period: 2019-07-01--P1Y  # 1 July 2019 to 30 June 2020
+  licence: "CC BY 4.0"
+  licence_url: "https://creativecommons.org/licenses/by/4.0/"
+  custodian: "Geoscience Australia"
+  resolution_m: 30
+  tile_size_m: 96000
+  tile_origin_m: [-2688000, -5472000]  # lower left corner of tile x00y00 in EPSG:3577
+  layers: [severe, moderate, cleaned, corroborate, severity, duration, startdate, count,
+           wofssevere, wofsmoderate, wofscleaned, wofscorroborate, wofsseverity, wofsduration, wofsstartdate]
+  # Proposed rule. Fixed from the documentation on 2026-12-25, before any pixel value was read: burnt when
+  # burnt_layer is above burnt_above. The files use 0 for both unburnt and never observed, so pixels with fewer than
+  # min_observations in count_layer have no data.
+  count_layer: count
+  min_observations: 1
+  burnt_layer: wofsmoderate  # full burn extent (severe core plus region growing), water removed
+  burnt_above: 0
+
+# Source check before Phase 8. Training fires only.
+source_check:
+  plm25_fire: 2024-W202415104     # farmland and forest, 328 km from the Test AOI
+  burncube_fire: 2020-W202034041  # season 2019-20; its window and both tiles lie outside the Test AOI
 
 # Brightness outlines of cloud and shadow that the DEA mask missed (Phase 3 visual check). Measured by
 # scripts/measure_cloud_outlines.py. Thresholds are reflectance x 10,000, tuned by hand per image and checked by eye.
