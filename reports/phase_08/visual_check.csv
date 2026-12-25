@@ -16,3 +16,22 @@ fire_id,role,date,verdict,reason
 2020-W202044043,post,2020-02-02,reject,wide areas of thin cloud and cloud shadow that the mask misses
 2020-W202044043,post,2020-02-07,reject,haze veil over the whole image that hides much of the ground; Phase 3 rejected the same date for 2020-W202034041
 2020-W202044043,post,2020-02-12,reject,cloud over almost the whole image
+2020-W202045016,post,2020-06-08,reject,"thick cloud in the north and south-east; the mask leaves wide parts of the south-eastern cloud, the ragged cloud edge and its shadow open"
+2020-W202045016,post,2020-06-10,reject,thin cloud over the whole strip the image covers
+2020-W202045016,post,2020-06-11,reject,cloud over almost the whole strip the image covers; the open north-eastern part lies under a haze veil
+2020-W202045016,post,2020-06-13,reject,cloud over the eastern half and high thin cloud over much of the west; the mask misses wide cloud shadow and thin cloud between
+2020-W202045016,post,2020-06-15,reject,cloud over the whole strip the image covers
+2020-W202045016,post,2020-06-16,reject,cloud over the whole strip the image covers
+2020-W202045016,post,2020-06-18,pass,no cloud; steep slopes facing away from the low sun have no data
+2020-W202045016,post,2020-06-20,reject,"broken cloud over almost the whole strip the image covers, with cloud shadow in the gaps that the mask misses"
+2020-W202045016,post,2020-06-21,pass,small broken clouds that are masked; some of their shadows are not; the image covers only the western edge
+2020-W202045016,post,2020-06-23,reject,cloud over most of the image; the gaps lie in cloud shadow that the mask mostly misses
+2020-W202045016,post,2020-06-25,pass,clear; the image covers only the eastern corner
+2020-W202045016,post,2020-06-26,reject,cloud over the southern two thirds of the strip the image covers; the mask misses cloud edges and shadow in the gaps
+2020-W202045016,post,2020-06-28,pass,clear apart from a few small clouds that are masked; parts of their shadows are not; steep slopes have no data
+2020-W202045016,post,2020-06-30,pass,clear over land; the image covers only the eastern corner
+2020-W202045016,post,2020-07-01,pass,clear north of a cloud bank that is masked; small gaps in the bank lie in shadow; the image covers only the western edge
+2020-W202045016,post,2020-07-03,pass,"groups of small clouds that are masked; some of their shadows and a patch of thin cloud in the south-east are not, a few percent of the box; steep slopes have no data"
+2020-W202045016,post,2020-07-05,reject,cloud over the whole strip the image covers
+2020-W202045016,post,2020-07-06,reject,cloud over the whole strip the image covers
+2020-W202045016,pre,2019-12-26,reject,"dense smoke over the western third, thicker than in the rejected image of 2019-12-24 for 2020-W202041060, hides the ground in large patches; the mask calls most of it clear. Reported, not a reason: active fire fronts and a burn scar in the north-west"
