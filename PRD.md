@@ -292,6 +292,17 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - Error analysis: public and private land; distance to the polygon edge (40-100, 100-500, over 500 m); within 500 m of masked cloud or shadow, or not; pre-fire NDVI (below 0.3, 0.3-0.6, above 0.6) as a stand-in for vegetation type; and recall by class of the DataVic 2019–20 fire severity map. Steep terrain is not analysed, because the project has no elevation source.
 - All choices about fires, dates and masks are made before any prediction exists. Scoring then runs once. A bug found afterwards is fixed only if it breaks a written rule, and both results are reported.
 
+### C13. Fires with a wrong recorded start date
+- The official Phase 8 result follows C2, C6 and C12 as written for every test fire, including 2020-W202045016.
+- Supplementary result: a test fire gets a second image pair when more than 10% of its detections lie before its recorded start date. The detections are those of C2 (MODIS and VIIRS, polygon plus 1 km), from the corrected start to the C2 end date.
+- Corrected start: the first detection reached by counting back from the recorded start date and stopping at the first gap of more than 14 days. This mirrors the C2 rule for the end date.
+- Corrected end: the first day by which at least 99% of the detections from the corrected start to the C2 end date have occurred.
+- With these two dates as anchors, the windows of C2, the image rules of C6, the tiers of C12 and the masks of C7 and C12 apply unchanged.
+- The supplementary result reports that fire alone, and the mean per-fire IoU, pooled IoU and area error of all scored fires with this version of the fire added, or put in place of its official version. It never replaces the official result and does not decide whether the test target is met, whichever is higher.
+- Both results come from the same single run.
+- An image is rejected by eye only for cloud, smoke, shadow or missing data. A burn scar that is already visible in a pre-fire image is reported, not rejected.
+- Known when this rule was written: the weekly detection counts from the recorded start, the number of detections before it, and the cloud cover of the C2 dates. Not known: any image, label or score of this fire.
+
 ## Decision log
 
 Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; two items stay open until their phase.
@@ -323,6 +334,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C11 BurnCube layers | Benchmark: `wofsmoderate` above 0. `wofssevere` above 0 is always reported next to it. A pixel with `count` 0 has no data. Neither rule is dropped or swapped after the test set is opened (2026-12-25) | Phase 8 |
 | C12 Phase 8 test protocol | One grid, image pair and mask set per test fire of at least 500 ha; other 2019–20 bushfires in a grid are ignored; composites only for an image without a qualifying date; official score is the mean per-fire IoU against the frozen baseline; pooled scores and area error use each pixel once; scoring runs once (2026-12-25) | Phase 8 |
 | C12 Severity map | The DataVic 2019–20 fire severity map is used for recall by severity class only, never as a label (2026-12-25) | Phase 8 |
+| C13 Fires with a wrong recorded start date | A test fire with more than 10% of its detections before its recorded start date gets a supplementary result with corrected dates. The official result follows C2, C6 and C12 and is never replaced by it (2026-12-25) | Phase 8 |
 
 **Still open**
 
