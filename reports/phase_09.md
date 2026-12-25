@@ -71,6 +71,15 @@ Every file version and message of every commit was scanned, not only the latest 
 
 The packed repo is 53 MiB. Nothing had to be removed, and the history was not changed.
 
+## Fixes after the audit
+
+Phase 9 passed its audit. These points were fixed before publishing. No model, metric or frozen file changed.
+
+- **Author name.** `PRD.md` and this report now say Philip Matthew. The README has an Author section.
+- **Area error of the Snowy Complex.** The README table and the map showed -15.0%, which looks like the ±15% target was met. The value is -15.05%. The README table now says so, and the map shows every area error with two decimals. The screenshot was taken again.
+- **Wording.** "By a hair" was removed from the README.
+- **Limits of the test.** The README and `docs/reproduce.md` now say that the downloads and the dataset build of Phase 4 were not tested again in a fresh clone, and that only one Mac was tested.
+
 ## Artefacts produced
 
 - `docs/map/index.html`, `docs/map/overlays/` — the interactive map
@@ -123,7 +132,7 @@ The 85% accuracy of the severity map is a statement of its publisher, not a resu
 
 1. The map has no public address yet. After publishing, the README can link to it.
 2. The image download should be tried once from an empty folder after 2027-01-05.
-3. The PRD byline reads "@Philip Setiawan", while the license and the commits read "Philip Matthew". Both become public. The history was not changed.
+3. Older versions of `PRD.md` in the history show another form of the author's name. The history was not changed.
 
 ## How to reproduce
 

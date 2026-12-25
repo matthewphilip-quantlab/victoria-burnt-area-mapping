@@ -135,7 +135,8 @@ def test_the_grey_zone_lies_on_the_outline_to_the_pixel(page):
 
 
 def test_every_number_on_the_page_is_a_committed_one(page):
-    _, data = page
+    text, data = page
+    assert '.toFixed(2) + "%"' in text  # with one decimal, -15.05% would look like the 15% target
     scores = pd.read_csv(CFG.paths.reports / "phase_08" / "recheck_per_fire.csv").set_index(["result", "fire_id", "method"])
     for fire in data["fires"]:
         for short, method in (("model", MODEL), ("baseline", BASELINE)):
@@ -155,6 +156,12 @@ def test_the_score_lock_is_closed():
 # --- README and summary -----------------------------------------------------------------------
 
 
+def area_error(value: float) -> str:
+    """One decimal, but two where one decimal would hide that the target is missed (-15.05% is not -15.0%)."""
+    target = CFG.evaluation.area_error_target_pct
+    return f"{value:+.2f}%" if abs(value) > target >= abs(round(value, 1)) else f"{value:+.1f}%"
+
+
 def committed_scores() -> dict[str, dict[str, tuple[str, str, str]]]:
     """Block -> method -> mean IoU, pooled IoU and area error, written as in the README."""
     test, out = CFG.paths.reports / "phase_08" / "test", {}
@@ -166,7 +173,7 @@ def committed_scores() -> dict[str, dict[str, tuple[str, str, str]]]:
         rows = {m: (r["mean_iou"], r["pooled_iou"], r["difference_pct"]) for m, r in exact.iterrows()}
         for r in table[(table["subset"] == "burncube_data") & table["method"].str.startswith("burncube")].itertuples():
             rows[r.method] = (r.mean_iou, r.pooled_iou, r.difference_pct)
-        out[block] = {m: (f"{a:.3f}", f"{b:.3f}", f"{c:+.1f}%") for m, (a, b, c) in rows.items()}
+        out[block] = {m: (f"{a:.3f}", f"{b:.3f}", area_error(c)) for m, (a, b, c) in rows.items()}
     return out
 
 

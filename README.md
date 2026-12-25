@@ -23,7 +23,7 @@ IoU is the overlap between the mapped and the official burnt area. 1 is perfect,
 | *Interim product, not ground truth:* BurnCube moderate | 0.650 | 0.681 | +37.9% |
 | *Interim product, not ground truth:* BurnCube severe | 0.814 | 0.796 | +6.3% |
 | **SUPPLEMENTARY: the Snowy Complex alone, corrected dates** | | | |
-| Model | 0.819 | 0.819 | -15.0% |
+| Model | 0.819 | 0.819 | -15.05% |
 | **dNBR baseline (above 0.07)** | **0.865** | 0.865 | -3.3% |
 | dNBR above 0.10 (untuned reference) | 0.842 | 0.842 | -7.9% |
 | *Secondary:* model with a 5x5 filter | 0.834 | 0.834 | -13.8% |
@@ -31,7 +31,7 @@ IoU is the overlap between the mapped and the official burnt area. 1 is perfect,
 | *Interim product, not ground truth:* BurnCube severe | 0.876 | 0.876 | -1.9% |
 
 - **Mean per-fire IoU** gives every fire the same weight. **Pooled IoU** counts every pixel once, so large fires dominate.
-- **Area error** compares mapped with official hectares. The target was ±15%. The model misses it on the Snowy Complex by a hair (-15.05%).
+- **Area error** compares mapped with official hectares. The target was ±15%. The model misses it on the Snowy Complex (-15.05%).
 - **BurnCube** is an interim Geoscience Australia product. It covers a whole financial year, so extra burnt land in it is not proof of an error.
 - The model beats the baseline on all five official fires. Five fires are too few to claim statistical significance.
 
@@ -74,7 +74,7 @@ On the 45 training fires, scored only when held out, the model reached a mean Io
 
 ## Run it
 
-Tested on macOS with Apple Silicon and conda. Other platforms are untested.
+**Only one computer was tested:** the Mac this project was made on (macOS, Apple Silicon), with conda. Other computers and platforms are untested.
 
 ```bash
 conda create -y -n victoria-burnt --file conda-osx-arm64.lock
@@ -86,7 +86,7 @@ python scripts/recheck_scores.py
 
 The last command computes the test scores again from the committed pixel counts. It needs no data download.
 
-[docs/reproduce.md](docs/reproduce.md) has the commands for every phase, and says what was tested in a clean clone and what was not. **The full image download from an empty folder was not tested.**
+[docs/reproduce.md](docs/reproduce.md) has the commands for every phase, and says what was tested in a clean clone and what was not. **The downloads (labels and images) and the dataset build of Phase 4 were not tested again in a fresh clone.** The clone used copies of the saved data.
 
 | Folder | What it holds |
 | --- | --- |
@@ -96,6 +96,10 @@ The last command computes the test scores again from the committed pixel counts.
 | [reports](reports) | Reports, metrics, tables and figures |
 | [docs](docs) | Summary, map, audits and how to reproduce |
 | `data` | Not in the repo; the scripts download and build it |
+
+## Author
+
+Philip Matthew · [LinkedIn](https://www.linkedin.com/in/philipmatthew-data)
 
 ## Data and licenses
 

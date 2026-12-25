@@ -1,6 +1,6 @@
 # PRD: Victoria Burnt Area Mapping from Satellite Imagery
 
-Dec 21, 2026 · @Philip Setiawan
+Dec 21, 2026 · @Philip Matthew
 
 ## Summary
 

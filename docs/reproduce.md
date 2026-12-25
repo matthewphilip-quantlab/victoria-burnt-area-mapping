@@ -6,7 +6,7 @@ All commands run from the repo root, in the activated environment. The parameter
 
 ## What was tested, and what was not
 
-In Phase 9 the repo was cloned to a new folder on the same Mac (macOS, Apple Silicon):
+In Phase 9 the repo was cloned to a new folder on the Mac this project was made on (macOS, Apple Silicon). **No other computer was tested.**
 
 - **Both environments build,** from the lock file and from `environment.yml`.
 - **The tests pass** in both. Seven are skipped when the data are not there.
@@ -15,12 +15,13 @@ In Phase 9 the repo was cloned to a new folder on the same Mac (macOS, Apple Sil
 
 Details: [reports/phase_09.md](../reports/phase_09.md).
 
-**Not tested:**
+**Not tested again in a fresh clone:**
 
 - **The full image download from an empty folder.** The DEA STAC catalogue is announced as offline until 2027-01-05, so this was not tried in Phase 9. The scene lists now come from DEA's public file bucket instead (`imagery.scene_list: bucket`). In Phase 8, both ways gave the same scenes for 59 fires.
-- **The label download and the dataset build** (Phases 2 to 4) in the clean clone. It used the saved files.
-- **Any system other than macOS on Apple Silicon.** The lock file is for that platform only.
+- **The label download** (Phase 2) and **the dataset build** (Phase 4). The clone used copies of the saved data.
 - **The scoring run itself.** It happens once and refuses to run again. The scores are recomputed from the committed counts instead.
+
+**Any other computer or platform is untested.** The lock file is for macOS on Apple Silicon only.
 
 ## 1. Environment
 
