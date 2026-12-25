@@ -1,0 +1,25 @@
+{
+  "phase": 9,
+  "map_count_check": {
+    "generated_utc": "2026-12-25T09:10:10+00:00",
+    "fires": 6,
+    "values_compared": 48,
+    "differences": 0
+  },
+  "map": {
+    "generated_utc": "2026-12-25T09:26:44+00:00",
+    "size_mb": 6.9,
+    "overlays": 30,
+    "metres_per_pixel": {
+      "2020-W202034022": 22,
+      "2020-W202036026": 22,
+      "2020-W202041035": 34,
+      "2020-W202041060": 22,
+      "2020-W202041066": 22,
+      "2020-W202045016-C13": 55
+    },
+    "largest_class_share_change_points": 0.08,
+    "min_scored_pixels_on_the_right_side_of_the_outline_pct": 100.0,
+    "best_shift_is_zero_for_every_overlay": true
+  }
+}

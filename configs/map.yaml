@@ -1,0 +1,42 @@
+# Display settings of the interactive map (Phase 9, PRD FR-9 and C14). Nothing here changes a result.
+# They are not in config.yaml, because the frozen rules of Phase 8 hold a hash of everything in that file.
+
+output: docs/map                 # served by GitHub Pages from /docs
+max_total_mb: 25                 # every file in the output folder together
+max_overlay_pixels: 3000         # longest side of an overlay; smaller fires keep the 20 m grid
+image_quality: 80                # WebP, before and after images only
+outline_tolerance_pixels: 0.5    # the outline is simplified by this many display pixels
+min_inside_outline_pct: 99.5     # alignment check: scored pixels on the right side of the drawn outline
+
+# Fire names and their order on the page. The supplementary fire is the one of PRD C13.
+names:
+  2020-W202034022: Glen Valley
+  2020-W202036026: Walwa
+  2020-W202041035: Tambo Complex
+  2020-W202041060: Shannonvale
+  2020-W202041066: Bindi
+  2020-W202045016-C13: Snowy Complex
+
+# Red, green, blue and opacity (0 to 255). Blue, orange and green are the colours of the report figures. Checked for
+# colour blindness: smallest difference between any two of them (OKLab x 100) 12.6 for deutan and 10.8 for tritan vision.
+error_colours:
+  correct_unburnt: [239, 239, 239, 170]
+  correct_burnt: [37, 125, 224, 255]
+  false_alarm: [244, 114, 48, 255]
+  missed: [0, 184, 148, 255]
+  not_scored: [120, 120, 120, 255]
+prediction_colours:
+  unburnt: [239, 239, 239, 170]
+  burnt: [123, 45, 139, 255]
+  not_scored: [120, 120, 120, 255]
+
+# Base map: Geoscience Australia, National Base Map, CC BY 4.0
+basemap:
+  url: "https://services.ga.gov.au/gis/rest/services/NationalBaseMap/MapServer/tile/{z}/{y}/{x}"
+  attribution: 'Base map: <a href="https://services.ga.gov.au/gis/rest/services/NationalBaseMap/MapServer">National Base Map</a> © Commonwealth of Australia (Geoscience Australia), CC BY 4.0, with © OpenStreetMap contributors'
+  max_zoom: 16
+
+leaflet:
+  version: 1.9.4
+  js_integrity: "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  css_integrity: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="

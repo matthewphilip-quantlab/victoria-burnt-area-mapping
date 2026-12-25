@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Victoria burnt area map: model against dNBR baseline, 2019–20</title>
+<meta name="description" content="Burnt area mapped from Sentinel-2 for six East Gippsland fires of 2019–20, with the errors of the model and of the baseline.">
+<!-- Made by scripts/run_phase_09.py from scripts/map_template.html. Do not edit docs/map/index.html by hand. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@%%LEAFLET_VERSION%%/dist/leaflet.css" integrity="%%CSS_INTEGRITY%%" crossorigin="">
+<style>
+  :root { --ink: #1c2126; --ink-2: #56606a; --line: #d9dee3; --page: #ffffff; --soft: #f3f5f7; --accent: #1d5fae; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template: auto minmax(0, 1fr) / 370px minmax(0, 1fr); grid-template-areas: "intro stage" "panel stage"; color: var(--ink); background: var(--page); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #intro { grid-area: intro; padding: 16px 18px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #panel { grid-area: panel; overflow-y: auto; padding: 0 18px 24px; border-right: 1px solid var(--line); }
+  #stage { grid-area: stage; position: relative; }
+  #map { height: 100%; background: #e8ecef; }
+  h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; text-wrap: balance; }
+  h2 { margin: 16px 0 6px; font-size: 14px; }
+  p { margin: 0 0 8px; }
+  .small { color: var(--ink-2); font-size: 13px; }
+  .headline { margin: 10px 0 0; padding: 10px 12px; background: var(--soft); border-radius: 6px; font-size: 14px; }
+  .headline p:last-child { margin: 0; }
+  .fires, #layers div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  #layers div { grid-template-columns: 1fr 1fr; }
+  #layers div { gap: 0 8px; }
+  .fires button { width: 100%; min-height: 32px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); color: var(--ink); font: inherit; font-size: 13px; text-align: center; cursor: pointer; }
+  .fires button:hover { background: var(--soft); }
+  .fires button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+  .group { grid-column: 1 / -1; margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+  :focus-visible { outline: 3px solid #7fb0ea; outline-offset: 1px; }
+  fieldset { margin: 0; padding: 0; border: 0; }
+  label { display: flex; align-items: center; gap: 8px; min-height: 27px; cursor: pointer; }
+  input { accent-color: var(--accent); }
+  input[type="range"] { flex: 1; min-width: 0; }
+  #key { position: absolute; right: 12px; bottom: 28px; z-index: 800; display: grid; gap: 3px; max-width: 270px; padding: 9px 12px; background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
+  #key strong { font-weight: 600; }
+  #key div { display: flex; align-items: center; gap: 8px; }
+  #key i { flex: none; width: 18px; height: 13px; border: 1px solid #8b949c; border-radius: 2px; }
+  #key i.line { height: 0; border: 0; border-top: 3px solid #111; border-radius: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 3px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; }
+  th:first-child, td:first-child { text-align: left; color: var(--ink-2); }
+  thead th { font-weight: 600; color: var(--ink) !important; }
+  .note { margin-top: 8px; font-size: 13px; }
+  #facts .note:first-child { margin-top: 0; }
+  .leaflet-container { font: inherit; }
+  .leaflet-control-attribution { font-size: 11px; }
+  .classes { image-rendering: pixelated; }
+  #failed { display: none; padding: 20px; }
+  @media (max-width: 760px) {
+    html, body { height: auto; }
+    body { display: block; }
+    #intro, #panel { border: 0; padding: 14px 16px; overflow: visible; }
+    #stage { position: sticky; top: 0; z-index: 1; background: var(--page); border-bottom: 1px solid var(--line); }
+    #map { height: 46vh; min-height: 250px; }
+    #key { position: static; grid-template-columns: 1fr 1fr; gap: 2px 10px; max-width: none; border: 0; padding: 7px 16px; font-size: 12px; line-height: 1.3; }
+    #key .wide { grid-column: 1 / -1; }
+    .fires button { min-height: 44px; }
+    label { min-height: 40px; }
+  }
+</style>
+</head>
+<body>
+<header id="intro">
+  <h1>Where did Black Summer burn East Gippsland?</h1>
+  <p class="small">Burnt land mapped from Sentinel-2 images by a trained model, compared with a simple dNBR rule and the official fire outlines.</p>
+  <div class="headline" id="headline"></div>
+</header>
+<div id="stage">
+  <div id="map" role="region" aria-label="Map"></div>
+  <div id="key" aria-live="polite"></div>
+  <div id="failed">The map library could not be loaded. The page needs an internet connection for it and for the base map.</div>
+</div>
+<aside id="panel">
+  <h2>Fire</h2>
+  <div class="fires" id="fires"></div>
+
+  <h2 id="fire-name"></h2>
+  <div id="scores"></div>
+
+  <h2>Layer</h2>
+  <fieldset id="layers" aria-label="Layer"><div></div></fieldset>
+  <label><input type="checkbox" id="outline" checked> Official fire outline (the label)</label>
+  <label for="opacity">Opacity <input type="range" id="opacity" min="0" max="100" value="100"></label>
+
+  <h2>About this fire</h2>
+  <div id="facts"></div>
+
+  <h2>About this map</h2>
+  <p class="small" id="reduced"></p>
+  <p class="small">The official outline is not perfect truth: it includes farmland and unburnt patches. Grey pixels were not scored: cloud, water, a 40 m band on each side of the outline, other fires of the season, and land outside Victoria.</p>
+  <p class="small">A portfolio project. Not for insurance, emergency or legal use.</p>
+  <p class="small">Data, all CC BY 4.0 and changed for this map: fire outlines © State of Victoria (Department of Energy, Environment and Climate Action); Sentinel-2 images © Commonwealth of Australia (Geoscience Australia), contains modified Copernicus Sentinel data 2019–2020.</p>
+</aside>
+
+<script src="https://unpkg.com/leaflet@%%LEAFLET_VERSION%%/dist/leaflet.js" integrity="%%JS_INTEGRITY%%" crossorigin=""></script>
+<script>
+const DATA = %%DATA%%;
+const LAYERS = [
+  { key: "pre", file: "pre.webp", name: "Image before" },
+  { key: "post", file: "post.webp", name: "Image after" },
+  { key: "model", file: "model.png", name: "Model map" },
+  { key: "errors_model", file: "errors_model.png", name: "Model errors" },
+  { key: "errors_baseline", file: "errors_baseline.png", name: "Baseline errors" },
+];
+const NAMES = {
+  model: { burnt: "Mapped as burnt", unburnt: "Mapped as unburnt", not_scored: "Not scored" },
+  errors: { correct_burnt: "Burnt, and mapped as burnt", false_alarm: "Not burnt, but mapped as burnt", missed: "Burnt, but missed", correct_unburnt: "Not burnt, and mapped as unburnt", not_scored: "Not scored" },
+};
+const byId = id => document.getElementById(id);
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text }, props);
+const iou = v => v.toFixed(3);
+const pct = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
+const ha = v => Math.round(v).toLocaleString("en-AU") + " ha";
+const day = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+const h = DATA.headline;
+byId("headline").append(
+  el("p", `Official score, mean IoU over ${h.fires} fires: model ${iou(h.model)}, baseline ${iou(h.baseline)}. These fires hold only ${h.share_pct}% of the evaluated hectares.`),
+  el("p", `On the largest fire, the Snowy Complex, the baseline wins: ${iou(h.snowy_baseline)} against ${iou(h.snowy_model)}. It is supplementary and not in the official score.`),
+);
+byId("reduced").textContent = `The layers are reduced for display: one display pixel covers ${Math.min(...DATA.fires.map(f => f.metres))} to ${Math.max(...DATA.fires.map(f => f.metres))} m, depending on the fire. All scores come from the full 20 m grid.`;
+
+if (!window.L) { byId("failed").style.display = "block"; }
+else {
+  const map = L.map("map", { zoomSnap: 0.25, maxZoom: DATA.basemap.max_zoom });
+  L.control.scale({ imperial: false, position: "topright" }).addTo(map);
+  L.tileLayer(DATA.basemap.url, { attribution: DATA.basemap.attribution, maxZoom: DATA.basemap.max_zoom }).addTo(map);
+  let fire = DATA.fires[0], layer = "errors_model", image = null;
+  const outlines = L.layerGroup().addTo(map), lines = {};
+  for (const f of DATA.fires) {
+    lines[f.id] = L.geoJSON(f.outline, { bubblingMouseEvents: false }).bindTooltip(f.name, { sticky: true }).on("click", () => choose(f, true)).addTo(outlines);
+  }
+
+  function showLayer() {
+    if (image) image.remove();
+    image = null;
+    const spec = LAYERS.find(l => l.key === layer);
+    if (spec) {
+      image = L.imageOverlay(`overlays/${fire.id}_${spec.file}`, fire.bounds, { opacity: byId("opacity").value / 100, className: spec.file.endsWith("png") ? "classes" : "", alt: `${spec.name}, ${fire.name}` }).addTo(map);
+    }
+    const key = byId("key");
+    key.replaceChildren(el("strong", spec ? `${spec.name}, ${fire.name}` : fire.name, { className: "wide" }));
+    if (layer === "pre" || layer === "post") {
+      key.append(el("div", `False colour from ${day(fire[layer])}: healthy plants are green, fresh burns are red to dark brown.`, { className: "wide" }));
+    } else if (spec) {
+      const kind = layer === "model" ? "model" : "errors";
+      for (const [name, text] of Object.entries(NAMES[kind])) {
+        const [r, g, b, a] = DATA.colours[kind][name], row = el("div");
+        const swatch = el("i");
+        swatch.style.background = `rgba(${r},${g},${b},${a / 255})`;
+        row.append(swatch, el("span", text));
+        key.append(row);
+      }
+    }
+    const row = el("div");
+    row.append(el("i", undefined, { className: "line" }), el("span", "Official fire outline"));
+    key.append(row);
+  }
+
+  function showFacts() {
+    byId("fire-name").textContent = fire.name + (fire.group === "supplementary" ? " (supplementary, corrected dates)" : "");
+    const table = el("table"), head = table.createTHead().insertRow(), body = table.createTBody();
+    for (const t of ["", "Model", "Baseline"]) head.append(el("th", t, { scope: "col" }));
+    for (const [name, a, b] of [["IoU", iou(fire.iou_model), iou(fire.iou_baseline)], ["Area error", pct(fire.area_error_pct_model), pct(fire.area_error_pct_baseline)]]) {
+      const row = body.insertRow();
+      for (const t of [name, a, b]) row.append(el("td", t));
+    }
+    const parts = [];
+    const dates = el("p", `Burning from ${day(fire.start)} to about ${day(fire.end)}. Images: ${day(fire.pre)} and ${day(fire.post)}. Fire: ${ha(fire.fire_ha)}, of which ${ha(fire.scored_ha)} could be scored.`, { className: "note" });
+    parts.push(dates);
+    if (fire.group === "supplementary") {
+      parts.push(el("p", `The official record starts on ${day(fire.recorded_start)}, after most of the burning. With that date no image pair passed the rules, so this fire is not in the official score. This version uses dates corrected from satellite hotspots.`, { className: "note" }));
+    }
+    const scores = [table];
+    if (fire.iou_baseline > fire.iou_model) scores.push(el("p", "The baseline is better than the model on this fire.", { className: "note", style: "font-weight:600" }));
+    parts.push(el("p", "IoU is the overlap between the mapped and the official burnt area: 1 is perfect. Area error compares mapped with official hectares.", { className: "note small" }));
+    byId("scores").replaceChildren(...scores);
+    byId("facts").replaceChildren(...parts);
+  }
+
+  function choose(f, move) {
+    fire = f;
+    for (const b of byId("fires").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.id === f.id));
+    for (const [id, line] of Object.entries(lines)) line.setStyle({ color: id === f.id ? "#111111" : "#5d6670", weight: id === f.id ? 1.6 : 1, opacity: id === f.id ? 1 : 0.7, fillOpacity: 0 });
+    lines[f.id].bringToFront();
+    showLayer();
+    showFacts();
+    if (move) map.fitBounds(f.bounds, { padding: [16, 16] });
+  }
+
+  let group = null;
+  for (const f of DATA.fires) {
+    if (f.group !== group) {
+      group = f.group;
+      byId("fires").append(el("div", group === "official" ? "Official score" : "Supplementary, corrected dates", { className: "group" }));
+    }
+    const button = el("button", f.name, { type: "button" });
+    button.dataset.id = f.id;
+    button.addEventListener("click", () => choose(f, true));
+    byId("fires").append(button);
+  }
+  for (const l of [...LAYERS, { key: "none", name: "Base map only" }]) {
+    const label = el("label"), input = el("input", undefined, { type: "radio", name: "layer", value: l.key, checked: l.key === layer });
+    input.addEventListener("change", () => { layer = l.key; showLayer(); });
+    label.append(input, l.name);
+    byId("layers").firstElementChild.append(label);
+  }
+  byId("outline").addEventListener("change", e => e.target.checked ? outlines.addTo(map) : outlines.remove());
+  byId("opacity").addEventListener("input", e => { if (image) image.setOpacity(e.target.value / 100); });
+  choose(DATA.fires.find(f => f.name === "Tambo Complex") || fire, true);
+}
+</script>
+</body>
+</html>
