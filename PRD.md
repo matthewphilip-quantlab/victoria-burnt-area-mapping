@@ -73,6 +73,7 @@ All data sources are free. Victorian labels are licensed CC BY 4.0 and must be a
 | [DEA Bushfire Burnt Area NRT](https://www.dea.ga.gov.au/products/dea-bushfire-burnt-area-near-real-time-services) | Official burnt area product | Model benchmark in Phase 8 |
 | [Sen2Fire](https://zenodo.org/records/10881058) (optional) | 2,466 Sentinel-2 13-band patches, active fire in NSW 2019–20, 6.3 GB | Warm-up only, not a project label |
 | [DEA Hotspots](https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/) (Geoscience Australia, CC BY 4.0) | Satellite active-fire detections since 2002 | Estimating fire end dates for the post-fire image window (C2) |
+| [Public Land Management (PLM25)](https://discover.data.vic.gov.au/dataset/public-land-management-plm25) (DEECA, CC BY 4.0) | Public land in Victoria at 1:25,000 | Public vs private land in the Phase 8 error analysis. Land outside PLM25 counts as private |
 
 **Key notes on the Victorian labels**
 
@@ -189,7 +190,7 @@ The project runs in 9 phases. A phase starts only after the previous phase passe
 | 4/9 Features and label rasterisation | Feature engineering | Per-fire dataset: features, label mask, 40 m grey-zone mask | Labels overlay imagery correctly; no test fire in training |
 | 5/9 dNBR baseline | Benchmark before ML | Chosen threshold; validation metrics per fire | Baseline numbers recorded before any ML training |
 | 6/9 Per-pixel ML model | Main model with grouped CV | RF/LightGBM model, metrics per fold, feature importance | CV grouped by fire; beats baseline on validation; U-Net go/no-go decided |
-| 7/9 U-Net (if go) | Spatial context | U-Net model and validation metrics | Compared with RF on the same split |
+| 7/9 U-Net (if go) | Spatial context | Skipped (C11) | Skipped (C11) |
 | 8/9 Final evaluation | Honest test in East Gippsland | Metrics report, DEA comparison, error map, public/private analysis | Test set used once; all numbers from one run |
 | 9/9 Visualisation and documentation | Communicating results | Interactive map, README, one-page summary | Limitations explained; repo runs for someone else |
 
@@ -270,6 +271,12 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - Scoring: every valid pixel of the held-out fires, with the C9 metrics. No smoothing or other clean-up in the primary score.
 - Final model: the same selection run on all 45 fires, then refitted on all 45 and frozen for Phase 8. Its score on those fires is not a validation score.
 
+### C11. U-Net decision and Phase 8 outputs
+- U-Net: no-go. The per-pixel model met both primary targets (mean per-fire validation IoU 0.933, better than the baseline on 40 of 45 fires), and many of the remaining large errors look like label errors. Phase 7 is skipped.
+- The official Phase 8 result is the frozen Phase 6 model at probability above 0.60, without clean-up.
+- A 5x5 majority filter, as implemented in Phase 6, is applied to the same predictions and reported next to it as a secondary result. It never replaces the official result, whichever scores higher.
+- The model, its threshold, the filter and the baseline are not changed after the test set is opened.
+
 ## Decision log
 
 Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; two items stay open until their phase.
@@ -280,7 +287,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | Minimum fire size | 500 ha (about 12,500 pixels at 20 m) | Phase 2 |
 | Imagery time window | Pre- and post-fire images each within 30 days of the fire | Phase 3 |
 | Grey zone width | 40 m (2 pixels) along polygon edges | Phase 4 |
-| U-Net | Go or no-go decided after Phase 6 | Phase 6 |
+| U-Net | No-go. Phase 7 is skipped (C11) (2026-12-25) | Phase 6 |
 | Language | README, PRD and code comments in English | Phase 1 |
 | Repo name | `victoria-burnt-area-mapping` | Phase 1 |
 | C1 Test area and leakage rule | 2019–20 bushfires intersecting East Gippsland Shire; AOI = bounding box + 5 km; training fires touching the AOI excluded and listed | Phase 2 |
@@ -296,8 +303,9 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | Success targets after the baseline | Primary: mean per-fire validation IoU above 0.823 and a higher IoU on at least 30 of 45 fires. Pooled IoU above 0.775 is secondary. The mean without the five traced labels is always reported. East Gippsland area error stays within ±15%, reported with IoU (2026-12-24) | Phase 6 |
 | C9 Untuned reference in Phase 8 | dNBR above 0.10 is reported next to the frozen baseline of 0.07, which stays official (2026-12-24) | Phase 8 |
 | C10 Per-pixel model protocol | 39 bands; 5,000 burnt and 5,000 unburnt pixels per fire; candidates fixed in the config; candidate and threshold chosen inside the other four folds; scored on every valid held-out pixel; final model refitted on all 45 fires and frozen (2026-12-24) | Phase 6 |
+| C11 Phase 8 outputs | Official result: the frozen Phase 6 model at probability above 0.60, without clean-up. The 5x5 majority filter is a secondary result and never replaces it. Nothing changes after the test set is opened (2026-12-25) | Phase 8 |
 
 **Still open**
 
 - [x] Final list of training and validation fires: 45 fires, 232,951.7 ha (reports/phase_03/image_pairs.csv)
-- [ ] U-Net go or no-go (end of Phase 6)
+- [x] U-Net go or no-go (end of Phase 6): no-go (C11)

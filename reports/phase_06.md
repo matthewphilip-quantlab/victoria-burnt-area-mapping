@@ -295,8 +295,8 @@ Added beyond the task list: `inner_threshold_curves.csv`, `high_iou_check.csv`, 
 
 ## Open issues
 
-- **For Philip to decide: U-Net go or no-go.** The recommendation is no-go.
-- **For Philip to decide: the 5x5 filter.** If it should be part of the Phase 8 method, it has to be fixed in the PRD before the test set is opened. Phase 8 would then report both versions. It was tried once, at the size named in the task, and not tuned.
+- **Decided (Philip, 2026-12-25): the U-Net is no-go.** Phase 7 is skipped (PRD C11).
+- **Decided (Philip, 2026-12-25): the 5x5 filter is a secondary result in Phase 8.** It is reported next to the official result and never replaces it (PRD C11). It was tried once, at the size named in the task, and not tuned.
 - **The strongest settings are the most flexible ones.** A larger model might score higher still. No candidate was added, as C10 requires.
 - **The test may be harder.** `2020-W202034041` (0.863) is below the mean, and light burning under trees is a common miss.
 - **Labels limit the score.** Several of the remaining errors look like label errors. Labels were not changed.
