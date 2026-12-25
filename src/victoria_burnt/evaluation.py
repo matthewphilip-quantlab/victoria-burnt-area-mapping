@@ -159,9 +159,10 @@ def count_fire(fire: tuple, label: np.ndarray, maps: dict[str, np.ndarray], mask
     return pd.DataFrame(rows)
 
 
-def score_fire(fire: tuple, probabilities: np.ndarray, rules: Rules, cfg: Config) -> pd.DataFrame:
+def score_fire(fire: tuple, probabilities: np.ndarray, rules: Rules, cfg: Config, own: np.ndarray | None = None) -> pd.DataFrame:
+    """``own``: the owned pixels in another set of fires than the saved one (C13). The saved ones are the default."""
     label, maps = burnt_maps(fire, probabilities, rules, cfg)
-    own = testset.read_layers(fire.fire_id, cfg)["own"] == 1
+    own = testset.read_layers(fire.fire_id, cfg)["own"] == 1 if own is None else own
     return count_fire(fire, label, maps, subsets(fire, maps[DEA] != NO_DATA, cfg), own)
 
 
@@ -193,6 +194,29 @@ def summarise(counts: pd.DataFrame, tier_1: set[str], cfg: Config) -> pd.DataFra
                 }
             )  # fmt: skip
     return pd.DataFrame(rows)
+
+
+FIRE_ALONE, WITH_THIS_VERSION = "supplementary fire alone", "all scored fires with this version"
+
+
+def supplementary_summary(counts: pd.DataFrame, fire_id: str, cfg: Config) -> pd.DataFrame:
+    """C13: the supplementary fire alone, on its whole grid, and all scored fires with this version of the fire.
+
+    ``counts`` holds one set of fires with its own pixel ownership. No verdict is made from it.
+    """
+    grid = counts[(counts["fire_id"] == fire_id) & (counts["scope"] == GRID)]
+    alone = summarise(pd.concat([grid, grid.assign(scope=OWN)], ignore_index=True), set(), cfg)
+    everything = summarise(counts, set(), cfg)
+    return pd.concat([alone.assign(fires=FIRE_ALONE), everything.assign(fires=WITH_THIS_VERSION)], ignore_index=True)
+
+
+def headline(summary: pd.DataFrame) -> dict:
+    """Mean per-fire IoU, pooled IoU and area error per set of fires and method, on every valid pixel."""
+    rows = summary[(summary["reference"] == LABEL) & (summary["subset"] == ALL)]
+    return {
+        fires: {r.method: {"fires_scored": int(r.n_fires_scored), "mean_iou": round(r.mean_iou, 4), "pooled_iou": round(r.pooled_iou, 4), "area_error_pct": round(r.difference_pct, 2)} for r in part.itertuples()}
+        for fires, part in rows.groupby("fires", sort=False)
+    }  # fmt: skip
 
 
 def verdict(counts: pd.DataFrame, summary: pd.DataFrame, cfg: Config) -> dict:

@@ -1,7 +1,7 @@
 {
   "phase": 8,
   "rehearsal": {
-    "generated_utc": "2026-12-25T02:58:38+00:00",
+    "generated_utc": "2026-12-25T03:43:09+00:00",
     "area_crs": "EPSG:3577",
     "tier_3": [
       {
@@ -78,6 +78,41 @@
         "baseline_counts_equal_phase_5": true,
         "held_out_model_counts_equal_phase_6": true
       }
+    },
+    "supplementary_path": {
+      "limit_forced": true,
+      "dates": {
+        "fire_id": "2020-W202014018",
+        "start_date": "2019-12-21",
+        "corrected_start": "2019-12-21",
+        "c2_end_date": "2020-01-04",
+        "corrected_end": "2020-01-04",
+        "n_detections": "1765",
+        "n_before_start": "0",
+        "share_before_start_pct": "0.0",
+        "c13_applies": "False",
+        "searched_from": "2019-12-06"
+      },
+      "fire": {
+        "fire_id": "2020-W202014018-C13",
+        "name": "FAR SOUTH WEST 18 - BUDJ BIM COMPLEX -",
+        "season": "2019-20",
+        "start_date": "2019-12-21",
+        "area_ha": "6289.931001993155",
+        "n_records": "190",
+        "n_names": "1",
+        "n_start_dates": "1",
+        "pre_date": "2019-12-20",
+        "post_date": "2020-01-09",
+        "pre_tier": "1",
+        "post_tier": "1",
+        "tier": "1"
+      },
+      "scored_instead_of_its_official_version": true,
+      "other_fires_keep_their_grid_counts": true,
+      "every_pixel_has_one_owner": true,
+      "label_pixels_burnt_in_one_version_and_unburnt_in_the_other": 0,
+      "own_records_ignored_as_another_fire": 0
     },
     "composite_dates": [
       {
@@ -179,8 +214,8 @@
     }
   },
   "pytest": {
-    "total": 228,
-    "passed": 228,
+    "total": 242,
+    "passed": 242,
     "failed": 0,
     "skipped": 0
   }

@@ -1,8 +1,9 @@
-# Why there are three frozen rule files
+# Why there are four frozen rule files
 
 - `frozen_rules.json` (2026-12-25 01:47:13 UTC): the first version, written from PRD C1 to C11. Kept unchanged. Its code is in commit `b580bfe`.
 - `frozen_rules_c12.json` (2026-12-25 02:43:07 UTC): follows PRD C12. Its code is in commit `e0f7cf4`.
-- `frozen_rules_c12_v2.json`: the version in force. Same rules, one bug fixed in `imagery.py`.
+- `frozen_rules_c12_v2.json` (2026-12-25 03:05 UTC, code in `8584d73`): same rules, one bug fixed in `imagery.py`.
+- `frozen_rules_c13.json`: the version in force. Adds PRD C13 and freezes four more files.
 
 **Why it changed.** Philip approved C12 before the test lock was opened, but the text reached the coder afterwards. The first version therefore broke C12.
 
@@ -30,3 +31,11 @@
 **What was known about the test set at the second freeze:** the fire outlines, the hotspot end dates and the cloud cover of the image dates. No test label grid, feature file or prediction existed. Both C12 files record the number of test label grids found at that moment (0).
 
 The hash of `labels.py` and of the new `composite.py` is now part of the frozen state, because both decide which pixels are scored.
+
+**Why the C13 file.** Philip approved PRD C13 on 2026-12-25: a test fire with a wrong recorded start date gets a supplementary result with corrected dates, next to the official one.
+
+- **New:** the date rules in `hotspots.py`, `supplement.py` (own fire ID, folders and set of fires), and a scoring step that writes both results in one run. The verdict is made from the official counts only.
+- **Not changed:** C2, C6, C7, C12, the model, its threshold, the filter, the baseline, the reference and the BurnCube rules. The official path gives the same labels, features and counts as before.
+- **Process rule in the code:** for fires named with `--inspect-first`, and for every supplementary version, no composite is made until each date that could enter it has a written verdict.
+- **More files are frozen:** `imagery.py`, `hotspots.py`, `supplement.py` and `scripts/run_phase_08.py`, because they also decide which pixels are scored.
+- **Known at this freeze:** what C13 lists under "Known when this rule was written". No image, label or score of `2020-W202045016` existed. The file records the number of saved images of that fire (0) and that no test score exists.

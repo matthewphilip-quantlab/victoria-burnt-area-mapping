@@ -60,6 +60,18 @@ class HotspotEndDate:
 
 
 @dataclass(frozen=True)
+class CorrectedDates:
+    share_before_start_pct: int
+    max_gap_days: int
+    end_share_pct: int
+
+    def __post_init__(self) -> None:
+        for name in ("share_before_start_pct", "end_share_pct"):
+            if not 0 < getattr(self, name) <= 100:
+                raise ConfigError(f"corrected_dates.{name}: not a percentage above 0 and up to 100")
+
+
+@dataclass(frozen=True)
 class QualifyingImage:
     min_clear_polygon_pct: int
     min_clear_bbox_pct: int
@@ -172,12 +184,15 @@ class EvaluationSpec:
     pre_ndvi_classes: list
     severity: dict
     rehearsal_fires: list
+    rehearsal_supplementary: str
 
     def __post_init__(self) -> None:
         for name in ("edge_distance_classes_m", "pre_ndvi_classes"):
             edges = getattr(self, name)
             if len(edges) < 2 or sorted(set(edges)) != edges:
                 raise ConfigError(f"evaluation.{name}: at least two rising class edges are needed")
+        if self.rehearsal_supplementary not in self.rehearsal_fires:
+            raise ConfigError("evaluation.rehearsal_supplementary: not one of the rehearsal fires")
 
 
 @dataclass(frozen=True)
@@ -396,6 +411,7 @@ class Config:
     imagery_window_days: int
     imagery_anchors: ImageryAnchors
     hotspot_end_date: HotspotEndDate
+    corrected_dates: CorrectedDates
     local_timezone: str
     qualifying_image: QualifyingImage
     report_size_classes_ha: list

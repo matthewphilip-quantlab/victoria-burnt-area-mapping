@@ -2,6 +2,7 @@
 
   python scripts/check_test_data.py --region rehearsal --samples 20000   # the rehearsal fires, outside the Test AOI
   python scripts/check_test_data.py --region test --samples 20000        # the test set, after --step build
+  python scripts/check_test_data.py --region supplementary --samples 20000  # the versions of C13, after --step build --supplementary
 
 The builder draws polygons on the grid. This script asks exact geometry questions about pixel centres instead (point in
 polygon, distance to the nearest edge segment, distance to the nearest cloud pixel) and reads the images itself. It does
@@ -23,7 +24,7 @@ import rasterio
 import shapely
 from scipy.spatial import cKDTree
 
-from victoria_burnt import labels
+from victoria_burnt import labels, supplement
 from victoria_burnt.config import Config, assert_test_unlocked, load_config
 
 # Written out here on purpose, so that a wrong code in the package would show.
@@ -184,13 +185,13 @@ def check(fire, fires: gpd.GeoDataFrame, region, land: gpd.GeoDataFrame, samples
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--region", choices=["rehearsal", "test"], required=True)
+    parser.add_argument("--region", choices=["rehearsal", "test", "supplementary"], required=True)
     parser.add_argument("--samples", type=int, required=True, help="pixels per fire")
     args = parser.parse_args()
     cfg = load_config()
-    if args.region == "test":
+    if args.region != "rehearsal":
         assert_test_unlocked(8, cfg)
-    region = pickle.loads((cfg.paths.interim / "phase_08" / f"region_{args.region}.pkl").read_bytes())["region"]
+    region = pickle.loads((cfg.paths.interim / "phase_08" / f"region_{args.region.replace('supplementary', 'test')}.pkl").read_bytes())["region"]
     out = cfg.paths.reports / "phase_08"
     if args.region == "rehearsal":
         fires = json.loads((cfg.paths.metrics / "phase_08_data.json").read_text())["rehearsal"]["fires"]
@@ -200,11 +201,17 @@ def main() -> None:
         pairs, land_cfg = pd.read_csv(out / "image_pairs.csv", dtype=str), cfg
         cfg = replace(cfg, paths=replace(cfg.paths, processed=cfg.paths.interim / "phase_08" / "test_datasets"))
     fires = region.events.merge(pairs[["fire_id", "pre_date", "post_date"]], on="fire_id")
+    rivals = {fire: fires for fire in fires["fire_id"]}  # the fires that share the pixels of the boxes
+    if args.region == "supplementary":
+        region, _ = supplement.supplementary_region(region, pd.read_csv(out / "corrected_dates.csv"))
+        cfg, pairs = supplement.supplementary_config(land_cfg), pd.read_csv(out / "supplementary_image_pairs.csv", dtype=str)
+        official, fires = fires, region.events.merge(pairs[["fire_id", "pre_date", "post_date"]], on="fire_id")
+        rivals = {fire: supplement.scored_with(official, fires, fire) for fire in fires["fire_id"]}
     land = labels._read_pages(land_cfg, cfg.sources.plm25.folder, cfg.labels.columns.geometry)
     land = land[land.intersects(region.aoi)]
     rows = []
     for fire in fires.itertuples(index=False):
-        rows.append(check(fire, fires, region, land, args.samples, cfg))
+        rows.append(check(fire, rivals[fire.fire_id], region, land, args.samples, cfg))
         print(rows[-1], flush=True)
     table = pd.DataFrame(rows)
     table.to_csv(out / f"pixel_check_{args.region}.csv", index=False)

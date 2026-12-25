@@ -25,6 +25,12 @@ hotspot_end_date:
   sensors: [MODIS, VIIRS]  # other sensors in the archive (Himawari AHI, AVHRR) are not used
   early_detection_days: 14 # flag only: detections this many days before the recorded start date
 
+# Test fires with a wrong recorded start date get a supplementary result with corrected dates (C13)
+corrected_dates:
+  share_before_start_pct: 10  # applies when more than this share of the detections lies before the recorded start date
+  max_gap_days: 14            # corrected start: counting back from the recorded start, stop at the first gap longer than this
+  end_share_pct: 99           # corrected end: first day by which this share of the detections has occurred
+
 # UTC detection and acquisition times become dates in this time zone before they are compared with start dates
 local_timezone: "Australia/Melbourne"
 
@@ -165,6 +171,7 @@ evaluation:
   # Rehearsal on fires outside the Test AOI: a plain fire, one with a neighbouring fire in its box, one that needs a tier 2
   # composite after the fire, and one whose composite fails C6 (tier 3). The last two were dropped in Phase 3.
   rehearsal_fires: [2019-W201915122, 2020-W202014018, 2018-W201812048, 2019-W201952027]
+  rehearsal_supplementary: 2020-W202014018  # rehearses the C13 path with the 10% limit forced; it has a neighbour in its box
 
 # Phase 4 alignment check. Information only: no fire is dropped and nothing is tuned with these values.
 alignment:

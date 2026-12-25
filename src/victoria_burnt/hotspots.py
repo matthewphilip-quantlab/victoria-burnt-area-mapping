@@ -1,4 +1,4 @@
-"""Fire end dates from DEA Hotspots (PRD C2).
+"""Fire end dates from DEA Hotspots (PRD C2), and corrected dates for a wrong recorded start date (PRD C13).
 
 Detections are requested per fire, only for boxes outside the Test AOI, and saved as served.
 Only MODIS and VIIRS are used. Times are UTC in the source and become Melbourne dates before
@@ -88,6 +88,43 @@ def estimate_end_date(start: date, detections: Iterable[date], cfg: Config) -> E
     )
 
 
+def corrected_start(start: date, detections: Iterable[date], cfg: Config) -> date:
+    """C13: the first detection reached by counting back from the recorded start, up to the first gap longer than the limit."""
+    first = start
+    for day in sorted({d for d in detections if d < start}, reverse=True):
+        if (first - day).days > cfg.corrected_dates.max_gap_days:
+            break
+        first = day
+    return first
+
+
+@dataclass(frozen=True)
+class CorrectedDates:
+    start: date
+    end: date
+    c2_end: date
+    n_detections: int  # from the corrected start to the C2 end date
+    n_before: int  # of these, before the recorded start date
+
+    @property
+    def share_before_pct(self) -> float:
+        return 100 * self.n_before / self.n_detections if self.n_detections else 0.0
+
+    def applies(self, cfg: Config) -> bool:
+        """C13 applies above the limit, not at it. Whole numbers, so that rounding cannot decide."""
+        return 100 * self.n_before > cfg.corrected_dates.share_before_start_pct * self.n_detections
+
+
+def correct_dates(start: date, detections: Iterable[date], cfg: Config) -> CorrectedDates:
+    """Apply C13 to the local detection dates (one per detection) of one fire."""
+    dates = sorted(detections)
+    c2_end, first = estimate_end_date(start, dates, cfg).end_date, corrected_start(start, dates, cfg)
+    counted = [d for d in dates if first <= d <= c2_end]
+    needed = -(-cfg.corrected_dates.end_share_pct * len(counted) // 100)  # rounded up
+    end = counted[needed - 1] if counted else c2_end
+    return CorrectedDates(first, end, c2_end, len(counted), sum(d < start for d in counted))
+
+
 def select_detections(raw: pd.DataFrame, polygon: BaseGeometry, aoi: BaseGeometry, cfg: Config) -> gpd.GeoDataFrame:
     """MODIS and VIIRS detections inside the polygon plus the buffer, with a ``local_date`` column.
 
@@ -151,23 +188,44 @@ def _fetch(cfg: Config, boxes: list[tuple], first: date, last: date, path: Path,
     return pd.read_csv(path)
 
 
-def fire_end_date(fire: tuple, aoi: BaseGeometry, cfg: Config) -> dict:
-    """Download the detections of one fire, period by period, until the gap rule stops."""
+def _fetch_period(fire: tuple, first: date, last: date, aoi: BaseGeometry, cfg: Config) -> pd.DataFrame:
+    folder = cfg.paths.raw / cfg.hotspots.folder / ("test" if isinstance(aoi, OpenTestArea) else "")
+    boxes = request_boxes(fire.geometry.buffer(cfg.hotspot_end_date.buffer_m), aoi, cfg, cfg.hotspots.source_crs)
+    return _fetch(cfg, boxes, first, last, folder / f"{fire.fire_id}_{first}_{last}.csv", aoi)
+
+
+def _fetch_forward(fire: tuple, aoi: BaseGeometry, cfg: Config) -> tuple[list[pd.DataFrame], EndDate]:
+    """The detections of one fire, period by period, until the C2 gap rule stops."""
     rule, src = cfg.hotspot_end_date, cfg.hotspots
-    folder = cfg.paths.raw / src.folder / ("test" if isinstance(aoi, OpenTestArea) else "")
-    boxes = request_boxes(fire.geometry.buffer(rule.buffer_m), aoi, cfg, src.source_crs)
     first = fire.start_date - timedelta(days=rule.early_detection_days + 1)  # +1: UTC is behind local time
     frames = []
     while True:
         last = first + timedelta(days=src.fetch_step_days - 1)
-        path = folder / f"{fire.fire_id}_{first}_{last}.csv"
-        frames.append(_fetch(cfg, boxes, first, last, path, aoi))
+        frames.append(_fetch_period(fire, first, last, aoi, cfg))
         points = select_detections(pd.concat(frames, ignore_index=True), fire.geometry, aoi, cfg)
         result = estimate_end_date(fire.start_date, points["local_date"], cfg)
         # Local dates up to ``last`` are complete, so the gap after the end date is fully observed here.
         if (last - result.end_date).days > rule.max_gap_days:
-            break
+            return frames, result
         first = last + timedelta(days=1)
+
+
+def fire_detections(fire: tuple, aoi: BaseGeometry, cfg: Config) -> tuple[gpd.GeoDataFrame, date]:
+    """Every detection C13 needs, and the first day searched: the C2 search, extended backwards until the C13 gap rule stops."""
+    frames, _ = _fetch_forward(fire, aoi, cfg)
+    first = fire.start_date - timedelta(days=cfg.hotspot_end_date.early_detection_days + 1)
+    while True:
+        points = select_detections(pd.concat(frames, ignore_index=True), fire.geometry, aoi, cfg)
+        # Local dates after ``first`` are complete, so the gap before the corrected start is fully observed here.
+        if (corrected_start(fire.start_date, points["local_date"], cfg) - first).days > cfg.corrected_dates.max_gap_days:
+            return points, first
+        first, last = first - timedelta(days=cfg.hotspots.fetch_step_days), first - timedelta(days=1)
+        frames.append(_fetch_period(fire, first, last, aoi, cfg))
+
+
+def fire_end_date(fire: tuple, aoi: BaseGeometry, cfg: Config) -> dict:
+    """The C2 end date of one fire, with what was counted."""
+    _, result = _fetch_forward(fire, aoi, cfg)
     return {
         "fire_id": fire.fire_id,
         "start_date": fire.start_date,
@@ -187,6 +245,28 @@ def end_dates(fires: gpd.GeoDataFrame, aoi: BaseGeometry, cfg: Config) -> pd.Dat
     with ThreadPoolExecutor(cfg.hotspots.workers) as pool:
         rows = list(pool.map(lambda fire: fire_end_date(fire, aoi, cfg), fires.itertuples(index=False)))
     return pd.DataFrame(rows, columns=END_DATE_COLUMNS).sort_values("fire_id", ignore_index=True)
+
+
+CORRECTED_COLUMNS = [
+    "fire_id", "start_date", "corrected_start", "c2_end_date", "corrected_end", "n_detections", "n_before_start",
+    "share_before_start_pct", "c13_applies", "searched_from",
+]  # fmt: skip
+
+
+def corrected_dates(fires: gpd.GeoDataFrame, aoi: BaseGeometry, cfg: Config) -> pd.DataFrame:
+    """C13 for every fire: its share of detections before the recorded start, and both corrected dates."""
+
+    def row(fire: tuple) -> list:
+        points, searched_from = fire_detections(fire, aoi, cfg)
+        found = correct_dates(fire.start_date, points["local_date"], cfg)
+        return [
+            fire.fire_id, fire.start_date, found.start, found.c2_end, found.end, found.n_detections, found.n_before,
+            found.share_before_pct, found.applies(cfg), searched_from,
+        ]  # fmt: skip
+
+    with ThreadPoolExecutor(cfg.hotspots.workers) as pool:
+        rows = list(pool.map(row, fires.itertuples(index=False)))
+    return pd.DataFrame(rows, columns=CORRECTED_COLUMNS).sort_values("fire_id", ignore_index=True)
 
 
 def archive_coverage(aoi: BaseGeometry, cfg: Config) -> pd.DataFrame:

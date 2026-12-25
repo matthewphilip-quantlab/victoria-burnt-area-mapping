@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from dataclasses import replace
+from datetime import date, timedelta
 
 import geopandas as gpd
 import numpy as np
@@ -12,7 +14,7 @@ import pandas as pd
 import pytest
 import shapely
 
-from victoria_burnt import baseline, composite, dataset, evaluation, hotspots, imagery, labels, testset
+from victoria_burnt import baseline, composite, dataset, evaluation, hotspots, imagery, labels, supplement, testset
 from victoria_burnt.areas import OpenTestArea, assert_outside_test_aoi, request_boxes
 from victoria_burnt.baseline import COUNTS
 from victoria_burnt.benchmark import NO_DATA
@@ -29,7 +31,7 @@ X, Y = 1_000_000, -4_000_000
 
 def load_script():
     spec = importlib.util.spec_from_file_location("run_phase_08", CFG.repo_root / "scripts" / "run_phase_08.py")
-    module = importlib.util.module_from_spec(spec)
+    module = sys.modules[spec.name] = importlib.util.module_from_spec(spec)  # dataclasses look their module up by name
     spec.loader.exec_module(module)
     return module
 
@@ -111,6 +113,9 @@ def test_the_frozen_state_ignores_the_locks_and_notices_a_rule():
     assert SCRIPT.frozen_state(flipped) == state
     changed = replace(CFG, evaluation=replace(CFG.evaluation, model_threshold=0.59))
     assert SCRIPT.frozen_state(changed)["config_without_locks"] != state["config_without_locks"]
+    changed = replace(CFG, corrected_dates=replace(CFG.corrected_dates, end_share_pct=98))
+    assert SCRIPT.frozen_state(changed)["config_without_locks"] != state["config_without_locks"]
+    assert {"imagery.py", "hotspots.py", "supplement.py", "run_phase_08.py"} <= set(state["code"])
 
 
 # --- fires and masks (C12) --------------------------------------------------------------------
@@ -250,14 +255,107 @@ def test_a_composite_is_made_only_when_no_single_date_qualifies(choosing):
 
 
 def test_rejected_dates_stay_out_of_a_composite_and_a_fire_can_wait(choosing):
-    fires, built, _ = choosing
+    fires, built, fetched = choosing
     _, _, chosen = SCRIPT.choose_images(fires, None, {("B", "post", "2020-02-06"): "smoke"}, set(), CFG)
     assert built == [("B", "post", ("2020-02-01",))]
     assert SCRIPT.with_images(fires, chosen)["fire_id"].tolist() == ["A"]  # tier 3
     assert chosen.set_index("fire_id").loc["B", "post_tier"] == 3
-    built.clear()
-    _, _, chosen = SCRIPT.choose_images(fires, None, {}, {"B"}, CFG)
-    assert built == [] and "waiting" in chosen.set_index("fire_id").loc["B", "post_note"]
+    # inspect first: no composite until every date that could enter it has a verdict, passed or not
+    built.clear(), fetched.clear()
+    _, _, chosen = SCRIPT.choose_images(fires, None, {}, {"B"}, CFG, seen={("B", "post", "2020-02-01")})
+    row = chosen.set_index("fire_id").loc["B"]
+    assert built == [] and "waiting" in row["post_note"] and pd.isna(row["post_tier"]) and row["post_unseen"] == ["2020-02-06"]
+    assert ("B", "post", "2020-02-06") in fetched and SCRIPT.with_images(fires, chosen)["fire_id"].tolist() == ["A"]
+    SCRIPT.choose_images(fires, None, {}, {"B"}, CFG, seen={("B", "post", "2020-02-01"), ("B", "post", "2020-02-06")})
+    assert built == [("B", "post", ("2020-02-01", "2020-02-06"))]
+
+
+# --- a wrong recorded start date (C13) --------------------------------------------------------
+
+START = date(2020, 1, 6)
+
+
+def days(*offsets):
+    return [START + timedelta(days=n) for n in offsets]
+
+
+def test_c13_parameters_match_prd():
+    rule = CFG.corrected_dates
+    assert (rule.share_before_start_pct, rule.max_gap_days, rule.end_share_pct) == (10, 14, 99)
+
+
+def test_the_corrected_start_counts_back_to_the_first_gap_of_more_than_14_days():
+    start = lambda *offsets: (hotspots.corrected_start(START, days(*offsets), CFG) - START).days  # noqa: E731
+    assert start(-1, -15, -29) == -29  # two gaps of exactly 14 days
+    assert start(-1, -15, -30) == -15  # then one of 15
+    assert start(-14) == -14 and start(-15) == 0  # the first gap is counted from the recorded start, as in C2
+    assert start() == 0 and start(0, 3, 40) == 0  # later detections play no part
+
+
+def test_the_corrected_end_is_the_first_day_with_99_percent():
+    found = hotspots.correct_dates(START, days(*[-3] * 50, *[2] * 48, 5, 9), CFG)  # 100 detections: the 99th is on day 5
+    assert (found.start, found.end, found.c2_end) == (*days(-3, 5, 9),)
+    assert (found.n_detections, found.n_before) == (100, 50)
+    found = hotspots.correct_dates(START, days(*[-3] * 50, *[2] * 48, 5, 9, 12), CFG)  # 101: 99% is 99.99, so the 100th counts
+    assert found.end == days(9)[0]
+    # what lies after the C2 end or before the corrected start is not counted
+    found = hotspots.correct_dates(START, days(-40, *[-3] * 50, *[2] * 50, 30), CFG)
+    assert (found.n_detections, found.end, found.c2_end) == (100, *days(2, 2))
+    nothing = hotspots.correct_dates(START, [], CFG)
+    assert (nothing.start, nothing.end, nothing.n_detections, nothing.applies(CFG)) == (START, START, 0, False)
+
+
+@pytest.mark.parametrize(("before", "after", "applies"), [(10, 90, False), (11, 89, True), (9, 91, False), (1, 8, True), (1, 9, False), (0, 5, False)])
+def test_c13_applies_above_10_percent_and_not_at_it(before, after, applies):
+    found = hotspots.correct_dates(START, days(*[-1] * before, *[1] * after), CFG)
+    assert found.applies(CFG) is applies
+    assert found.share_before_pct == pytest.approx(100 * before / (before + after))
+
+
+def test_the_search_goes_back_until_the_gap_is_seen(monkeypatch):
+    asked, seen = [], days(-10, -20, -30, -44, -80, 3)
+
+    def fetch(_fire, first, last, *_):
+        asked.append((first, last))
+        return pd.DataFrame({"local_date": [d for d in seen if first <= d <= last]})
+
+    monkeypatch.setattr(hotspots, "_fetch_period", fetch)
+    monkeypatch.setattr(hotspots, "select_detections", lambda raw, *_: raw)
+    fire = next(table(fire_id=["F"], start_date=[START], geometry=[square(0, 0, 100)]).itertuples(index=False))
+    points, first = hotspots.fire_detections(fire, None, CFG)
+    # 15 days back, then 60 more: -75 to -16. The first detection reached is on day -44 and the 30 days before it are empty.
+    assert asked[0][0] == days(-15)[0] and asked[-1] == (*days(-75, -16),) and first == days(-75)[0]
+    assert hotspots.corrected_start(START, points["local_date"], CFG) == days(-44)[0]
+    assert all(b[1] + timedelta(days=1) == a[0] for a, b in zip([asked[0]], asked[-1:]))  # no day is left out
+
+
+def test_a_supplementary_fire_has_its_own_id_dates_and_folders():
+    whole = region()
+    dates = pd.DataFrame({"fire_id": ["2020-BORDER", "2020-TEST"], "corrected_start": days(-30, -20), "corrected_end": days(10, 20), "c13_applies": [False, True]})
+    more, ends = supplement.supplementary_region(whole, dates)
+    fire = next(more.events.itertuples(index=False))
+    assert more.events["fire_id"].tolist() == ["2020-TEST-C13"] and fire.start_date == days(-20)[0]
+    assert ends.to_dict("records") == [{"fire_id": "2020-TEST-C13", "start_date": days(-20)[0], "end_date": days(20)[0]}]
+    assert "2020-TEST" in set(whole.records["fire_id"])  # the official region is unchanged
+    assert fire.geometry.equals(whole.events.set_index("fire_id").loc["2020-TEST", "geometry"])
+    # its own records are not another fire, so both versions ignore the same land for the same image dates
+    framed = [shapely.box(X, Y, X + 14_000, Y + 11_000).difference(shapely.box(X + 50, Y + 50, X + 13_950, Y + 10_950))] * 2
+    official, extra = (fire_on(g)._replace(fire_id=f) for g, f in zip(framed, ("2020-TEST", "2020-TEST-C13")))
+    assert (testset.label_masks(official, whole, CFG)["other_burnt"] == testset.label_masks(extra, more, CFG)["other_burnt"]).all()
+    own, base = supplement.supplementary_config(CFG).paths, SCRIPT.test_config(CFG).paths
+    for path in (own.interim, own.processed):
+        assert path.is_relative_to(CFG.paths.interim / "phase_08" / "supplementary")
+        assert not path.is_relative_to(base.processed) and not base.processed.is_relative_to(path)
+    assert (own.raw, own.reports) == (base.raw, base.reports)
+
+
+def test_a_supplementary_fire_is_added_or_put_in_place():
+    official = table(fire_id=["A", "B"], geometry=[square(0, 0, 100), square(500, 0, 100)])
+    more = table(fire_id=["A-C13", "C-C13"], geometry=[square(0, 0, 100), square(900, 0, 100)])
+    assert supplement.scored_with(official, more, "A-C13")["fire_id"].tolist() == ["B", "A-C13"]
+    assert supplement.scored_with(official, more, "C-C13")["fire_id"].tolist() == ["A", "B", "C-C13"]
+    with pytest.raises(ValueError):
+        supplement.scored_with(more, more, "A-C13")
 
 
 # --- one owner per pixel ----------------------------------------------------------------------
@@ -376,6 +474,69 @@ def test_summary_and_verdict_by_hand():
     assert (found["fires_better_than_baseline"], found["fires_scored"]) == (1, 2)
     assert found["area_error_within_target"] and found["area_error_pct"] == pytest.approx(11.38)
     json.dumps(found, allow_nan=False)
+
+
+def synthetic(cfg, fire_id, x, seed, owned):
+    """A 40 x 40 pixel fire at ``x`` whose polygon is the middle of its box, with random data in every file scoring reads."""
+    geometry = shapely.union_all([square(x, 0, 20), square(x + 200, 200, 400), square(x + 780, 780, 20)])
+    rng, geobox = np.random.default_rng(seed), imagery.fire_geobox(geometry, cfg)
+    label = rng.choice([BURNT, UNBURNT, IGNORE], (40, 40), p=(0.4, 0.4, 0.2)).astype("uint8")
+    paths, names = dataset.dataset_paths(fire_id, cfg), feature_names(cfg)
+    dataset._write(paths.features, rng.uniform(-0.2, 0.5, (len(names), 40, 40)).astype("float32"), names, geobox, np.nan, 3, {})
+    dataset._write(paths.labels, np.stack([label, (label == IGNORE).astype("uint8")]), dataset.LABEL_BANDS, geobox, None, 1, {})
+    fire = {"fire_id": fire_id, "name": fire_id, "area_ha": geometry.area / 1e4, "pre_date": "2019-12-20", "post_date": "2020-02-01", "tier": 1, "geometry": geometry}
+    layers = {"own": owned, "public": rng.random((40, 40)) < 0.5, "edge_class": rng.integers(1, 4, (40, 40)), "near_cloud": rng.random((40, 40)) < 0.3}
+    testset.write_layers(next(gpd.GeoDataFrame([fire], crs=CFG.area_crs).itertuples(index=False)), layers, cfg)
+    coarse = imagery.GeoBox((29, 29), imagery.rasterio.Affine(30, 0, X + x - 30, 0, -30, Y + 840), cfg.area_crs)
+    testset._write(testset.folder(fire_id, cfg) / "burncube.tif", [rng.integers(0, 2, (29, 29)).astype("float32") for _ in range(2)] + [np.ones((29, 29), "float32")], testset.burncube_layers(cfg), coarse)
+    return fire
+
+
+@pytest.mark.parametrize("replaced", [True, False])
+def test_the_official_counts_are_the_same_with_and_without_a_supplementary_fire(tmp_path, monkeypatch, replaced):
+    cfg = replace(CFG, paths=replace(CFG.paths, interim=tmp_path / "interim", processed=tmp_path / "processed"))
+    more_cfg = supplement.supplementary_config(cfg)
+    # B's box overlaps the box of A by half. A is an official fire in one case and has no official version in the other.
+    shapes = gpd.GeoDataFrame([synthetic(cfg, "A", 0, 1, np.ones((40, 40), bool)), synthetic(cfg, "B", 400, 2, np.ones((40, 40), bool))], crs=CFG.area_crs)
+    official = shapes if replaced else shapes[shapes["fire_id"] == "B"].reset_index(drop=True)
+    for fire, own in testset.own_pixels(official, cfg).items():
+        layers = testset.read_layers(fire, cfg)
+        testset.write_layers(next(official[official["fire_id"] == fire].itertuples(index=False)), layers | {"own": own}, cfg)
+    more = gpd.GeoDataFrame([synthetic(more_cfg, "A-C13", 0, 3, np.ones((40, 40), bool))], crs=CFG.area_crs)
+    monkeypatch.setattr(evaluation, "plot_maps", lambda *_: None)
+    monkeypatch.setattr(evaluation, "plot_fires", lambda *_: None)
+    asked = []
+
+    def predict(fire_id, own_cfg):
+        asked.append(fire_id)
+        valid = int((dataset.read_labels(fire_id, own_cfg)[0] != IGNORE).sum())
+        return np.random.default_rng(len(fire_id)).random(valid).astype("float32")
+
+    run = lambda extra, name: SCRIPT.score_all(official, extra, predict, evaluation.frozen_rules(cfg), tmp_path / name, tmp_path / name, cfg, more_cfg)  # noqa: E731
+    without = run(more.iloc[:0], "without")
+    asked.clear()
+    found = run(more, "with")
+    assert sorted(asked) == sorted([*official["fire_id"], "A-C13"])  # one prediction per fire serves both results
+    pd.testing.assert_frame_equal(found["counts"], without["counts"])
+    assert (found["verdict"], found["official"]) == (without["verdict"], without["official"])
+    for name in ("counts.csv", "summary.csv"):
+        assert (tmp_path / "with" / "official" / name).read_bytes() == (tmp_path / "without" / "official" / name).read_bytes()
+    assert "A-C13" not in set(found["counts"]["fire_id"]) and not (tmp_path / "without" / "supplementary").exists()
+
+    extra, counts = found["supplementary"]["A-C13"], found["supplementary_counts"]["A-C13"]
+    assert extra["fires"] == ["B", "A-C13"] and extra["official_version_replaced"] is replaced and extra["decides_the_target"] is False
+    main_rows = counts[(counts["reference"] == LABEL) & (counts["subset"] == ALL) & (counts["method"] == MODEL)].set_index(["fire_id", "scope"])[COUNTS]
+    iou = lambda c: c["tp"] / (c["tp"] + c["fp"] + c["fn"])  # noqa: E731
+    alone, everything = (extra[k][MODEL] for k in (evaluation.FIRE_ALONE, evaluation.WITH_THIS_VERSION))
+    this, other = main_rows.loc[("A-C13", GRID)], main_rows.loc[("B", GRID)]
+    assert alone["mean_iou"] == alone["pooled_iou"] == pytest.approx(iou(this), abs=1e-4)  # its whole grid
+    assert alone["area_error_pct"] == pytest.approx(100 * (this["fp"] - this["fn"]) / (this["tp"] + this["fn"]), abs=0.01)
+    assert (everything["mean_iou"], everything["fires_scored"]) == (pytest.approx((iou(this) + iou(other)) / 2, abs=1e-4), 2)
+    once = main_rows.loc[("A-C13", OWN)] + main_rows.loc[("B", OWN)]
+    assert everything["pooled_iou"] == pytest.approx(iou(once), abs=1e-4)
+    owned = testset.own_pixels(supplement.scored_with(official, more, "A-C13"), cfg)
+    assert sum(int(o.sum()) for o in owned.values()) == 40 * 60  # the joined boxes, each pixel once
+    assert int(main_rows.loc[("B", OWN)].sum()) == int((owned["B"] & (dataset.read_labels("B", cfg)[0] != IGNORE)).sum())
 
 
 def test_the_severity_map_is_read_onto_the_fire_grid(tmp_path):

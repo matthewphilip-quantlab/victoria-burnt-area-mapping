@@ -80,14 +80,17 @@ The model reaches a mean per-fire validation IoU of 0.933, against 0.823 for the
 
 **Data is not committed.** `data/raw`, `data/interim` and `data/processed` are git-ignored, as are rasters (`*.tif`, `*.nc`, `*.zarr`). Later phases download and build the data with scripts in this repo.
 
-**Prepare the final evaluation (Phase 8 Part A).** The rules of PRD C12 and the scoring code were rehearsed outside the test area and frozen in [reports/phase_08/frozen_rules_c12_v2.json](reports/phase_08/frozen_rules_c12_v2.json). These steps build the East Gippsland test data and compute no score. An interrupted download continues where it stopped:
+**Prepare the final evaluation (Phase 8 Part A).** The rules of PRD C12 and C13 and the scoring code were rehearsed outside the test area and frozen in [reports/phase_08/frozen_rules_c13.json](reports/phase_08/frozen_rules_c13.json). These steps build the East Gippsland test data and compute no score. An interrupted download continues where it stopped:
 
 ```bash
 python scripts/run_phase_08.py --step rehearse
-python scripts/run_phase_08.py --step select --hold 2020-W202045016
+python scripts/run_phase_08.py --step dates
+python scripts/run_phase_08.py --step select --inspect-first 2020-W202045016
 python scripts/run_phase_08.py --step build
 python scripts/run_phase_08.py --step audit
 ```
+
+With `--supplementary`, `select`, `build` and `audit` do the same for a fire with a wrong recorded start date (PRD C13). Its files are kept apart from the official ones.
 
 Every image is checked by eye between `select` and `build`; the verdicts are in [reports/phase_08/visual_check.csv](reports/phase_08/visual_check.csv). `python scripts/check_test_data.py --region test --samples 20000` rebuilds labels and features at random pixels by another route and compares them. See [reports/phase_08.md](reports/phase_08.md).
 
