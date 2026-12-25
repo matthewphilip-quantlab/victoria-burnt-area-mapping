@@ -1,0 +1,18 @@
+fire_id,role,date,verdict,reason
+2020-W202034022,pre,2019-11-19,pass,clear
+2020-W202034022,post,2019-12-04,pass,"clear apart from a few small clouds and one cloud shadow, about 2% of the box; the mask catches only the largest cloud"
+2020-W202036026,pre,2019-12-26,pass,"thin smoke over the northern half but the ground is visible everywhere; the image edge cuts the north-western corner"
+2020-W202036026,post,2020-02-22,pass,scattered small clouds and shadows that are mostly masked
+2020-W202041035,pre,2019-11-16,pass,"clouds and shadows in the south-east and small ones elsewhere, mostly masked; the image edge cuts the north-western corner"
+2020-W202041035,post,2020-02-27,pass,"clear; the image edge cuts the south-eastern corner outside the polygon"
+2020-W202041060,pre,2019-12-24,reject,"dense smoke over the north-eastern third and the south-eastern corner, thick enough to hide the ground there; the mask calls 99.9% of the polygon clear"
+2020-W202041060,pre,2019-12-09,pass,replacement: no smoke; small broken clouds in the south-west that are masked
+2020-W202041060,post,2020-02-22,pass,scattered small clouds and shadows that are mostly masked
+2020-W202041066,pre,2019-12-26,pass,"light haze only; the ground is visible everywhere"
+2020-W202041066,post,2020-01-25,pass,clear
+2020-W202044043,pre,2019-12-24,pass,"clear to light haze over the polygon; denser smoke in the north-eastern corner of the box, outside the polygon, where the ground is still visible"
+2020-W202044043,post,2020-01-18,pass,"borderline: outside the masked clouds a haze veil over the eastern half, but the ground is visible everywhere; some small cloud shadows are not masked"
+2020-W202044043,post,2020-01-28,pass,clear outside the masked smoke; a few small clouds in the south are not masked
+2020-W202044043,post,2020-02-02,reject,wide areas of thin cloud and cloud shadow that the mask misses
+2020-W202044043,post,2020-02-07,reject,haze veil over the whole image that hides much of the ground; Phase 3 rejected the same date for 2020-W202034041
+2020-W202044043,post,2020-02-12,reject,cloud over almost the whole image

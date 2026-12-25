@@ -195,6 +195,11 @@ def rehearsal_config(cfg: Config) -> Config:
     return replace(cfg, paths=replace(cfg.paths, raw=base / "raw", interim=base / "interim", processed=base / "processed"))
 
 
+def test_config(cfg: Config) -> Config:
+    """The test datasets stay out of data/processed, which holds training fires only: no earlier step can read them by mistake."""
+    return replace(cfg, paths=replace(cfg.paths, processed=cfg.paths.interim / "phase_08" / "test_datasets"))
+
+
 def rehearse(cfg: Config) -> dict:
     """Labels, images of both tiers, datasets, frozen model and scores for the rehearsal fires, against Phases 3 to 6.
 
@@ -366,6 +371,7 @@ def test_sources(cfg: Config) -> list[str]:
 
 
 def build(cfg: Config) -> None:
+    cfg = test_config(cfg)
     region, aoi = test_region(cfg)
     fires, land = test_fires(region, cfg), public_land(region.aoi, cfg)
     build_all(fires, region, land, aoi, cfg, test_sources(cfg))
@@ -379,6 +385,7 @@ def build(cfg: Config) -> None:
 
 def audit(cfg: Config) -> dict:
     """Check the saved test data and count its pixels. Label and image facts only: no model, baseline or BurnCube value is used."""
+    cfg = test_config(cfg)
     region, aoi = test_region(cfg)
     fires, out = test_fires(region, cfg), out_dir(cfg)
     owned, sources, pixel_ha = testset.own_pixels(fires, cfg), test_sources(cfg), cfg.resolution_m**2 / labels.M2_PER_HA
@@ -446,6 +453,7 @@ def score(cfg: Config, final_run: bool) -> dict:
     folder = out_dir(cfg) / "test"
     if folder.exists():
         raise ValueError(f"{folder.name} exists: the test set is scored once")
+    cfg = test_config(cfg)
     frozen, (region, _) = assert_frozen(cfg), test_region(cfg)
     fires = test_fires(region, cfg)
     owned, sources = testset.own_pixels(fires, cfg), test_sources(cfg)

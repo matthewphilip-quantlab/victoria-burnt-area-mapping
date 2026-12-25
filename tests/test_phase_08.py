@@ -425,3 +425,9 @@ def test_bucket_records_keep_only_the_newest_processing_run(monkeypatch):
     assert sorted(i.assets["oa_fmask"].href.split("/")[-2] for i in found) == ["20200103T013635", "20200301T000000"]
     assert all(i.assets["oa_fmask"].href.startswith("s3://dea-public-data/baseline/") for i in found)
     assert all(i.assets["oa_fmask"].extra_fields["raster:bands"][0]["data_type"] == "uint8" for i in found)
+
+
+def test_test_datasets_stay_out_of_the_training_folder():
+    own = SCRIPT.test_config(CFG).paths
+    assert own.processed != CFG.paths.processed and not own.processed.is_relative_to(CFG.paths.processed)
+    assert own.interim == CFG.paths.interim and own.reports == CFG.paths.reports

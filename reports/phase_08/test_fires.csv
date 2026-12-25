@@ -1,0 +1,25 @@
+fire_id,name,season,start_date,area_ha,n_records,n_names,n_start_dates,end_date,evaluated,status
+2020-W202034022,OVENS 22 - GLEN VALLEY - SHANNONVALE,2019-20,2019-11-22,601.3,43,1,1,2019-11-29,yes,tier 1
+2020-W202036010,UPPER MURRAY 10 - GRANITE FLAT - BULL HILL 02,2019-20,2019-11-21,440.5,95,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202036012,UPPER MURRAY 12 - GLEN VALLEY - FROG TRACK,2019-20,2019-11-23,389.7,74,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202036026,UPPER MURRAY 26 - UPPER MURRAY - WALWA,2019-20,2019-12-29,111937.2,5569,1,1,2020-02-07,yes,tier 1
+2020-W202041026,TAMBO 26 - NUNNET - RAINBOW TRACK,2019-20,2019-11-21,44.9,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041027,TAMBO 27 - BUCHAN SOUTH - CANAI ROAD,2019-20,2019-11-21,4.1,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041029,TAMBO 29 - TOSATREE - OLD ORBOST RD,2019-20,2019-11-22,82.5,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041032,TAMBO 32 - GELANTIPY - EAGLEHAWK TRACK,2019-20,2019-11-22,31.5,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041034,TAMBO 34 - TOSTAREE - DAWSON TRACK,2019-20,2019-11-22,46.8,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041035,TAMBO 35 - TAMBO COMPLEX -,2019-20,2019-11-22,325228.4,70,1,1,2020-02-24,yes,tier 1
+2020-W202041036,TAMBO 36 - MITCHELL RIV NP - BILLY GOAT BEND,2019-20,2019-11-22,63.3,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041046,TAMBO 46 - HINNOMUNJIE - MCMILLANS,2019-20,2019-12-20,9.1,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041047,TAMBO 47 - UPLANDS - JAPAN CREEK,2019-20,2019-12-20,13.2,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041048,TAMBO 48 - GELANTIPY - ROBINSONS ROAD,2019-20,2019-12-29,1.2,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041052,TAMBO 52 - SUGGAN BUGGAN - MT MENAAK,2019-20,2019-12-29,363.2,2,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041054,TAMBO 54 - SUGGAN BUGGAN - THE LIGHTHOUSE 2,2019-20,2019-12-29,1.0,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041055,TAMBO 55 - SUGGAN BUGGAN - MT STRADBROKE,2019-20,2019-12-29,12.0,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041060,TAMBO 60 - SHANNONVALE - MCNAMARA HUT,2019-20,2020-01-01,44329.3,14,1,1,2020-01-25,yes,tier 1
+2020-W202041064,TAMBO 64 - BUENBA - PHEASANT CREEK TRACK,2019-20,2020-01-01,102.2,2,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041066,TAMBO 66 - BINDI - TIN POT CREEK,2019-20,2020-01-02,3490.5,1,1,1,2020-01-18,yes,tier 1
+2020-W202041067,TAMBO 67 - CASSILIS - POWERS GULLY TRACK,2019-20,2020-01-02,10.8,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202041068,TAMBO 68 - CASSILIS - POWERS GULLY TRACK 2,2019-20,2020-01-02,5.4,1,1,1,,no,listed only: below 500 ha in the Test AOI and Victoria
+2020-W202044043,MACALISTER 43 - HOTHAM HEIGHTS - BLUE RAG RANGE,2019-20,2019-12-31,14069.9,17,1,1,2020-01-16,yes,"tier 3, not scored: post-fire image: polygon 86.01% clear, below 90%"
+2020-W202045016,SNOWY 16 - SNOWY COMPLEX -,2019-20,2020-01-06,665370.2,71,1,1,2020-06-07,yes,waiting for Philip: post-fire image: waiting for a decision on the end date

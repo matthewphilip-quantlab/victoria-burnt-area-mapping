@@ -1,0 +1,180 @@
+# Phase 8/9 — Final evaluation, Part A: rules, rehearsal and test data
+
+**DS purpose:** Fix every evaluation rule and test the scoring code on training-side fires first, so that the test set can be scored once, without choices made after seeing a result. This part then builds the East Gippsland test data.
+
+**No model, baseline or BurnCube result exists for the test set.** `evaluation.scores_locked` is still true.
+
+## What was done
+
+- The scoring code was compared with PRD C12, corrected, rehearsed on four fires outside the Test AOI and frozen.
+- 24 test fires were identified. Seven have 500 ha or more in the AOI and Victoria and are evaluated.
+- **Five fires are ready (tier 1), one fails (tier 3), one waits for Philip.** The five hold 485,586.7 ha, which is **41.7%** of the evaluated hectares. With `2020-W202045016` it would be 98.8%.
+- Every image was checked by eye. Four dates were rejected for smoke or cloud.
+- Labels and features were rebuilt at 75,071 random pixels by a second route: 0 differences in label, ignore reason and pixel owner.
+
+### C12 against the code
+
+| C12 rule | First version (`b580bfe`) | Now | Match |
+| --- | --- | --- | --- |
+| Test fires are events with a C1 test record; polygon clipped to AOI and Victoria | Clipped to the AOI only | Clipped to both | Yes, fixed |
+| 500 ha or more is evaluated, smaller ones are listed | Yes, on the area before the Victoria clip | On the clipped area | Yes, fixed |
+| Own grid, image pair and C7 masks per fire | Yes | Yes | Yes |
+| Outside Victoria is ignored | Yes | Yes | Yes |
+| Outside the AOI is ignored | No explicit mask | Own mask and reason code | Yes, fixed |
+| Other 2019–20 bushfires in the grid are ignored | Counted as burnt | Ignored, whatever their date | Yes, fixed |
+| Tier 1: one date per image, C6 | Yes | Yes | Yes |
+| Tier 2: composite of the usable dates closest to the anchor, only when no date qualifies | Missing | Built, must pass C6 | Yes, fixed |
+| Tier 3: not scored, logged | Dropped | Logged as tier 3 with reason | Yes, fixed |
+| Official score: mean per-fire IoU on the whole grid, model against baseline | On owned pixels | On the whole grid | Yes, fixed |
+| Pooled scores and area error count each pixel once | Ties to the larger fire | Ties to the first fire ID | Yes, fixed |
+| Say so when mean and pooled scores disagree | Missing | In the verdict | Yes, fixed |
+| Per-fire scores, tier 1 alone, share of hectares | Partly | All three | Yes, fixed |
+| BurnCube only where it has data | Yes | Yes | Yes |
+| Error analysis: land tenure, edge distance, cloud, NDVI, severity | Other classes, no severity | The classes of C12 | Yes, fixed |
+| Scored once, with `--final-run` | Single run, no flag | Both | Yes, fixed |
+
+Where C12 leaves room, the code does this:
+
+- A composite pixel without a usable date keeps the class snow, or water before the fire, when a cloud-free date shows it. It is ignored for that reason.
+- For a composite, the C7 window for other fires runs from the earliest pre-fire date used to the latest post-fire date used.
+
+### Order of events
+
+This is stated plainly because it is a weakness of the process:
+
+- **The test lock was opened before the code was committed.** The first freeze was at 01:47:13 UTC on 2026-12-25 and the lock was opened at 01:47:32. The commits came later.
+- Philip approved C12 before the lock was opened, but the text did not reach the coder until afterwards.
+- The rules were therefore corrected **after** fire outlines, hotspot dates and cloud cover had been read, and before any test label or prediction existed.
+- A second correction came after the first test images had been looked at. It fixed a bug (next section) and changed no rule.
+
+Evidence: file times and SHA-256 hashes in [first_freeze_file_times.csv](phase_08/first_freeze_file_times.csv), and three freeze files with a [note](phase_08/frozen_rules_note.md). Files changed after the first freeze, before the C12 correction: `configs/config.yaml` (lock and comment), `src/victoria_burnt/imagery.py`, `scripts/check_test_data.py` (new), `README.md`, `tests/test_config.py`, `tests/test_benchmark.py`, `tests/test_phase_03.py`. The frozen modules kept their hashes until then.
+
+### A bug found in the test images
+
+On 2020-01-28 two scenes per tile overlap. The first scene's "no data" flag hid the data of the second, and the log called 0% of `2020-W202044043` clear. The true value is 83.5%.
+
+- Fixed in `8584d73`, with a test. A pixel now has data when any scene of the date has.
+- All scene statistics of the seven test fires were computed again. Apart from 2020-01-28, no value moved by more than 0.14 points.
+- Phase 3 has nine dates with doubled scenes. All nine keep the same values.
+- Of the 334 Phase 3 dates that span several tiles, only those among the nine were computed again. None of the 334 lies within 0.5 points below a C6 limit, so an effect of the size seen here could not change a selection.
+
+### Rehearsal
+
+| Fire | Tier | Why chosen | Result |
+| --- | --- | --- | --- |
+| 2019-W201915122 | 1 | Plain fire | Labels equal Phase 4, baseline counts equal Phase 5, held-out model counts equal Phase 6 |
+| 2020-W202014018 | 1 | Neighbouring fires in its box | The same, 0 differing label pixels |
+| 2018-W201812048 | 2 | No qualifying post-fire date | Composite of ten dates; every sampled pixel has the right date and value |
+| 2019-W201952027 | 3 | Composite fails C6 (88.5%) | Logged as tier 3 |
+
+The first version differed from Phase 4 in 367 label pixels of `2020-W202014018`, because it counted the neighbours as burnt. With C12 the difference is gone. The rehearsal scores are not reported: the model was trained on these fires.
+
+### Test fires of 500 ha or more
+
+| Fire | Name | Start | C2 end | ha | Pre | Post | Status |
+| --- | --- | --- | --- | ---: | --- | --- | --- |
+| 2020-W202034022 | Glen Valley | 2019-11-22 | 2019-11-29 | 601.3 | 2019-11-19 | 2019-12-04 | Tier 1 |
+| 2020-W202036026 | Upper Murray, Walwa | 2019-12-29 | 2020-02-07 | 111,937.2 | 2019-12-26 | 2020-02-22 | Tier 1 |
+| 2020-W202041035 | Tambo Complex | 2019-11-22 | 2020-02-24 | 325,228.4 | 2019-11-16 | 2020-02-27 | Tier 1 |
+| 2020-W202041060 | Shannonvale | 2020-01-01 | 2020-01-25 | 44,329.3 | 2019-12-09 | 2020-02-22 | Tier 1 |
+| 2020-W202041066 | Bindi | 2020-01-02 | 2020-01-18 | 3,490.5 | 2019-12-26 | 2020-01-25 | Tier 1 |
+| 2020-W202044043 | Hotham Heights | 2019-12-31 | 2020-01-16 | 14,069.9 | 2019-12-24 | none | Tier 3 |
+| 2020-W202045016 | Snowy Complex | 2020-01-06 | 2020-06-07 | 665,370.2 | 2019-12-26 | open | Waits for Philip |
+
+The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/test_fires.csv). `2020-W202041064` had 1,530 ha in the AOI, but only 102 ha of it are in Victoria.
+
+**Unrelated fires under one key.** No event has more than one name or start date. Two deserve a look, and the rule was not changed:
+
+- `2020-W202045016`: the hotspots show the area burning at least 15 days before its recorded start (next section). Several fires were probably merged into this complex.
+- `2020-W202036026`: two large parts lie 9.8 km apart.
+
+### `2020-W202045016`: how the end date comes about
+
+- Recorded start 2020-01-06, C2 end 2020-06-07, 20,346 detections on 89 days.
+- Before the recorded start there are **37,600 detections on 15 days**, back to 2019-12-22, the first day searched. The other six fires have at most 10.
+- Activity drops after 9 February: 19,703 of the 20,346 detections lie before that date.
+
+| Week from | Detections | Week from | Detections | Week from | Detections |
+| --- | ---: | --- | ---: | --- | ---: |
+| 01-06 | 1,944 | 03-02 | 3 | 04-27 | 3 |
+| 01-13 | 6,926 | 03-09 | 69 | 05-04 | 7 |
+| 01-20 | 2,238 | 03-16 | 42 | 05-11 | 8 |
+| 01-27 | 7,114 | 03-23 | 119 | 05-18 | 4 |
+| 02-03 | 1,481 | 03-30 | 33 | 05-25 | 1 |
+| 02-10 | 1 | 04-06 | 11 | 06-01 | 1 |
+| 02-17 | 93 | 04-13 | 73 | | |
+| 02-24 | 126 | 04-20 | 49 | | |
+
+- The longest gaps are 11 days (27 May to 7 June), 9 days (18 to 27 May) and 8 days (2 to 10 March). None reaches the 14 days of C2, so the chain never breaks.
+- After 31 March there are 169 detections, 149 of them inside the polygon. They form small clusters along the southern edge between 148.2° and 149.8° E ([map](figures/phase_08/end_date_2020-W202045016.png), [table](phase_08/end_date_2020-W202045016_late.csv)).
+- None lies within 1 km and 14 days of a recorded planned burn. The data do not say what they are.
+- The last detection, on 7 June, is a single one outside the polygon. It alone moves the end date from 27 May to 7 June.
+- Under C2 the post-fire image would come from June or July, five months after most of the burning.
+
+### Images rejected by eye
+
+| Fire | Date | Reason |
+| --- | --- | --- |
+| 2020-W202041060 | pre 2019-12-24 | Dense smoke over the north-east and south-east; replaced by 2019-12-09 |
+| 2020-W202044043 | post 2020-02-02 | Wide thin cloud and shadow that the mask misses |
+| 2020-W202044043 | post 2020-02-07 | Haze veil over the whole image; Phase 3 rejected the same date for a neighbouring fire |
+| 2020-W202044043 | post 2020-02-12 | Cloud over almost the whole image |
+
+**The two verdicts on 2 and 7 February decide the tier of `2020-W202044043`.** With both rejected, its composite covers 86.0% of the polygon, below the 90% of C6. With them it passed. The verdicts were written before the new composite was computed and were not changed afterwards. The pass for 2020-01-18 is borderline (haze, ground visible).
+
+### Data sources
+
+- **Scene lists.** The DEA STAC service was offline from 23 December 2026. The lists were read from the STAC records in DEA's public bucket. Check: for 59 fires and 1,281 scenes of Phase 3, both ways give the same scenes and data types.
+- **BurnCube:** downloaded for the five ready fires; no pixel without an observation. The product has interim status and covers 1 July 2019 to 30 June 2020. Only files, grid and coverage were checked, not the values against the labels.
+- **PLM25:** 90,536 records, CC BY 4.0. It shows land tenure as of 2026, not 2020.
+- **Severity map: not available.** It is offered only through an order form on [DataShare](https://datashare.maps.vic.gov.au/search?md=7b4e8b68-7803-5844-8b12-4edda539cb4d). The scoring step refuses to run without it.
+
+## Artefacts produced
+
+- `src/victoria_burnt/{composite,evaluation,testset}.py`, `scripts/run_phase_08.py` — composites, scoring, test data; steps for rehearsal, data and scoring
+- `scripts/check_test_data.py`, `scripts/report_end_date.py` — independent pixel check; end date analysis
+- `reports/phase_08/frozen_rules_c12_v2.json` — rules in force; the two older versions stay
+- `reports/phase_08/{test_fires,image_pairs,scene_log,visual_check,dataset_summary}.csv` — the test data, fire by fire and date by date
+- `reports/phase_08/{detections_before_start,fire_end_dates}.csv`, `end_date_2020-W202045016_*.csv` — hotspot dates
+- `reports/phase_08/pixel_check_{rehearsal,test}.csv` — independent check
+- `reports/figures/phase_08/{images,alignment}/` — image and alignment figures. The composite shown for `2020-W202044043` is the first one, which includes the rejected dates.
+- `data/interim/phase_08/test_datasets/` — features and labels, not committed
+
+## Metrics
+
+| Metric | Value | Source |
+| --- | --- | --- |
+| Test fires, evaluated, listed only | 24, 7, 17 | `reports/metrics/phase_08_data.json` → `test_data` |
+| Ready fires per tier | 5 in tier 1, 0 in tier 2 | same → `test_data.fires_per_tier` |
+| Hectares that can be scored | 485,586.7 of 1,165,026.8 (41.7%) | same → `test_data.ready_share_pct` |
+| Share if the waiting fire is added | 98.8% | same → `test_data.share_if_the_waiting_fires_are_added_pct` |
+| Test label grids at each C12 freeze | 0 | `reports/phase_08/frozen_rules_c12*.json` |
+| Pixels checked by a second route | 75,071, label differences 0 | `reports/phase_08/pixel_check_test.csv` |
+| Edge distance class differences | 7, on the class limit | same |
+| Tests | see key | `reports/metrics/phase_08_data.json` → `pytest` |
+
+## Deviations from PRD
+
+- None in the rules. The process deviation (lock opened before the commit) is described under "Order of events".
+- Edge distance classes come from a drawn buffer, so pixels within 0.64 m of a limit can fall in the neighbouring class. This touches the error analysis only.
+
+## Open issues
+
+1. **End date of `2020-W202045016`** (665,370 ha, 57% of the evaluated hectares): Philip decides.
+2. **Verdicts for `2020-W202044043`**: please confirm the rejections of 2 and 7 February.
+3. **Severity map**: Philip needs to order it and put the GeoTIFF in `data/raw/severity/`.
+4. `2020-W202041066`: the pre-fire image already shows an older scar in the north-east of the polygon. C12 allows rejection only for cloud, smoke, shadow or missing data, so the image stays. The label counts this patch as burnt.
+5. `2020-W202034022`: one cloud shadow and a few small clouds, about 2% of the box, are not masked.
+
+## How to reproduce
+
+```bash
+conda activate victoria-burnt
+python scripts/run_phase_08.py --step rehearse
+python scripts/run_phase_08.py --step select --hold 2020-W202045016
+python scripts/report_end_date.py --fire 2020-W202045016 --after 2020-03-31
+python scripts/run_phase_08.py --step build
+python scripts/run_phase_08.py --step audit
+python scripts/check_test_data.py --region test --samples 20000
+pytest
+```

@@ -198,6 +198,7 @@ def main() -> None:
         land_cfg, cfg = cfg, replace(cfg, paths=replace(cfg.paths, interim=base / "interim", processed=base / "processed"))
     else:
         pairs, land_cfg = pd.read_csv(out / "image_pairs.csv", dtype=str), cfg
+        cfg = replace(cfg, paths=replace(cfg.paths, processed=cfg.paths.interim / "phase_08" / "test_datasets"))
     fires = region.events.merge(pairs[["fire_id", "pre_date", "post_date"]], on="fire_id")
     land = labels._read_pages(land_cfg, cfg.sources.plm25.folder, cfg.labels.columns.geometry)
     land = land[land.intersects(region.aoi)]

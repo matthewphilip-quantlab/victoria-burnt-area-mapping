@@ -1,0 +1,6 @@
+fire_id,pixels,n_used,n_grey_zone,n_no_data,n_cloud_or_shadow,n_snow,n_water,n_other_burnt_land,n_undefined_index,n_outside_victoria,n_outside_aoi,label_differs,reason_differs,left_out_within_2_cm_of_the_40_m_limit,largest_feature_difference,public_differs,edge_class_differs,near_cloud_differs,owner_checked,owner_differs
+2020-W202034022,14403,10000,4146,0,257,0,0,0,0,0,0,0,0,0,1.6423107906948786e-07,0,3,0,14403,0
+2020-W202036026,15113,5000,2500,2500,2500,6,107,0,0,2500,0,0,0,1,1.56070098178418e-07,0,1,0,15113,0
+2020-W202041035,17759,5000,2500,2500,2500,259,2500,2500,0,0,0,0,0,1,1.6039961037161987e-07,0,1,0,17759,0
+2020-W202041060,12779,5000,2500,3,2500,16,260,2500,0,0,0,0,0,5,1.4739282550024768e-07,0,1,0,12779,0
+2020-W202041066,15017,10000,5000,0,0,0,17,0,0,0,0,0,0,3,1.559036812981418e-07,0,1,0,15017,0

@@ -1,0 +1,8 @@
+fire_id,start_date,end_date,duration_days,n_detections,anchor,flags,n_detection_dates,n_early_detections,first_early_date,n_later_detections_ignored
+2020-W202034022,2019-11-22,2019-11-29,7,83,hotspot_end_date,,5,0,,0
+2020-W202036026,2019-12-29,2020-02-07,40,8263,hotspot_end_date,,34,0,,2
+2020-W202041035,2019-11-22,2020-02-24,94,46271,hotspot_end_date,detections before the recorded start date,72,1,2019-11-19,62
+2020-W202041060,2020-01-01,2020-01-25,24,3053,hotspot_end_date,,20,0,,0
+2020-W202041066,2020-01-02,2020-01-18,16,435,hotspot_end_date,detections before the recorded start date,11,10,2020-01-01,0
+2020-W202044043,2019-12-31,2020-01-16,16,560,hotspot_end_date,,9,0,,0
+2020-W202045016,2020-01-06,2020-06-07,153,20346,hotspot_end_date,detections before the recorded start date,89,37383,2019-12-23,2
