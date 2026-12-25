@@ -1,6 +1,8 @@
 # Mapping burnt land from space: one-page summary
 
-*A data science portfolio project by Philip Matthew. [Full README](../README.md) · [Interactive map](map/index.html)*
+*A data science portfolio project by Philip Matthew. [Full README](../README.md) · [Interactive map](https://matthewphilip-quantlab.github.io/victoria-burnt-area-mapping/)*
+
+*The map also opens from a downloaded copy of the repo: open `docs/map/index.html` in a browser.*
 
 **Problem.** After a bushfire, people need to know what burnt and how much. The standard method compares two satellite images with one index, dNBR, and one threshold. Does a trained model do better on fires it has never seen?
 

@@ -73,13 +73,14 @@ The packed repo is 53 MiB. Nothing had to be removed, and the history was not ch
 
 ## Fixes after the audit
 
-Phase 9 passed its audit. These points were fixed before publishing. No model, metric or frozen file changed.
+The first review of this phase was made from the coder's report only, not from the files. The audit of the files is [docs/audit/phase_09_audit.md](../docs/audit/phase_09_audit.md). These points were fixed before publishing. No model, metric or frozen file changed.
 
 - **Author name.** `PRD.md` and this report now say Philip Matthew. The README has an Author section.
 - **Area error of the Snowy Complex.** The README table and the map showed -15.0%, which looks like the ±15% target was met. The value is -15.05%. The README table now says so, and the map shows every area error with two decimals. The screenshot was taken again.
 - **Wording.** "By a hair" was removed from the README.
 - **Limits of the test.** The README and `docs/reproduce.md` now say that the downloads and the dataset build of Phase 4 were not tested again in a fresh clone, and that only one Mac was tested.
 - **Start page.** `docs/index.html` sends visitors of the site to the map, with a visible link in case that fails. The link is relative, because GitHub Pages serves the repo from a subfolder.
+- **Map links.** The README and the summary linked to `docs/map/index.html`, which GitHub shows as code. They now link to the public address.
 
 ## Artefacts produced
 
@@ -132,7 +133,7 @@ The 85% accuracy of the severity map is a statement of its publisher, not a resu
 
 ## Open issues
 
-1. The map has no public address yet. After publishing, the README can link to it.
+1. The README and the summary link to the public address of the map, https://matthewphilip-quantlab.github.io/victoria-burnt-area-mapping/. It works once GitHub Pages is turned on.
 2. The image download should be tried once from an empty folder after 2027-01-05.
 3. Older versions of `PRD.md` in the history show another form of the author's name. The history was not changed.
 

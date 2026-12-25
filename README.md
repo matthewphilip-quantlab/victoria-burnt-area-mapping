@@ -4,6 +4,8 @@ A machine learning model that maps burnt land in Victoria, Australia, from Senti
 
 This is a data science portfolio project. The question was: does a trained model map burnt land better than a simple threshold on dNBR, the standard burn index?
 
+**[Open the interactive map](https://matthewphilip-quantlab.github.io/victoria-burnt-area-mapping/)**
+
 ## The result
 
 **Yes on the official test, but not on the largest fire.**
@@ -43,7 +45,7 @@ Full results: [reports/phase_08.md](reports/phase_08.md). One-page version: [doc
 
 *Blue: burnt and found. Green: burnt but missed. Orange: marked as burnt by mistake. Dark grey: not scored.*
 
-The [interactive map](docs/map/index.html) shows all six fires: images before and after, the official outline, the model's map, and the errors of the model and of the baseline. Clone or download the repo and open `docs/map/index.html` in a browser. It needs no server, only an internet connection for the base map.
+The [interactive map](https://matthewphilip-quantlab.github.io/victoria-burnt-area-mapping/) shows all six fires: images before and after, the official outline, the model's map, and the errors of the model and of the baseline. You can also download the repo and open `docs/map/index.html` in a browser; it needs only an internet connection.
 
 ## How it works
 
