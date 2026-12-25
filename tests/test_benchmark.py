@@ -143,4 +143,3 @@ def test_30_m_classes_on_the_20_m_grid(cfg):
 def test_source_check_uses_training_fires(cfg):
     pairs = (cfg.paths.reports / "phase_03" / "image_pairs.csv").read_text()
     assert cfg.source_check.plm25_fire in pairs and cfg.source_check.burncube_fire in pairs
-    assert cfg.test_lock is True

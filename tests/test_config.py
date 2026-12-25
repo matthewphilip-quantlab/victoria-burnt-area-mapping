@@ -1,4 +1,4 @@
-"""Phase 1 checks: config matches the PRD, paths stay in the repo, test set stays locked."""
+"""Phase 1 checks: config matches the PRD, paths stay in the repo, both locks work."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import yaml
 from victoria_burnt.config import (
     ConfigError,
     TestSetLockedError,
+    assert_scores_unlocked,
     assert_test_unlocked,
     find_repo_root,
     load_config,
@@ -50,7 +51,6 @@ def test_config_matches_prd(cfg):
     assert cfg.test.lga == "East Gippsland"
     assert cfg.test.polygon_rule == "intersects"
     assert cfg.test.aoi_buffer_m == 5000
-    assert cfg.test_lock is True
 
 
 def test_paths_resolve_inside_repo(cfg):
@@ -120,11 +120,19 @@ def test_test_set_locked_while_test_lock_true(cfg, phase):
         assert_test_unlocked(phase, replace(cfg, test_lock=True))
 
 
-def test_committed_config_keeps_test_set_locked():
-    # Default call reads config.yaml, which must keep test_lock: true until Phase 8.
-    for phase in range(1, 10):
+def test_committed_config_opens_the_test_data_for_phase_8_only():
+    # test_lock was set to false in Phase 8 Part A. Earlier phases are still refused.
+    for phase in range(1, 8):
         with pytest.raises(TestSetLockedError):
             assert_test_unlocked(phase)
+    assert_test_unlocked(8)
+
+
+def test_committed_config_keeps_the_scores_locked(cfg):
+    # Part A: the test data may be built, but no method may be scored on them.
+    assert cfg.evaluation.scores_locked is True
+    with pytest.raises(TestSetLockedError):
+        assert_scores_unlocked(8, cfg)
 
 
 @pytest.mark.parametrize("phase", [8, 9])

@@ -179,8 +179,9 @@ test:
   polygon_rule: "intersects"  # test fires: 2019-20 bushfire polygons intersecting the shire boundary
   aoi_buffer_m: 5000          # test AOI: bounding box of the test polygons plus this buffer
 
-# Guard for the test set. Only set to false in Phase 8 (see assert_test_unlocked).
-test_lock: true
+# Guard for the test set (see assert_test_unlocked). Opened on 2026-12-25 for Phase 8 Part A, after the rules, the scoring
+# code and the model were frozen in reports/phase_08/frozen_rules.json. evaluation.scores_locked still blocks every score.
+test_lock: false
 
 # Source datasets, downloaded by scripts/download_labels.py (CC BY 4.0, attributed in README.md).
 # CSV is used because it keeps full coordinate precision and full column names.
@@ -208,7 +209,7 @@ sources:
     licence_url: "https://creativecommons.org/licenses/by/4.0/"
     custodian: "Department of Transport and Planning (Vicmap), State of Victoria"
   # Public land for the Phase 8 error analysis. Land outside every PLM25 polygon counts as private (PRD Data sources).
-  # Not downloaded by scripts/download_labels.py: scripts/check_phase_08_sources.py reads one training fire only.
+  # Not downloaded by scripts/download_labels.py, but by scripts/run_phase_08.py --step build once the test set is open.
   plm25:
     title: "Public Land Management (PLM25)"
     catalogue_url: "https://discover.data.vic.gov.au/dataset/public-land-management-plm25"
