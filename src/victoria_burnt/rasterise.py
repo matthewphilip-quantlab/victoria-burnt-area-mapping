@@ -29,9 +29,8 @@ REASONS = {
     "undefined_index": 7,
 }
 
-# Phase 8 only: the labels cover Victoria, so land and sea outside it are not scored. Highest priority.
-OUTSIDE_VICTORIA = "outside_victoria"
-TEST_REASONS = {OUTSIDE_VICTORIA: 8, **REASONS}
+# Phase 8 only (C12): land and sea outside Victoria or outside the Test AOI are ignored. Highest priority.
+TEST_REASONS = {"outside_victoria": 8, "outside_aoi": 9, **REASONS}
 
 # Segments per quarter circle: the buffer edge is then within 1 cm of the true distance.
 _QUAD_SEGS = 32

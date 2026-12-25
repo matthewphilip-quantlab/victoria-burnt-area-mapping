@@ -1,0 +1,147 @@
+{
+  "phase": 8,
+  "rehearsal": {
+    "generated_utc": "2026-12-25T02:36:06+00:00",
+    "area_crs": "EPSG:3577",
+    "tier_3": [
+      {
+        "fire_id": "2019-W201952027",
+        "pre_note": "polygon 88.47% clear, below 90%; bounding box 79.71% clear, below 80%",
+        "post_note": ""
+      }
+    ],
+    "fires": [
+      {
+        "fire_id": "2018-W201812048",
+        "name": "OTWAY 48 - COBDEN - CAMPERDOWN PEAT FIRE",
+        "season": "2017-18",
+        "start_date": "2018-03-18",
+        "area_ha": "6636.830298244989",
+        "n_records": "2",
+        "n_names": "1",
+        "n_start_dates": "1",
+        "pre_date": "2018-03-07",
+        "post_date": "composite_2018-03-25_2018-04-21",
+        "pre_tier": "1",
+        "post_tier": "2",
+        "tier": "2"
+      },
+      {
+        "fire_id": "2019-W201915122",
+        "name": "MIDLANDS 122 - MOUNT MERCER - MOUNT MERCER - SHELFORD ROAD",
+        "season": "2018-19",
+        "start_date": "2019-03-29",
+        "area_ha": "1573.608454363784",
+        "n_records": "1",
+        "n_names": "1",
+        "n_start_dates": "1",
+        "pre_date": "2019-03-27",
+        "post_date": "2019-04-16",
+        "pre_tier": "1",
+        "post_tier": "1",
+        "tier": "1"
+      },
+      {
+        "fire_id": "2020-W202014018",
+        "name": "FAR SOUTH WEST 18 - BUDJ BIM COMPLEX -",
+        "season": "2019-20",
+        "start_date": "2019-12-21",
+        "area_ha": "6289.931001993155",
+        "n_records": "190",
+        "n_names": "1",
+        "n_start_dates": "1",
+        "pre_date": "2019-12-20",
+        "post_date": "2020-01-09",
+        "pre_tier": "1",
+        "post_tier": "1",
+        "tier": "1"
+      }
+    ],
+    "checks_against_phases_3_to_6": {
+      "2019-W201915122": {
+        "same_dates": true,
+        "same_end_date": true,
+        "same_features": true,
+        "label_pixels_that_differ_from_phase_4": 0,
+        "old_reason_to_new_reason": {},
+        "ignored_as_other_burnt_land": 0,
+        "baseline_counts_equal_phase_5": true,
+        "held_out_model_counts_equal_phase_6": true
+      },
+      "2020-W202014018": {
+        "same_dates": true,
+        "same_end_date": true,
+        "same_features": true,
+        "label_pixels_that_differ_from_phase_4": 0,
+        "old_reason_to_new_reason": {},
+        "ignored_as_other_burnt_land": 308,
+        "baseline_counts_equal_phase_5": true,
+        "held_out_model_counts_equal_phase_6": true
+      }
+    },
+    "composite_dates": [
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-03-25",
+        "reason": "polygon 13.11% clear, below 90%; bounding box 11.76% clear, below 80%; tier 2 composite: fills 3.36% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-03-27",
+        "reason": "polygon 35.89% clear, below 90%; bounding box 46.07% clear, below 80%; tier 2 composite: fills 35.69% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-03-30",
+        "reason": "polygon 35.38% clear, below 90%; bounding box 21.89% clear, below 80%; tier 2 composite: fills 5.63% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-04-04",
+        "reason": "polygon 69.13% clear, below 90%; bounding box 67.06% clear, below 80%; tier 2 composite: fills 19.80% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-04-06",
+        "reason": "polygon 38.63% clear, below 90%; bounding box 31.88% clear, below 80%; tier 2 composite: fills 4.73% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-04-09",
+        "reason": "polygon 84.43% clear, below 90%; tier 2 composite: fills 17.55% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-04-11",
+        "reason": "polygon 35.13% clear, below 90%; bounding box 36.29% clear, below 80%; tier 2 composite: fills 9.38% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-04-14",
+        "reason": "polygon 69.18% clear, below 90%; bounding box 43.56% clear, below 80%; tier 2 composite: fills 0.04% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-04-19",
+        "reason": "polygon 84.79% clear, below 90%; tier 2 composite: fills 0.05% of the grid"
+      },
+      {
+        "fire_id": "2018-W201812048",
+        "role": "post",
+        "date": "2018-04-21",
+        "reason": "polygon 34.19% clear, below 90%; bounding box 44.17% clear, below 80%; tier 2 composite: fills 0.87% of the grid"
+      }
+    ],
+    "rows_in_the_count_table": 408,
+    "scores": "not reported: the model was trained on these fires"
+  }
+}

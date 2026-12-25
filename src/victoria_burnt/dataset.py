@@ -29,7 +29,7 @@ from victoria_burnt.download import read_provenance
 from victoria_burnt.features import compute_features, feature_names
 from victoria_burnt.imagery import POST, PRE, plt
 from victoria_burnt.labels import M2_PER_HA, IgnoreRequest
-from victoria_burnt.rasterise import BURNT, IGNORE, OUTSIDE_VICTORIA, REASONS, TEST_REASONS, UNBURNT, grey_zone, image_reasons, label_classes
+from victoria_burnt.rasterise import BURNT, IGNORE, REASONS, TEST_REASONS, UNBURNT, grey_zone, image_reasons, label_classes
 
 # Raise this when the code changes what a dataset holds, so that finished fires are built again.
 DATASET_VERSION = 1
@@ -113,13 +113,12 @@ def _write(path: Path, layers: np.ndarray, names: list[str], geobox, nodata: flo
 
 def build(
     fire: tuple, other_burnt: np.ndarray, aoi: shapely.Geometry | OpenTestArea, tag: str, cfg: Config,
-    burnt: shapely.Geometry | None = None, outside_victoria: np.ndarray | None = None,
+    outside: dict[str, np.ndarray] | None = None,
 ) -> None:  # fmt: skip
     """Compute and save the dataset of one fire.
 
-    Phase 8 gives ``burnt``, all burnt land near the box (C1) instead of this fire alone, and the pixels outside Victoria.
+    Phase 8 adds ``outside``: the pixels outside Victoria and outside the Test AOI (C12).
     """
-    burnt = fire.geometry if burnt is None else burnt
     geobox = imagery.fire_geobox(fire.geometry, cfg)
     assert_outside_test_aoi(shapely.box(*geobox.boundingbox), aoi, f"dataset of {fire.fire_id}")
     expected = {"crs": cfg.area_crs, "transform": geobox.transform, "shape": tuple(geobox.shape), "bands": list(cfg.imagery.bands)}
@@ -132,14 +131,14 @@ def build(
     features = compute_features(raw[PRE], raw[POST], cfg)
     reasons = {
         **image_reasons(fmask[PRE], fmask[POST], has_data, cfg),
-        "grey_zone": grey_zone(burnt, geobox, cfg),
+        "grey_zone": grey_zone(fire.geometry, geobox, cfg),
         "other_burnt_land": other_burnt,
         "undefined_index": has_data & np.isnan(features).any(axis=0),
     }
     reason_codes = REASONS
-    if outside_victoria is not None:
-        reasons[OUTSIDE_VICTORIA], reason_codes = outside_victoria, TEST_REASONS
-    label, reason = label_classes(imagery.polygon_mask(burnt, geobox), reasons, reason_codes)
+    if outside is not None:
+        reasons, reason_codes = {**reasons, **outside}, TEST_REASONS
+    label, reason = label_classes(imagery.polygon_mask(fire.geometry, geobox), reasons, reason_codes)
 
     paths = dataset_paths(fire.fire_id, cfg)
     tags = {"fire_id": fire.fire_id, "pre_date": fire.pre_date, "post_date": fire.post_date, "signature": tag, "licence": cfg.imagery.licence}
@@ -272,6 +271,7 @@ def residual_cloud(fire: tuple, cfg: Config) -> list[dict]:
 _CLASS_COLOURS = {
     "unburnt": "#dfe6d8", "burnt": "#b2182b", "grey_zone": "#8c8c8c", "no_data": "#000000", "cloud_or_shadow": "#7fb7e6",
     "snow": "#ffffff", "water": "#1f4e9c", "other_burnt_land": "#f4a11d", "undefined_index": "#d02bd0",
+    "outside_victoria": "#5b4636", "outside_aoi": "#a08b7a",  # Phase 8 only
 }  # fmt: skip
 
 
@@ -326,7 +326,7 @@ def plot_alignment(fire: tuple, path: Path, cfg: Config) -> None:
             axis.set(xticks=[], yticks=[], xlabel="", ylabel="", xlim=extent[:2], ylim=extent[2:])
             axis.set_title(title + where, fontsize=10)
         figure.colorbar(shown, ax=row[1], shrink=0.6, pad=0.01)
-    present = {"unburnt", "burnt", *(name for name, code in REASONS.items() if (reason == code).any())}
+    present = {"unburnt", "burnt", *(name for name, code in TEST_REASONS.items() if (reason == code).any())}
     handles = [Patch(facecolor=c, edgecolor="#555555", linewidth=0.5, label=n.replace("_", " ")) for n, c in _CLASS_COLOURS.items() if n in present]
     figure.legend(handles=handles, loc="outside lower center", ncols=len(handles), frameon=False, fontsize=9)
     figure.suptitle(f"{fire.fire_id}  {fire.name}  pre {fire.pre_date}  post {fire.post_date}  {fire.area_ha:,.0f} ha", fontsize=11)

@@ -168,12 +168,13 @@ class EvaluationSpec:
     reference_threshold: float
     area_error_target_pct: int
     edge_distance_classes_m: list
-    cloud_distance_classes_m: list
+    near_cloud_m: int
     pre_ndvi_classes: list
-    rehearsal_lga: str
+    severity: dict
+    rehearsal_fires: list
 
     def __post_init__(self) -> None:
-        for name in ("edge_distance_classes_m", "cloud_distance_classes_m", "pre_ndvi_classes"):
+        for name in ("edge_distance_classes_m", "pre_ndvi_classes"):
             edges = getattr(self, name)
             if len(edges) < 2 or sorted(set(edges)) != edges:
                 raise ConfigError(f"evaluation.{name}: at least two rising class edges are needed")

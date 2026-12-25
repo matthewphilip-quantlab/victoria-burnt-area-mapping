@@ -444,6 +444,12 @@ class ImagePaths:
     mask: Path
 
 
+def image_days(day: str) -> tuple[date, date]:
+    """First and last acquisition date of an image: one date, or ``composite_<first>_<last>`` for tier 2 (C12)."""
+    first, last = day.removeprefix("composite_").split("_") if day.startswith("composite_") else (day, day)
+    return date.fromisoformat(first), date.fromisoformat(last)
+
+
 def image_paths(fire_id: str, role: str, day: str, cfg: Config) -> ImagePaths:
     folder = cfg.paths.interim / cfg.imagery.folder / fire_id
     return ImagePaths(folder / f"{role}_{day}_nbart.tif", folder / f"{role}_{day}_fmask.tif")
@@ -463,6 +469,11 @@ def _write(path: Path, bands: list[np.ndarray], names: list[str], nodata: int, g
     part.rename(path)
 
 
+def saved_items(fire: tuple, role: str, day: str, cfg: Config) -> list[dict]:
+    """The scene records of one date, as saved by ``fire_scenes``."""
+    return json.loads((cfg.paths.interim / cfg.imagery.folder / fire.fire_id / "items.json").read_text())[f"{role}_{day}"]
+
+
 def _load_band(name: str, resampling: str, items: list[pystac.Item], geobox: GeoBox, folder: Path, aoi: BaseGeometry, cfg: Config) -> np.ndarray:
     """One band of a mosaic. It is kept on disk until the image is complete, so an interrupted download goes on from there."""
     key = hashlib.sha256(json.dumps([name, resampling, [i.id for i in items], list(geobox.transform), list(geobox.shape)]).encode()).hexdigest()
@@ -480,11 +491,12 @@ def _load_band(name: str, resampling: str, items: list[pystac.Item], geobox: Geo
 def download_image(fire: tuple, role: str, day: str, aoi: BaseGeometry, cfg: Config) -> ImagePaths:
     """Save one mosaic. Files are renamed into place when complete, so finished images are skipped."""
     paths, spec = image_paths(fire.fire_id, role, day, cfg), cfg.imagery
-    if paths.reflectance.exists() and paths.mask.exists():
-        return paths
     geobox = fire_geobox(fire.geometry, cfg)
-    saved = json.loads((paths.mask.parent / "items.json").read_text())[f"{role}_{day}"]
-    items = [pystac.Item.from_dict(i) for i in saved]
+    if paths.reflectance.exists() and paths.mask.exists():
+        with rasterio.open(paths.mask) as src:
+            if (src.transform, src.shape) == (geobox.transform, tuple(geobox.shape)):
+                return paths  # otherwise the polygon has changed since, and the image is fetched for the new grid
+    items = [pystac.Item.from_dict(i) for i in saved_items(fire, role, day, cfg)]
     partial = paths.mask.parent / f"partial_{role}_{day}"
     data = {b: _load_band(b, r, items, geobox, partial, aoi, cfg) for b, r in {**spec.bands, spec.mask_band: "nearest"}.items()}
     found = {str(data[b].dtype) for b in spec.bands}, str(data[spec.mask_band].dtype)
@@ -514,9 +526,9 @@ def check_pair(fire: tuple, end: date, days: dict[str, str], cfg: Config) -> dic
     geobox, spec = fire_geobox(fire.geometry, cfg), cfg.imagery
     inside, out = polygon_mask(fire.geometry, geobox), {}
     for role in (PRE, POST):
-        day = date.fromisoformat(days[role])
+        day, (first_used, last_used) = days[role], image_days(days[role])
         first, last = date_window(role, fire.start_date, end, cfg)
-        if not first <= day <= last:
+        if not first <= first_used <= last_used <= last:
             raise ImageryError(f"{fire.fire_id}: {role} date {day} is outside {first} to {last}")
         reflectance, mask, grid = read_image(image_paths(fire.fire_id, role, days[role], cfg))
         expected = {"crs": cfg.area_crs, "transform": geobox.transform, "shape": tuple(geobox.shape), "bands": list(spec.bands)}

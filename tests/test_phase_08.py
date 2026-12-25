@@ -12,14 +12,14 @@ import pandas as pd
 import pytest
 import shapely
 
-from victoria_burnt import baseline, dataset, evaluation, hotspots, imagery, labels, testset
+from victoria_burnt import baseline, composite, dataset, evaluation, hotspots, imagery, labels, testset
 from victoria_burnt.areas import OpenTestArea, assert_outside_test_aoi, request_boxes
 from victoria_burnt.baseline import COUNTS
 from victoria_burnt.benchmark import NO_DATA
 from victoria_burnt.config import TestSetLockedError, assert_scores_unlocked, load_config
-from victoria_burnt.evaluation import ALL, BASELINE, DEA, DEA_DATA, DEA_SEVERE, FILTERED, LABEL, METHODS, MODEL, REFERENCE
+from victoria_burnt.evaluation import ALL, ALL_FIRES, BASELINE, DEA, DEA_DATA, DEA_SEVERE, FILTERED, GRID, LABEL, METHODS, MODEL, OWN, REFERENCE, TIER_1
 from victoria_burnt.features import feature_names
-from victoria_burnt.rasterise import BURNT, IGNORE, REASONS, TEST_REASONS, UNBURNT
+from victoria_burnt.rasterise import BURNT, IGNORE, REASONS, TEST_REASONS, UNBURNT, label_classes
 
 CFG = load_config()
 LOCKED = replace(CFG, test_lock=True)
@@ -73,7 +73,7 @@ def test_only_the_open_area_lifts_the_guard():
     assert len(hotspots.select_detections(raw, inside, aoi, CFG)) == 0
 
 
-def test_scores_need_both_locks_open(monkeypatch):
+def test_scores_need_both_locks_the_flag_and_no_earlier_run(monkeypatch, tmp_path):
     closed, both_open = (replace(OPEN, evaluation=replace(CFG.evaluation, scores_locked=value)) for value in (True, False))
     with pytest.raises(TestSetLockedError, match="Scores"):
         assert_scores_unlocked(8, closed)
@@ -82,7 +82,13 @@ def test_scores_need_both_locks_open(monkeypatch):
     assert_scores_unlocked(8, both_open)
     monkeypatch.setattr(SCRIPT, "assert_frozen", lambda cfg: pytest.fail("the lock comes first"))
     with pytest.raises(TestSetLockedError, match="Scores"):
-        SCRIPT.score(closed)
+        SCRIPT.score(closed, True)
+    with pytest.raises(ValueError, match="--final-run"):
+        SCRIPT.score(both_open, False)
+    done = replace(both_open, paths=replace(CFG.paths, reports=tmp_path))
+    (tmp_path / "phase_08" / "test").mkdir(parents=True)
+    with pytest.raises(ValueError, match="scored once"):
+        SCRIPT.score(done, True)
 
 
 def test_the_frozen_rules_are_those_of_the_prd_and_of_phases_5_and_6():
@@ -94,6 +100,7 @@ def test_the_frozen_rules_are_those_of_the_prd_and_of_phases_5_and_6():
     assert (frozen["threshold"], frozen["sha256"]) == (rules.model, CFG.evaluation.model_sha256)
     assert frozen["file"].endswith(CFG.evaluation.model_file) and frozen["features"] == feature_names(CFG)
     assert (CFG.model.majority_window, CFG.evaluation.area_error_target_pct) == (5, 15)
+    assert evaluation.load_frozen_model(CFG).num_feature() == len(feature_names(CFG))  # the file has the recorded SHA-256
     with pytest.raises(evaluation.EvaluationError):
         evaluation.load_frozen_model(replace(CFG, evaluation=replace(CFG.evaluation, model_sha256="0" * 64)))
 
@@ -106,7 +113,7 @@ def test_the_frozen_state_ignores_the_locks_and_notices_a_rule():
     assert SCRIPT.frozen_state(changed)["config_without_locks"] != state["config_without_locks"]
 
 
-# --- labels (C1) ------------------------------------------------------------------------------
+# --- fires and masks (C12) --------------------------------------------------------------------
 
 
 def record(rid, geometry, **changes):
@@ -121,54 +128,136 @@ def region():
     rows = [
         record("TEST", square(0, 0, 4_000)),
         record("TEST2", square(3_000, 0, 6_000), event_id="2020-TEST"),  # same fire: dissolved, the overlap counts once
-        record("NEAR", square(11_000, 0, 2_000), start_date="2020-03-01Z"),  # in the AOI, not in the shire
+        record("LATE", square(11_000, 0, 2_000), start_date="2020-03-01Z"),  # another bushfire, after the post-fire image
+        record("EARLY", square(10_000, 5_000, 600), start_date="2019-08-01Z"),  # another bushfire, long before the pre-fire image
+        record("BORDER", shapely.box(X + 18_000, Y, X + 24_000, Y + 1_000)),  # two thirds outside Victoria
         record("FAR", square(90_000, 0, 2_000)),
         record("PLANNED", square(0, 7_000, 1_000), firetype="Burn"),
-        record("OLD", square(0, 9_000, 1_000), season=2015, start_date="2015-01-01Z"),
+        record("PLANNED2", square(4_000, 7_000, 1_000), firetype="Burn", start_date="2020-03-01Z"),
+        record("OLD", square(0, 9_000, 1_000), season=2015, start_date="2015-01-01Z", event_id="2015-OLD"),
         record("UNDATED", square(2_000, 7_000, 1_000), firetype="Burn", start_date=None),
     ]
     records = gpd.GeoDataFrame(rows, crs=CFG.area_crs)
-    lga = gpd.GeoDataFrame({"lga_name": [CFG.test.lga.upper(), "OTHER"]}, geometry=[square(-1_000, -5_000, 9_000), square(8_000, -5_000, 20_000)], crs=CFG.area_crs)
-    test = labels.identify_test_fires(records, lga, CFG)
-    return labels.region_labels(records, lga, test, CFG), test
+    victoria = shapely.union_all([square(-1_000, -5_000, 9_000), square(8_000, -8_000, 20_000)]).intersection(shapely.box(X - 1_000, Y - 9_000, X + 20_000, Y + 12_000))
+    aoi = shapely.box(X - 5_000, Y - 5_000, X + 30_000, Y + 10_000)
+    return labels.region_labels(records, victoria, aoi, {"2020-TEST", "2020-BORDER"}, CFG)
 
 
-def test_every_bushfire_of_the_season_in_the_aoi_is_burnt():
-    found, test = region()
-    assert test.test_ids == ("TEST", "TEST2")
-    events = found.events.set_index("fire_id")
-    assert events["is_test"].to_dict() == {"2020-NEAR": False, "2020-TEST": True}
-    assert events.loc["2020-TEST", "area_ha"] == pytest.approx((4_000**2 + 6_000**2 - 1_000 * 4_000) / 10_000)
-    assert len(found.bushfires) == 3 and len(found.others) == 3
-    fires, dropped = SCRIPT.to_score(found, CFG)
-    assert fires["fire_id"].tolist() == ["2020-TEST"] and dropped == []
-    fires, dropped = SCRIPT.to_score(replace(found, events=found.events.assign(area_ha=499.9)), CFG)
-    assert len(fires) == 0 and "below 500 ha" in dropped[0]["reason"]
+def test_test_fires_are_events_clipped_to_the_aoi_and_victoria():
+    events = region().events.set_index("fire_id")
+    assert events.loc["2020-TEST", "area_ha"] == pytest.approx(3_800)  # 1,600 + 1,600 west of 8 km and below 4 km, 600 east of it
+    assert events.loc["2020-BORDER", "area_ha"] == pytest.approx(200)
+    assert events["n_records"].to_dict() == {"2020-BORDER": 1, "2020-TEST": 2}
+    with pytest.raises(labels.LabelError):
+        labels.region_labels(gpd.GeoDataFrame([record("A", square(0, 0, 100))], crs=CFG.area_crs), square(0, 0, 100), square(0, 0, 100), {"2020-B"}, CFG)
 
 
-def test_label_masks_follow_c1_and_c7():
-    found, _ = region()
-    fire = found.events[found.events["is_test"]].assign(geometry=[shapely.box(X, Y, X + 14_000, Y + 11_000)], pre_date="2019-12-20", post_date="2020-02-01")
-    fire = next(fire.itertuples(index=False))
-    masks = testset.label_masks(fire, found, CFG)
+def fire_on(geometry, pre="2019-12-20", post="2020-02-01"):
+    return next(table(fire_id=["2020-TEST"], name=["T"], season=["2019-20"], area_ha=[1.0], pre_date=[pre], post_date=[post], geometry=[geometry]).itertuples(index=False))
+
+
+def test_other_fires_are_ignored_and_never_burnt():
+    fire = fire_on(shapely.box(X, Y, X + 14_000, Y + 11_000).difference(shapely.box(X + 50, Y + 50, X + 13_950, Y + 10_950)))  # a thin frame: its box is the grid
+    masks = testset.label_masks(fire, region(), CFG)
     at = lambda name, x, y: bool(masks[name][-1 - int(y // 20), int(x // 20)])  # noqa: E731
-    inside = imagery.polygon_mask(masks["burnt"], imagery.fire_geobox(fire.geometry, CFG))
-    assert inside.sum() == (4_000**2 + 6_000**2 - 1_000 * 4_000 + 2_000**2) / 400  # the fire and its neighbour
-    assert at("outside_pair", 12_000, 1_000) and not at("outside_pair", 5_000, 1_000)  # the neighbour started after the post image
-    assert at("other_burnt", 500, 7_500) and at("other_burnt", 2_500, 7_500)  # planned burn, and one without a date
-    assert not at("other_burnt", 500, 9_500)  # an old fire
-    assert not at("outside_victoria", 5_000, 1_000)
-    assert at("outside_victoria", 5_000, 5_000) and not at("outside_victoria", 12_000, 5_000)  # no shire at 5 km, the second shire at 12 km
-    assert masks["edge_m"][-1 - 100, 100] == pytest.approx(2_000, abs=20)  # 2 km from the west and south edge
+    assert at("other_burnt", 12_000, 1_000)  # started after the post-fire image
+    assert at("other_burnt", 10_300, 5_300)  # started months before the pre-fire image
+    assert at("other_burnt", 500, 7_500) and at("other_burnt", 2_500, 7_500)  # planned burns: inside the window, and without a date
+    assert not at("other_burnt", 4_500, 7_500) and not at("other_burnt", 500, 9_500)  # planned burn after the window, fire of an old season
+    assert not at("other_burnt", 2_000, 2_000)  # the fire's own records
+    # the window of a composite runs from its first pre-fire date to its last post-fire date
+    masks = testset.label_masks(fire_on(fire.geometry, post="composite_2020-02-01_2020-03-01"), region(), CFG)
+    assert at("other_burnt", 4_500, 7_500)
 
 
-def test_outside_victoria_has_the_highest_priority():
-    from victoria_burnt.rasterise import label_classes
+def test_land_outside_victoria_and_outside_the_aoi_is_ignored():
+    fire = fire_on(shapely.box(X, Y, X + 14_000, Y + 11_000))
+    masks = testset.label_masks(fire, region(), CFG)
+    at = lambda name, x, y: bool(masks[name][-1 - int(y // 20), int(x // 20)])  # noqa: E731
+    assert at("outside_victoria", 5_000, 5_000) and not at("outside_victoria", 12_000, 5_000)  # no shire at 5 km, a shire at 12 km
+    assert at("outside_aoi", 12_000, 10_500) and not at("outside_aoi", 12_000, 9_500)
+    everything = {name: np.zeros((2, 2), bool) for name in REASONS} | {"outside_victoria": np.array([[1, 0], [0, 0]], bool), "outside_aoi": np.array([[1, 1], [0, 0]], bool)}
+    everything["grey_zone"] = np.array([[1, 1], [1, 0]], bool)
+    label, reason = label_classes(np.ones((2, 2), bool), everything, TEST_REASONS)
+    assert label.tolist() == [[IGNORE, IGNORE], [IGNORE, BURNT]] and reason.tolist() == [[8, 9], [1, 0]]
+    assert len(set(TEST_REASONS.values())) == len(TEST_REASONS)
 
-    masks = {name: np.array([[True, False]]) for name in TEST_REASONS}
-    label, reason = label_classes(np.array([[True, True]]), masks, TEST_REASONS)
-    assert label.tolist() == [[IGNORE, BURNT]] and reason.tolist() == [[TEST_REASONS["outside_victoria"], 0]]
-    assert set(TEST_REASONS) - set(REASONS) == {"outside_victoria"} and len(set(TEST_REASONS.values())) == len(TEST_REASONS)
+
+def test_edge_classes_use_the_exact_distance():
+    fire = fire_on(shapely.box(X, Y, X + 4_000, Y + 4_000))
+    classes = testset.edge_class(fire.geometry, imagery.fire_geobox(fire.geometry, CFG), CFG)
+    middle = classes[100]  # pixel centres 10, 30, 50, ... m from the edge
+    assert middle[:6].tolist() == [0, 0, 1, 1, 1, 2]
+    assert (middle[24], middle[25], middle[100]) == (2, 3, 3)  # 490 m, 510 m, the centre
+
+
+# --- composites (C12) -------------------------------------------------------------------------
+
+
+def test_a_composite_takes_the_usable_date_closest_to_the_anchor():
+    clear, cloud, shadow, snow, water = 1, 2, 3, 4, 5
+    shape, full = (40, 60), np.ones((40, 60), bool)
+    first, second, third = (np.full(shape, clear, "uint8") for _ in range(3))
+    first[20, 0], first[0, 40], first[0, 50], first[39, 59] = cloud, water, snow, water
+    second[0, 40], second[0, 50] = snow, shadow
+    second[39, 59] = water
+    third[39, 59] = water
+    holes = full.copy()
+    holes[0, 20] = False
+    found = composite.choose_dates([(first, holes), (second, full), (third, full)], imagery.PRE, CFG)
+    assert found.number[10, 30] == 1  # clear everywhere: the date closest to the anchor
+    assert found.number[20, 5] == 2 and found.number[20, 6] == 1  # 100 m of growth around the cloud, then the first date again
+    assert found.number[0, 20] == 2  # no data on the first date
+    assert found.number[0, 40] == 3  # water, then snow, then clear
+    assert found.number[0, 50] == 3  # snow, then shadow, then clear
+    assert (found.number[39, 59], found.fmask[39, 59]) == (1, water)  # never usable: kept as water, so C7 ignores it as water
+    assert found.near_cloud[20, 25] and not found.near_cloud[20, 35]  # cloud grown to 100 m, plus 500 m
+    after = composite.choose_dates([(first, full), (second, full)], imagery.POST, CFG)
+    assert (after.number[0, 40], after.fmask[0, 40]) == (1, water)  # C7 excludes water in the pre-fire image only
+    empty = composite.choose_dates([(np.full(shape, cloud, "uint8"), full)], imagery.POST, CFG)
+    assert (empty.number == 0).all() and (empty.fmask == 0).all()
+
+
+@pytest.fixture()
+def choosing(monkeypatch):
+    """choose_images without a network: two fires, one of them without a qualifying post-fire date."""
+    fires = table(fire_id=["A", "B"], geometry=[square(0, 0, 400), square(5_000, 0, 400)])
+    rows = [("A", "pre", "2020-01-01", 95), ("A", "post", "2020-02-01", 95), ("B", "pre", "2020-01-01", 95), ("B", "post", "2020-02-01", 60), ("B", "post", "2020-02-06", 80)]
+    scenes = pd.DataFrame([{"fire_id": f, "role": r, "date": d, "clear_pct_polygon": c, "clear_pct_bbox": c, "days_from_anchor": int(d[-2:])} for f, r, d, c in rows])
+    built, fetched = [], []
+    monkeypatch.setattr(SCRIPT.imagery, "configure_access", lambda cfg: None)
+    monkeypatch.setattr(SCRIPT.hotspots, "end_dates", lambda *_: pd.DataFrame({"fire_id": ["A", "B"], "end_date": ["2020-01-20"] * 2}))
+    monkeypatch.setattr(SCRIPT.imagery, "fire_scenes", lambda fire, *_: scenes[scenes["fire_id"] == fire.fire_id])
+    monkeypatch.setattr(SCRIPT.imagery, "download_image", lambda fire, role, day, *_: fetched.append((fire.fire_id, role, day)))
+
+    def build(fire, role, days, *_):
+        built.append((fire.fire_id, role, tuple(days)))
+        works = len(days) > 1
+        return {"day": f"composite_{days[0]}_{days[-1]}" if works else None, "failures": [] if works else ["only 60% clear"], "share_pct": dict.fromkeys(days, 50.0)}
+
+    monkeypatch.setattr(SCRIPT.composite, "build", build)
+    return fires, built, fetched
+
+
+def test_a_composite_is_made_only_when_no_single_date_qualifies(choosing):
+    fires, built, fetched = choosing
+    _, scenes, chosen = SCRIPT.choose_images(fires, None, {}, set(), CFG)
+    assert built == [("B", "post", ("2020-02-01", "2020-02-06"))]
+    ready = SCRIPT.with_images(fires, chosen).set_index("fire_id")
+    assert ready["tier"].to_dict() == {"A": 1, "B": 2} and ready.loc["B", "post_date"] == "composite_2020-02-01_2020-02-06"
+    assert sorted(fetched) == [("A", "post", "2020-02-01"), ("A", "pre", "2020-01-01"), ("B", "pre", "2020-01-01")]
+    assert (scenes["decision"] == SCRIPT.COMPOSITE).sum() == 2
+
+
+def test_rejected_dates_stay_out_of_a_composite_and_a_fire_can_wait(choosing):
+    fires, built, _ = choosing
+    _, _, chosen = SCRIPT.choose_images(fires, None, {("B", "post", "2020-02-06"): "smoke"}, set(), CFG)
+    assert built == [("B", "post", ("2020-02-01",))]
+    assert SCRIPT.with_images(fires, chosen)["fire_id"].tolist() == ["A"]  # tier 3
+    assert chosen.set_index("fire_id").loc["B", "post_tier"] == 3
+    built.clear()
+    _, _, chosen = SCRIPT.choose_images(fires, None, {}, {"B"}, CFG)
+    assert built == [] and "waiting" in chosen.set_index("fire_id").loc["B", "post_note"]
 
 
 # --- one owner per pixel ----------------------------------------------------------------------
@@ -176,15 +265,15 @@ def test_outside_victoria_has_the_highest_priority():
 
 def test_every_pixel_of_overlapping_boxes_has_exactly_one_owner():
     bent = shapely.union_all([square(0, 0, 1_000), shapely.box(X, Y, X + 6_000, Y + 400)])
-    fires = table(fire_id=["A", "B", "C"], area_ha=[300.0, 400.0, 100.0], geometry=[bent, square(2_000, 200, 3_000), square(20_000, 0, 400)])
+    fires = table(fire_id=["B", "A", "C"], area_ha=[400.0, 300.0, 100.0], geometry=[square(2_000, 200, 3_000), bent, square(20_000, 0, 400)])
     owned = testset.own_pixels(fires, CFG)
     boxes = {f.fire_id: imagery.fire_geobox(f.geometry, CFG) for f in fires.itertuples()}
     joined = shapely.union_all([shapely.box(*b.boundingbox) for b in boxes.values()])
     assert sum(int(m.sum()) for m in owned.values()) == joined.area / 400
     assert owned["C"].all()
     inside = {f.fire_id: imagery.polygon_mask(f.geometry, boxes[f.fire_id]) for f in fires.itertuples()}
-    assert owned["B"][inside["B"]].all()  # both polygons hold some pixels: the larger fire keeps them
-    assert not owned["A"][inside["A"]].all()
+    assert owned["A"][inside["A"]].all()  # both polygons hold some pixels: the first ID keeps them
+    assert not owned["B"][inside["B"]].all()
     row = -1 - 700 // 20  # 700 m above the lower edge of A's box
     assert owned["A"][row, 1_100 // 20]  # 100 m from A, 900 m from B
     assert not owned["A"][row, 4_500 // 20]  # inside B
@@ -206,8 +295,10 @@ def scene(tmp_path):
     paths = dataset.dataset_paths("F", cfg)
     dataset._write(paths.features, features, names, geobox, np.nan, 3, {})
     dataset._write(paths.labels, np.stack([label, reason]), dataset.LABEL_BANDS, geobox, None, 1, {})
-    layers = {"own": rng.random((40, 40)) < 0.8, "public": rng.random((40, 40)) < 0.5, "outside_pair": rng.random((40, 40)) < 0.1, "edge_m": rng.integers(0, 900, (40, 40)).astype(float)}
-    testset.write_layers(fire, layers["own"], layers["public"], layers, cfg)
+    layers = {"own": rng.random((40, 40)) < 0.8, "public": rng.random((40, 40)) < 0.5, "edge_class": rng.integers(1, 4, (40, 40)), "near_cloud": rng.random((40, 40)) < 0.3}
+    testset.write_layers(fire, layers, cfg)
+    layers["severity"] = rng.choice([0, 2, 6, testset.OUTSIDE_SEVERITY_MAP], (40, 40)).astype("uint8")
+    testset._write(testset.folder("F", cfg) / "severity.tif", [layers["severity"]], ["severity"], geobox)
     coarse = imagery.GeoBox((27, 27), imagery.rasterio.Affine(30, 0, X, 0, -30, Y + 810), cfg.area_crs)
     cube = [rng.integers(0, 2, (27, 27)).astype("float32"), rng.integers(0, 2, (27, 27)).astype("float32"), rng.integers(0, 4, (27, 27)).astype("float32")]
     testset._write(testset.folder("F", cfg) / "burncube.tif", cube, testset.burncube_layers(cfg), coarse)
@@ -218,8 +309,8 @@ def scene(tmp_path):
 def test_counts_equal_a_plain_recount(scene):
     cfg, fire, label, dnbr, layers, probabilities = scene
     counts = evaluation.score_fire(fire, probabilities, evaluation.frozen_rules(cfg), cfg)
-    assert not counts.duplicated(["fire_id", "reference", "subset", "method"]).any()
-    rows = counts.set_index(["reference", "subset", "method"])[COUNTS]
+    assert not counts.duplicated(["fire_id", "scope", "reference", "subset", "method"]).any()
+    rows = counts.set_index(["scope", "reference", "subset", "method"])[COUNTS]
     by_model = np.zeros(label.shape, bool)
     by_model[label != IGNORE] = probabilities > np.float32(0.6)
 
@@ -230,18 +321,23 @@ def test_counts_equal_a_plain_recount(scene):
     cube = testset.read_burncube(fire, cfg)[cfg.burncube.burnt_layer]
     has = cube != NO_DATA
     assert 0 < has.sum() < has.size
-    own, public = layers["own"], layers["public"]
-    for method, burnt in ((MODEL, by_model), (BASELINE, dnbr > np.float32(0.07)), (REFERENCE, dnbr > np.float32(0.10))):
-        assert rows.loc[(LABEL, ALL, method)].tolist() == recount(burnt, label, own)
-        assert rows.loc[(LABEL, DEA_DATA, method)].tolist() == recount(burnt, label, own & has)
-        assert rows.loc[(LABEL, "public", method)].tolist() == recount(burnt, label, own & public)
-    assert rows.loc[(LABEL, "in_pair", MODEL)].tolist() == recount(by_model, label, own & ~layers["outside_pair"])
-    assert rows.loc[(LABEL, DEA_DATA, DEA)].tolist() == recount(cube == BURNT, label, own & has)
-    assert rows.loc[(DEA, DEA_DATA, MODEL)].tolist() == recount(by_model, np.where(label == IGNORE, IGNORE, cube), own & has)
-    total = lambda *names: sum(int(rows.loc[(LABEL, n, MODEL)].sum()) for n in names)  # noqa: E731
-    for group in ("label edge", "cloud", "NDVI before"):
-        names = [n for n in counts["subset"].unique() if n.startswith(group)]
-        assert total(*names) == total(ALL) == total("public", "private")
+    public, everything = layers["public"], np.ones(label.shape, bool)
+    # per-fire scores use the whole grid, pooled scores only the pixels this fire owns
+    for scope, area in ((GRID, everything), (OWN, layers["own"])):
+        for method, burnt in ((MODEL, by_model), (BASELINE, dnbr > np.float32(0.07)), (REFERENCE, dnbr > np.float32(0.10))):
+            assert rows.loc[(scope, LABEL, ALL, method)].tolist() == recount(burnt, label, area)
+            assert rows.loc[(scope, LABEL, DEA_DATA, method)].tolist() == recount(burnt, label, area & has)
+            assert rows.loc[(scope, LABEL, "public", method)].tolist() == recount(burnt, label, area & public)
+        assert rows.loc[(scope, LABEL, DEA_DATA, DEA)].tolist() == recount(cube == BURNT, label, area & has)
+        assert rows.loc[(scope, DEA, DEA_DATA, MODEL)].tolist() == recount(by_model, np.where(label == IGNORE, IGNORE, cube), area & has)
+        assert rows.loc[(scope, LABEL, "label edge: 100 to 500 m", MODEL)].tolist() == recount(by_model, label, area & (layers["edge_class"] == 2))
+        assert rows.loc[(scope, LABEL, "cloud: within 500 m", MODEL)].tolist() == recount(by_model, label, area & layers["near_cloud"])
+        assert rows.loc[(scope, LABEL, "severity: canopy burnt", MODEL)].tolist() == recount(by_model, label, area & (layers["severity"] == 6) & (label == BURNT))
+        total = lambda *names: sum(int(rows.loc[(scope, LABEL, n, MODEL)].sum()) for n in names)  # noqa: B023, E731
+        for group in ("label edge", "cloud", "NDVI before"):
+            names = [n for n in counts["subset"].unique() if n.startswith(group)]
+            assert total(*names) == total(ALL) == total("public", "private")
+    assert [n for n in counts["subset"].unique() if n.startswith("NDVI")] == ["NDVI before: below 0.3", "NDVI before: 0.3 to 0.6", "NDVI before: 0.6 or more"]
 
 
 def test_burncube_is_never_scored_where_it_has_no_data(scene):
@@ -250,33 +346,48 @@ def test_burncube_is_never_scored_where_it_has_no_data(scene):
     used = counts[counts["method"].isin([DEA, DEA_SEVERE])]
     assert used["subset"].str.endswith(DEA_DATA).all()
     same = counts[counts["subset"] == DEA_DATA].assign(n=lambda t: t[COUNTS].sum(axis=1))
-    assert same["n"].nunique() == 1  # the three-way comparison uses the same pixels for every method
+    assert (same.groupby("scope")["n"].nunique() == 1).all()  # the three-way comparison uses the same pixels for every method
     with pytest.raises(evaluation.EvaluationError, match="probabilities"):
         evaluation.score_fire(fire, probabilities[:-1], evaluation.frozen_rules(cfg), cfg)
 
 
 def tidy(rows):
-    return pd.DataFrame([{"fire_id": f, "reference": LABEL, "subset": ALL, "method": m, **dict(zip(COUNTS, c))} for f, m, c in rows])
+    return pd.DataFrame([{"fire_id": f, "scope": s, "reference": LABEL, "subset": ALL, "method": m, **dict(zip(COUNTS, c))} for f, s, m, c in rows])
 
 
 def test_summary_and_verdict_by_hand():
     rows = []
     for method in METHODS[:4]:
         better = method in (MODEL, FILTERED)
-        rows += [("big", method, (900, 100, 0, 1000) if better else (900, 0, 0, 1100)), ("small", method, (10, 0, 0, 10) if better else (5, 5, 5, 5)), ("bare", method, (0, 3, 0, 7))]
+        big, small = ((900, 100, 0, 1000), (10, 0, 0, 10)) if better else ((900, 0, 0, 1100), (5, 5, 5, 5))
+        # "small" lies inside the grid of "big", so it owns half of its pixels only
+        rows += [("big", GRID, method, big), ("big", OWN, method, big), ("small", GRID, method, small), ("small", OWN, method, tuple(v // 2 for v in small))]
+        rows += [("bare", scope, method, (0, 3, 0, 7)) for scope in (GRID, OWN)]
     counts = tidy(rows)
-    summary = evaluation.summarise(counts, CFG).set_index("method")
-    row = summary.loc[MODEL]
+    summary = evaluation.summarise(counts, {"small"}, CFG)
+    row = summary.set_index(["fires", "method"]).loc[(ALL_FIRES, MODEL)]
     assert (row["n_fires"], row["n_fires_scored"]) == (3, 2)  # a fire without burnt pixels has no IoU of its own
-    assert row["mean_iou"] == pytest.approx((0.9 + 1) / 2)
-    assert row["pooled_iou"] == pytest.approx(910 / 1013)
-    assert row["difference_pct"] == pytest.approx(100 * 103 / 910)
-    found = evaluation.verdict(counts, summary.reset_index(), CFG)
-    assert found["beats_baseline_mean_iou"] and not found["beats_baseline_pooled_iou"]
+    assert row["mean_iou"] == pytest.approx((0.9 + 1) / 2)  # whole grids
+    assert row["pooled_iou"] == pytest.approx(905 / 1008)  # each pixel once
+    assert row["difference_pct"] == pytest.approx(100 * 103 / 905)
+    assert summary.set_index(["fires", "method"]).loc[(TIER_1, BASELINE), "mean_iou"] == pytest.approx(5 / 15)
+    found = evaluation.verdict(counts, summary, CFG)
+    assert found["test_target_met"] and not found["beats_baseline_pooled_iou"] and not found["mean_and_pooled_iou_agree_on_the_winner"]
     assert (found["fires_better_than_baseline"], found["fires_scored"]) == (1, 2)
-    assert found["area_error_within_target"] and found["area_error_pct"] == pytest.approx(11.32)
+    assert found["area_error_within_target"] and found["area_error_pct"] == pytest.approx(11.38)
     json.dumps(found, allow_nan=False)
-    assert baseline.pooled(baseline.fire_scores(["a"], np.array([[910, 103, 0, 0]]), CFG))["iou"] == round(910 / 1013, 4)
+
+
+def test_the_severity_map_is_read_onto_the_fire_grid(tmp_path):
+    cfg = replace(CFG, paths=replace(CFG.paths, interim=tmp_path / "interim", raw=tmp_path / "raw"))
+    assert testset.severity_file(cfg) is None and testset.read_severity("F", cfg) is None
+    fire = next(table(fire_id=["F"], geometry=[square(0, 0, 200)]).itertuples(index=False))
+    source = cfg.paths.raw / "severity" / "map.tif"
+    grid = imagery.GeoBox((10, 5), imagery.rasterio.Affine(20, 0, X, 0, -20, Y + 200), cfg.area_crs)  # the western half only
+    testset._write(source, [np.full((10, 5), 6, "uint8")], ["severity"], grid)
+    testset.write_severity(fire, testset.severity_file(cfg), cfg)
+    found = testset.read_severity("F", cfg)
+    assert (found[:, :5] == 6).all() and (found[:, 5:] == testset.OUTSIDE_SEVERITY_MAP).all()
 
 
 # --- scene list from the bucket ---------------------------------------------------------------

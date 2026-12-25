@@ -1,0 +1,4 @@
+fire_id,pixels,n_used,n_grey_zone,n_no_data,n_cloud_or_shadow,n_snow,n_water,n_other_burnt_land,n_undefined_index,n_outside_victoria,n_outside_aoi,label_differs,reason_differs,left_out_within_2_cm_of_the_40_m_limit,largest_feature_difference,public_differs,edge_class_differs,near_cloud_differs,post_composite_date_differs,post_composite_values_differ,post_composite_empty,owner_checked,owner_differs
+2018-W201812048,14277,5000,2500,2500,895,84,2500,798,0,0,0,0,0,2,1.4337533105202027e-07,0,0,0,0.0,0.0,2508.0,14277,0
+2019-W201915122,10350,6666,3333,0,162,1,188,0,0,0,0,0,0,1,1.0791379145835833e-07,0,0,0,,,,10350,0
+2020-W202014018,10325,5714,2857,0,277,22,1147,308,0,0,0,0,0,4,1.5560469923681097e-07,0,0,0,,,,10325,0

@@ -1,11 +1,12 @@
-"""Scores of Phase 8 (PRD FR-7, FR-8, C9, C11), written and rehearsed on training fires before the test set was opened.
+"""Scores of Phase 8 (PRD FR-7, FR-8, C9, C11, C12).
 
-Every score comes from one table of pixel counts, one row per fire, reference, subset and method:
+Every score comes from one table of pixel counts, one row per fire, scope, reference, subset and method:
+  scope       grid: every pixel of the fire's own grid, for per-fire scores, the official ones
+              own: each pixel once, with the fire that owns it (testset.own_pixels), for pooled scores and the area error
   method      model (official), model_filtered (5x5 majority, secondary), dnbr_baseline, dnbr_reference (untuned),
               burncube (wofsmoderate, the benchmark) and burncube_severe (wofssevere, always next to it)
   reference   label, or a BurnCube layer for "model against DEA"
   subset      which valid pixels are counted, see ``subsets``
-Each pixel belongs to one fire (testset.own_pixels), so pooled counts are sums over fires and count no pixel twice.
 """
 
 from __future__ import annotations
@@ -21,20 +22,21 @@ import pandas as pd
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from scipy.ndimage import distance_transform_edt
 
 from victoria_burnt import baseline, dataset, imagery, model, testset
 from victoria_burnt.baseline import COUNTS, METRICS
 from victoria_burnt.benchmark import NO_DATA
 from victoria_burnt.config import Config
 from victoria_burnt.imagery import POST, PRE, plt
-from victoria_burnt.rasterise import BURNT, IGNORE, REASONS, UNBURNT
+from victoria_burnt.rasterise import BURNT, IGNORE, UNBURNT
 
 MODEL, FILTERED, BASELINE, REFERENCE = "model", "model_filtered", "dnbr_baseline", "dnbr_reference"
 DEA, DEA_SEVERE = "burncube", "burncube_severe"
 METHODS = [MODEL, FILTERED, BASELINE, REFERENCE, DEA, DEA_SEVERE]
 LABEL = "label"
-ALL, DEA_DATA, IN_PAIR = "all", "burncube_data", "in_pair"
+ALL, DEA_DATA = "all", "burncube_data"
+GRID, OWN = "grid", "own"
+ALL_FIRES, TIER_1 = "all", "tier 1"
 KEYS = ["reference", "subset", "method"]
 
 
@@ -99,46 +101,45 @@ def class_names(edges: list, unit: str) -> list[str]:
     return [f"{low:g} to {high:g}{unit}" for low, high in zip(edges, edges[1:])] + [f"{edges[-1]:g}{unit} or more"]
 
 
-def _classes(name: str, values: np.ndarray, edges: list, unit: str) -> dict[str, np.ndarray]:
-    code = np.digitize(values, edges[1:])
-    return {f"{name}: {label}": code == i for i, label in enumerate(class_names(edges, unit))}
-
-
 def subsets(fire: tuple, has_dea: np.ndarray, cfg: Config) -> dict[str, np.ndarray]:
-    """The pixel sets that are scored, as masks on the box. Only pixels owned by this fire are in any of them.
+    """The pixel sets that are scored, as masks on the fire's grid.
 
-    all            every valid pixel: the official result
-    burncube_data  where BurnCube has data: the three-way comparison, the same pixels for every method
-    in_pair        without burnt pixels whose fires did not start between the two images (sensitivity)
-    public/private PLM25
-    the rest       error analysis; each group covers every valid pixel once
+    all              every valid pixel: the official result
+    burncube_data    where BurnCube has data: the three-way comparison, the same pixels for every method
+    public, private  PLM25
+    label edge, cloud, NDVI before   error analysis; each group covers every valid pixel once
+    severity         burnt label pixels of one severity class: only their recall means something
     """
     spec, layers = cfg.evaluation, testset.read_layers(fire.fire_id, cfg)
-    _, reason = dataset.read_labels(fire.fire_id, cfg)
-    cloud = reason == REASONS["cloud_or_shadow"]
-    cloud_m = distance_transform_edt(~cloud) * cfg.resolution_m if cloud.any() else np.full(cloud.shape, np.inf)
-    ndvi = dataset.read_features(fire.fire_id, [f"{PRE}_ndvi"], cfg)[0]
-    own, public = layers["own"] == 1, layers["public"] == 1
+    ndvi, cuts = dataset.read_features(fire.fire_id, [f"{PRE}_ndvi"], cfg)[0], spec.pre_ndvi_classes
+    public, near = layers["public"] == 1, layers["near_cloud"] == 1
+    names = [f"below {cuts[0]:g}", *class_names(cuts, "")]
     masks = {
-        ALL: np.ones_like(own), DEA_DATA: has_dea, IN_PAIR: layers["outside_pair"] == 0, "public": public, "private": ~public,
-        **_classes("label edge", layers["edge_m"], spec.edge_distance_classes_m, " m"),
-        **_classes("cloud", cloud_m, spec.cloud_distance_classes_m, " m"),
-        **_classes("NDVI before", ndvi, spec.pre_ndvi_classes, ""),
+        ALL: np.ones_like(public), DEA_DATA: has_dea, "public": public, "private": ~public,
+        **{f"label edge: {name}": layers["edge_class"] == n for n, name in enumerate(class_names(spec.edge_distance_classes_m, " m"), start=1)},
+        f"cloud: within {spec.near_cloud_m} m": near, f"cloud: beyond {spec.near_cloud_m} m": ~near,
+        **{f"NDVI before: {name}": np.digitize(ndvi, cuts) == n for n, name in enumerate(names)},
     }  # fmt: skip
-    return {name: mask & own for name, mask in masks.items()}
+    severity = testset.read_severity(fire.fire_id, cfg)
+    if severity is not None:
+        label, _ = dataset.read_labels(fire.fire_id, cfg)
+        classes = {**spec.severity["classes"], "outside the map": testset.OUTSIDE_SEVERITY_MAP}
+        masks |= {f"severity: {name}": (severity == code) & (label == BURNT) for name, code in classes.items()}
+    return masks
 
 
-def count_fire(fire: tuple, label: np.ndarray, maps: dict[str, np.ndarray], masks: dict[str, np.ndarray]) -> pd.DataFrame:
-    """The counts of one fire, tidy. BurnCube is only scored where it has data."""
+def count_fire(fire: tuple, label: np.ndarray, maps: dict[str, np.ndarray], masks: dict[str, np.ndarray], own: np.ndarray) -> pd.DataFrame:
+    """The counts of one fire, tidy, on its whole grid and on the pixels it owns. BurnCube is only scored where it has data."""
     has_dea = maps[DEA] != NO_DATA
     rows = []
 
     def add(reference: str, truth: np.ndarray, subset: str, mask: np.ndarray, method: str) -> None:
-        mapped, known = maps[method][mask], truth[mask]
+        mapped, known, owned = maps[method][mask], truth[mask], own[mask]
         if (mapped == NO_DATA)[known != IGNORE].any():
             raise EvaluationError(f"{fire.fire_id}: {method} has no value for a scored pixel of {subset}")
-        counts = model.grid_counts(known, mapped == BURNT)
-        rows.append({"fire_id": fire.fire_id, "reference": reference, "subset": subset, "method": method, **dict(zip(COUNTS, counts.tolist()))})
+        for scope, part in ((GRID, slice(None)), (OWN, owned)):
+            counts = model.grid_counts(known[part], mapped[part] == BURNT)
+            rows.append({"fire_id": fire.fire_id, "scope": scope, "reference": reference, "subset": subset, "method": method, **dict(zip(COUNTS, counts.tolist()))})
 
     for subset, mask in masks.items():
         for method in METHODS:
@@ -160,48 +161,52 @@ def count_fire(fire: tuple, label: np.ndarray, maps: dict[str, np.ndarray], mask
 
 def score_fire(fire: tuple, probabilities: np.ndarray, rules: Rules, cfg: Config) -> pd.DataFrame:
     label, maps = burnt_maps(fire, probabilities, rules, cfg)
-    return count_fire(fire, label, maps, subsets(fire, maps[DEA] != NO_DATA, cfg))
+    own = testset.read_layers(fire.fire_id, cfg)["own"] == 1
+    return count_fire(fire, label, maps, subsets(fire, maps[DEA] != NO_DATA, cfg), own)
 
 
 # --- summary ----------------------------------------------------------------------------------
 
 
-def summarise(counts: pd.DataFrame, cfg: Config) -> pd.DataFrame:
-    """One row per reference, subset and method: pooled scores and hectares, and the mean of the per-fire IoUs.
+def summarise(counts: pd.DataFrame, tier_1: set[str], cfg: Config) -> pd.DataFrame:
+    """One row per set of fires, reference, subset and method.
 
-    A fire without burnt reference pixels in a subset has no per-fire score there. It still counts in the pooled scores.
+    Mean and median IoU: per fire on its whole grid, the primary score. A fire without burnt reference pixels in a subset
+    has no score there. Pooled scores, hectares and the area error: each pixel once.
     """
     rows = []
-    for key, part in counts.groupby(KEYS, sort=False):
-        table = baseline.fire_scores(part["fire_id"].tolist(), part[COUNTS].to_numpy(), cfg)
-        scored = table[table["tp"] + table["fn"] > 0]
-        total = part[COUNTS].sum()
-        if not len(scored):
-            continue
-        pooled = baseline.pooled(table)
-        rows.append(
-            {
-                **dict(zip(KEYS, key)), "n_fires": len(table), "n_fires_scored": len(scored), "mean_iou": scored["iou"].mean(), "median_iou": scored["iou"].median(),
-                **{f"pooled_{m}": float(baseline.scores(total.to_numpy())[m]) for m in METRICS},
-                **{name: pooled[name] for name in ("label_ha", "predicted_ha", "difference_ha")},
-                "difference_pct": 100 * (total["fp"] - total["fn"]) / (total["tp"] + total["fn"]), **total.to_dict(),
-            }
-        )  # fmt: skip
+    for fires, chosen in ((ALL_FIRES, counts), (TIER_1, counts[counts["fire_id"].isin(tier_1)])):
+        for key, part in chosen.groupby(KEYS, sort=False):
+            whole, once = part[part["scope"] == GRID], part[part["scope"] == OWN]
+            table = baseline.fire_scores(whole["fire_id"].tolist(), whole[COUNTS].to_numpy(), cfg)
+            scored, total = table[table["tp"] + table["fn"] > 0], once[COUNTS].sum()
+            if not len(scored) or not total["tp"] + total["fn"]:
+                continue
+            pooled = baseline.pooled(baseline.fire_scores(once["fire_id"].tolist(), once[COUNTS].to_numpy(), cfg))
+            rows.append(
+                {
+                    "fires": fires, **dict(zip(KEYS, key)), "n_fires": len(table), "n_fires_scored": len(scored),
+                    "mean_iou": scored["iou"].mean(), "median_iou": scored["iou"].median(),
+                    **{f"pooled_{m}": float(baseline.scores(total.to_numpy())[m]) for m in METRICS},
+                    **{name: pooled[name] for name in ("label_ha", "predicted_ha", "difference_ha")},
+                    "difference_pct": 100 * (total["fp"] - total["fn"]) / (total["tp"] + total["fn"]), **total.to_dict(),
+                }
+            )  # fmt: skip
     return pd.DataFrame(rows)
 
 
 def verdict(counts: pd.DataFrame, summary: pd.DataFrame, cfg: Config) -> dict:
-    """The success criteria of the PRD on the official result, and the plain statements C9 asks for."""
-    rows = summary[(summary["reference"] == LABEL) & (summary["subset"] == ALL)].set_index("method")
-    whole = counts[(counts["reference"] == LABEL) & (counts["subset"] == ALL)]
+    """The success criteria of the PRD on the official result (C12), and the plain statements C9 and C12 ask for."""
+    rows = summary[(summary["fires"] == ALL_FIRES) & (summary["reference"] == LABEL) & (summary["subset"] == ALL)].set_index("method")
+    whole = counts[(counts["scope"] == GRID) & (counts["reference"] == LABEL) & (counts["subset"] == ALL)]
     iou = pd.DataFrame({m: baseline.fire_scores(p["fire_id"].tolist(), p[COUNTS].to_numpy(), cfg).set_index("fire_id")["iou"] for m, p in whole.groupby("method")})
     burnt = whole[whole["method"] == MODEL].set_index("fire_id")
     iou = iou[(burnt["tp"] + burnt["fn"] > 0).reindex(iou.index)]
     better = lambda column, other: bool(rows.loc[MODEL, column] > rows.loc[other, column])  # noqa: E731
-    area = float(rows.loc[MODEL, "difference_pct"])
+    area, target, pooled = float(rows.loc[MODEL, "difference_pct"]), better("mean_iou", BASELINE), better("pooled_iou", BASELINE)
     return {
-        "beats_baseline_mean_iou": better("mean_iou", BASELINE),  # the pass condition, the primary score of C9
-        "beats_baseline_pooled_iou": better("pooled_iou", BASELINE),
+        "test_target_met": target,  # mean per-fire IoU of the model above that of the frozen baseline
+        "beats_baseline_pooled_iou": pooled, "mean_and_pooled_iou_agree_on_the_winner": target == pooled,
         "fires_better_than_baseline": int((iou[MODEL] > iou[BASELINE]).sum()), "fires_scored": len(iou),
         "beats_reference_mean_iou": better("mean_iou", REFERENCE), "beats_reference_pooled_iou": better("pooled_iou", REFERENCE),
         "area_error_pct": round(area, 2), "area_error_within_target": abs(area) <= cfg.evaluation.area_error_target_pct,
@@ -218,7 +223,7 @@ TITLES = {
 
 def plot_fires(counts: pd.DataFrame, path: Path, cfg: Config) -> None:
     """IoU against the label per fire, for the model, the baseline and BurnCube, on the pixels where BurnCube has data."""
-    part = counts[(counts["reference"] == LABEL) & (counts["subset"] == DEA_DATA)]
+    part = counts[(counts["scope"] == GRID) & (counts["reference"] == LABEL) & (counts["subset"] == DEA_DATA)]
     table = pd.DataFrame({m: baseline.fire_scores(p["fire_id"].tolist(), p[COUNTS].to_numpy(), cfg).set_index("fire_id")["iou"] for m, p in part.groupby("method")})
     table = table.sort_values(MODEL).dropna(subset=[MODEL])
     figure, axis = plt.subplots(figsize=(9, 1.8 + 0.55 * len(table)), layout="constrained")
@@ -239,9 +244,8 @@ def plot_fires(counts: pd.DataFrame, path: Path, cfg: Config) -> None:
 
 
 def plot_maps(fire: tuple, probabilities: np.ndarray, rules: Rules, path: Path, cfg: Config) -> None:
-    """The image pair, and where each method is right, wrong or not scored. Outline: this fire's own label."""
+    """The image pair, and where each method is right, wrong or not scored on the fire's whole grid."""
     label, maps = burnt_maps(fire, probabilities, rules, cfg)
-    own = testset.read_layers(fire.fire_id, cfg)["own"] == 1
     spec, bands = cfg.alignment, cfg.imagery.figure_false_colour
     layers = dataset.read_features(fire.fire_id, [f"{role}_{b}" for role in (PRE, POST) for b in bands], cfg)
     colour = np.moveaxis(layers, 0, -1) * cfg.features.reflectance_scale / cfg.imagery.figure_false_colour_max
@@ -259,7 +263,7 @@ def plot_maps(fire: tuple, probabilities: np.ndarray, rules: Rules, path: Path, 
     panels = [(f"{PRE} {fire.pre_date}, SWIR false colour", colour[..., :3], {}), (f"{POST} {fire.post_date}, SWIR false colour", colour[..., 3:], {})]
     for method in (MODEL, FILTERED, BASELINE, DEA):
         mapped = maps[method]
-        scored = own & (label != IGNORE) & (mapped != NO_DATA)
+        scored = (label != IGNORE) & (mapped != NO_DATA)
         right_, burnt = mapped == label, mapped == BURNT
         classes = np.select([~scored, right_ & ~burnt, right_ & burnt, burnt], [4, 0, 1, 2], default=3)
         panels.append((TITLES[method], classes, palette))

@@ -329,48 +329,47 @@ def other_burnt_masks(requests: list[IgnoreRequest], cfg: Config) -> dict[str, n
     return masks
 
 
-# --- test labels (C1, Phase 8) ----------------------------------------------------------------
+# --- test labels (C1, C12, Phase 8) -----------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class Region:
-    """The labels of a test region. Fires are clipped to the AOI; the two record tables are not."""
+    """The labels of a test region."""
 
-    events: gpd.GeoDataFrame  # every bushfire event of the season in the AOI: fire_id, name, season, start_date, area_ha, is_test
-    bushfires: gpd.GeoDataFrame  # its records: start, geometry. Together they are the burnt label (C1)
-    others: gpd.GeoDataFrame  # all other records in the AOI: start, season, geometry. Candidates for the ignore mask (C7)
+    events: gpd.GeoDataFrame  # test fires: fire_id, name, season, start_date, area_ha, n_records; clipped to the AOI and Victoria
+    records: gpd.GeoDataFrame  # every record in the AOI: fire_id, bushfire, season, start, geometry. Source of the ignore masks
     victoria: shapely.Geometry
     aoi: shapely.Polygon
 
 
-def region_labels(records: gpd.GeoDataFrame, lga: gpd.GeoDataFrame, test: TestFires, cfg: Config) -> Region:
-    """Apply the evaluation label rule of C1 to these records."""
+def _polygons(geometry: shapely.Geometry) -> shapely.Geometry:
+    """Without the points and lines that clipping can leave behind."""
+    parts = [g for g in shapely.get_parts(geometry) if g.geom_type in ("Polygon", "MultiPolygon")]
+    return shapely.union_all(parts)
+
+
+def region_labels(records: gpd.GeoDataFrame, victoria: shapely.Geometry, aoi: shapely.Polygon, fire_ids: set[str], cfg: Config) -> Region:
+    """The fires of C12: per event the union of its bushfire records of the season, clipped to the AOI and to Victoria."""
     col = cfg.labels.columns
-    shapely.prepare(test.aoi)
-    records = records[shapely.intersects(test.aoi, records.geometry.to_numpy())]
-    season = season_end_year(cfg.test.season)
-    is_burnt = (records[col.season] == season) & (records[col.fire_type] == cfg.labels.bushfire_type)
-    bushfires, others = records[is_burnt], records[~is_burnt]
-    test_events = set(bushfires.loc[bushfires[col.record_id].isin(test.test_ids), "event_id"])
-    if not test_events or not set(test.test_ids) <= set(bushfires[col.record_id]):
-        raise LabelError("The test records are not among the bushfires of the season in the Test AOI")
-    events = dissolve_events(bushfires, cfg)
-    events["geometry"] = events.geometry.intersection(test.aoi)
+    shapely.prepare(aoi)
+    records = records[shapely.intersects(aoi, records.geometry.to_numpy())]
+    bushfire = records[col.fire_type] == cfg.labels.bushfire_type
+    wanted = records[bushfire & records["event_id"].isin(fire_ids)]
+    if set(wanted["event_id"]) != set(fire_ids):
+        raise LabelError("Some of these fires have no bushfire record in the area")
+    events = dissolve_events(wanted, cfg)
+    events["geometry"] = [_polygons(g.intersection(aoi).intersection(victoria)) for g in events.geometry]
     events["area_ha"] = area_ha(events.geometry, cfg)
-    events["is_test"] = events["fire_id"].isin(test_events)
     events["start_date"] = pd.to_datetime(events["start_date"]).dt.date
-
-    def slim(rows: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-        start = pd.to_datetime(rows[col.start_date].str[:10], format="%Y-%m-%d")
-        return gpd.GeoDataFrame({"season": rows[col.season], "start": start}, geometry=rows.geometry, crs=rows.crs).reset_index(drop=True)
-
-    victoria = shapely.union_all(lga.geometry.to_numpy())
-    keep = ["fire_id", "name", "season", "start_date", "area_ha", "n_records", "is_test", "geometry"]
-    return Region(events[keep].sort_values("fire_id", ignore_index=True), slim(bushfires), slim(others), victoria, test.aoi)
+    start = pd.to_datetime(records[col.start_date].str[:10], format="%Y-%m-%d")
+    slim = {"fire_id": records["event_id"], "bushfire": bushfire, "season": records[col.season], "start": start}
+    slim = gpd.GeoDataFrame(slim, geometry=records.geometry, crs=records.crs).reset_index(drop=True)
+    keep = ["fire_id", "name", "season", "start_date", "area_ha", "n_records", "n_names", "n_start_dates", "geometry"]
+    return Region(events[keep].sort_values("fire_id", ignore_index=True), slim, victoria, aoi)
 
 
 def load_test_region(phase: int, cfg: Config) -> Region:
-    """The East Gippsland 2019-20 labels. Raises while the test set is locked, or when it is not the set locked in Phase 2."""
+    """The East Gippsland 2019-20 fires. Raises while the test set is locked, or when it is not the set locked in Phase 2."""
     assert_test_unlocked(phase, cfg)
     records, lga = _read_raw_records(cfg), load_lga(cfg)
     test = identify_test_fires(records, lga, cfg)
@@ -378,17 +377,16 @@ def load_test_region(phase: int, cfg: Config) -> Region:
     aoi = gpd.read_file(cfg.paths.interim / "test_aoi.gpkg").to_crs(cfg.area_crs).geometry.iloc[0]
     if tuple(saved) != test.test_ids or not aoi.equals_exact(test.aoi, 1e-3):
         raise LabelError("The test set is not the one locked in Phase 2")
-    return region_labels(records, lga, test, cfg)
+    fire_ids = set(records.loc[records[cfg.labels.columns.record_id].isin(test.test_ids), "event_id"])
+    return region_labels(records, shapely.union_all(lga.geometry.to_numpy()), test.aoi, fire_ids, cfg)
 
 
 def load_rehearsal_region(cfg: Config) -> Region:
-    """The same steps for another shire (``evaluation.rehearsal_lga``), with training records only."""
-    labels = load_labels(cfg)
-    other = replace(cfg, test=replace(cfg.test, lga=cfg.evaluation.rehearsal_lga))
-    test = identify_test_fires(labels.records, labels.lga, other)
-    if test.aoi.intersects(labels.test.aoi):
-        raise LabelError(f"The box around {cfg.evaluation.rehearsal_lga} reaches the Test AOI: choose another shire")
-    return region_labels(labels.records, labels.lga, test, other)
+    """The same steps for ``evaluation.rehearsal_fires``, with training records only and a box around these fires as the area."""
+    labels, fire_ids = load_labels(cfg), set(cfg.evaluation.rehearsal_fires)
+    found = labels.records[labels.records["event_id"].isin(fire_ids)]
+    aoi = shapely.box(*found.total_bounds).buffer(cfg.test.aoi_buffer_m, join_style="mitre")
+    return region_labels(labels.records, shapely.union_all(labels.lga.geometry.to_numpy()), aoi, fire_ids, cfg)
 
 
 # --- filter pipeline (FR-1) -------------------------------------------------------------------
