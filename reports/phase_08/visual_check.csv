@@ -35,3 +35,20 @@ fire_id,role,date,verdict,reason
 2020-W202045016,post,2020-07-05,reject,cloud over the whole strip the image covers
 2020-W202045016,post,2020-07-06,reject,cloud over the whole strip the image covers
 2020-W202045016,pre,2019-12-26,reject,"dense smoke over the western third, thicker than in the rejected image of 2019-12-24 for 2020-W202041060, hides the ground in large patches; the mask calls most of it clear. Reported, not a reason: active fire fronts and a burn scar in the north-west"
+2020-W202045016,pre,2019-12-08,pass,a few small clouds that are mostly masked; the image covers only the eastern corner
+2020-W202045016,pre,2019-12-09,pass,"thin smoke and one dense plume of a few percent in the middle of the strip, the ground is visible almost everywhere; the image covers only the western edge. Reported, not a reason: a burn scar"
+2020-W202045016,pre,2019-12-11,reject,cloud over almost the whole image; the mask misses patches of the cloud and wide cloud edges
+2020-W202045016,pre,2019-12-13,pass,small clouds that are mostly masked; the image covers only the eastern corner
+2020-W202045016,pre,2019-12-14,reject,"cloud over most of the strip the image covers and dense smoke over its northern third, which the mask leaves open"
+2020-W202045016,pre,2019-12-16,reject,"cloud over most of the image; the mask leaves large patches of the cloud bank in the west open, and part of the cloud shadow in the east"
+2020-W202045016,pre,2019-12-18,pass,clear to light haze over land; the image covers only the eastern corner
+2020-W202045016,pre,2019-12-19,reject,"dense smoke over the north-eastern part of the strip the image covers, which the mask leaves open, and broken cloud whose shadow and thin edges are only partly masked. Reported, not a reason: active fire fronts and a burn scar"
+2020-W202045016,pre,2019-12-21,reject,"cloud and smoke over the west and the centre; the mask misses most of the small clouds across the south and west, the ragged edge of the cloud bank and a wide smoke shadow. The eastern third is clear"
+2020-W202045016,pre,2019-12-23,pass,clear; the image covers only the eastern corner
+2020-W202045016,pre,2019-12-24,pass,"clouds in the south that are masked, parts of their shadows are not; smoke in the north-western corner but the ground is visible; the image covers only the western edge. Reported, not a reason: a burn scar and small active fire fronts"
+2020-W202045016,pre,2019-12-28,reject,cloud or smoke over the whole corner the image covers
+2020-W202045016,pre,2019-12-29,reject,"cloud and smoke over most of the strip the image covers; the gaps lie partly in shadow that the mask misses. Reported, not a reason: a burn scar"
+2020-W202045016,pre,2019-12-31,reject,smoke and cloud over the whole image
+2020-W202045016,pre,2020-01-02,reject,smoke or cloud over the whole corner the image covers
+2020-W202045016,pre,2020-01-03,reject,smoke or cloud over the whole strip the image covers
+2020-W202045016,pre,2020-01-05,reject,smoke or cloud over the whole image

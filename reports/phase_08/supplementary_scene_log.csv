@@ -1,0 +1,37 @@
+fire_id,role,date,satellite,tiles,clear_pct_polygon,clear_pct_bbox,decision,reason,days_from_anchor,missing_pct_polygon,cloud_pct_polygon,shadow_pct_polygon,snow_pct_polygon
+2020-W202045016-C13,pre,2019-10-27,sentinel-2b,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,51.209,58.293,rejected,"polygon 51.21% clear, below 90%; bounding box 58.29% clear, below 80%",29,0.0,37.397,11.394,0.296
+2020-W202045016-C13,pre,2019-10-29,sentinel-2a,55HGU; 56HKD,0.315,2.783,rejected,"polygon 0.32% clear, below 90%; bounding box 2.78% clear, below 80%",27,99.685,0.0,0.0,0.0
+2020-W202045016-C13,pre,2019-10-30,sentinel-2b,55HEU; 55HFU; 55HFV,4.832,8.877,rejected,"polygon 4.83% clear, below 90%; bounding box 8.88% clear, below 80%",26,95.148,0.012,0.008,0.0
+2020-W202045016-C13,pre,2019-11-01,sentinel-2a,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,100.0,99.944,accepted,closest qualifying date to the anchor,24,0.0,0.0,0.0,0.002
+2020-W202045016-C13,pre,2019-11-03,sentinel-2b,55HGU; 56HKD,0.236,2.138,rejected,"polygon 0.24% clear, below 90%; bounding box 2.14% clear, below 80%",22,99.761,0.0,0.003,0.0
+2020-W202045016-C13,pre,2019-11-04,sentinel-2a,55HEU; 55HFU; 55HFV,2.187,4.117,rejected,"polygon 2.19% clear, below 90%; bounding box 4.12% clear, below 80%",21,96.174,1.485,0.154,0.001
+2020-W202045016-C13,pre,2019-11-06,sentinel-2b,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,32.553,30.627,rejected,"polygon 32.55% clear, below 90%; bounding box 30.63% clear, below 80%",19,0.0,66.771,0.676,0.109
+2020-W202045016-C13,pre,2019-11-08,sentinel-2a,55HGU; 56HKD,0.019,0.096,rejected,"polygon 0.02% clear, below 90%; bounding box 0.10% clear, below 80%",17,99.69,0.291,0.0,0.018
+2020-W202045016-C13,pre,2019-11-09,sentinel-2b,55HEU; 55HFU; 55HFV,1.943,4.066,rejected,"polygon 1.94% clear, below 90%; bounding box 4.07% clear, below 80%",16,95.017,2.738,0.301,0.341
+2020-W202045016-C13,pre,2019-11-11,sentinel-2a,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,73.31,79.035,rejected,"polygon 73.31% clear, below 90%; bounding box 79.03% clear, below 80%",14,0.0,19.967,6.723,0.003
+2020-W202045016-C13,pre,2019-11-13,sentinel-2b,55HGU; 56HKD,0.186,2.152,rejected,"polygon 0.19% clear, below 90%; bounding box 2.15% clear, below 80%",12,99.775,0.03,0.008,0.004
+2020-W202045016-C13,pre,2019-11-14,sentinel-2a,55HEU; 55HFU; 55HFV,3.549,5.3,rejected,"polygon 3.55% clear, below 90%; bounding box 5.30% clear, below 80%",11,95.894,0.528,0.028,0.0
+2020-W202045016-C13,pre,2019-11-16,sentinel-2b,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,66.225,78.197,rejected,"polygon 66.23% clear, below 90%; bounding box 78.20% clear, below 80%",9,0.0,24.408,9.367,0.035
+2020-W202045016-C13,pre,2019-11-18,sentinel-2a,55HGU; 56HKD,0.284,1.598,rejected,"polygon 0.28% clear, below 90%; bounding box 1.60% clear, below 80%",7,99.715,0.0,0.001,0.0
+2020-W202045016-C13,pre,2019-11-19,sentinel-2b,55HEU; 55HFU; 55HFV,4.85,8.648,rejected,"polygon 4.85% clear, below 90%; bounding box 8.65% clear, below 80%",6,94.634,0.508,0.007,0.0
+2020-W202045016-C13,pre,2019-11-21,sentinel-2a,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,88.626,83.158,rejected,"polygon 88.63% clear, below 90%",4,0.0,10.473,0.901,0.002
+2020-W202045016-C13,pre,2019-11-23,sentinel-2b,55HGU; 56HKD,0.199,2.2,rejected,"polygon 0.20% clear, below 90%; bounding box 2.20% clear, below 80%",2,99.801,0.0,0.0,0.0
+2020-W202045016-C13,pre,2019-11-24,sentinel-2a,55HEU; 55HFU; 55HFV,3.699,7.305,rejected,"polygon 3.70% clear, below 90%; bounding box 7.30% clear, below 80%",1,95.612,0.669,0.02,0.0
+2020-W202045016-C13,post,2020-02-24,sentinel-2b,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,54.649,54.937,rejected,"polygon 54.65% clear, below 90%; bounding box 54.94% clear, below 80%",1,0.002,40.303,5.046,1.016
+2020-W202045016-C13,post,2020-02-26,sentinel-2a,55HGU; 56HKD,0.105,0.426,rejected,"polygon 0.11% clear, below 90%; bounding box 0.43% clear, below 80%",3,99.773,0.121,0.001,0.014
+2020-W202045016-C13,post,2020-02-27,sentinel-2b,55HEU; 55HFU; 55HFV,4.967,8.963,rejected,"polygon 4.97% clear, below 90%; bounding box 8.96% clear, below 80%",4,95.033,0.0,0.0,0.0
+2020-W202045016-C13,post,2020-02-29,sentinel-2a,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,1.07,0.677,rejected,"polygon 1.07% clear, below 90%; bounding box 0.68% clear, below 80%",6,0.003,98.921,0.006,0.0
+2020-W202045016-C13,post,2020-03-02,sentinel-2b,55HGU; 56HKD,0.002,0.008,rejected,"polygon 0.00% clear, below 90%; bounding box 0.01% clear, below 80%",8,99.768,0.23,0.0,0.002
+2020-W202045016-C13,post,2020-03-03,sentinel-2a,55HEU; 55HFU; 55HFV,1.942,3.146,rejected,"polygon 1.94% clear, below 90%; bounding box 3.15% clear, below 80%",9,94.803,3.248,0.007,0.0
+2020-W202045016-C13,post,2020-03-05,sentinel-2b,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,0.0,0.0,rejected,"polygon 0.00% clear, below 90%; bounding box 0.00% clear, below 80%",11,0.007,99.993,0.0,0.0
+2020-W202045016-C13,post,2020-03-07,sentinel-2a,55HGU; 56HKD,0.027,0.108,rejected,"polygon 0.03% clear, below 90%; bounding box 0.11% clear, below 80%",13,99.762,0.212,0.0,0.026
+2020-W202045016-C13,post,2020-03-08,sentinel-2b,55HEU; 55HFU; 55HFV,3.551,5.454,rejected,"polygon 3.55% clear, below 90%; bounding box 5.45% clear, below 80%",14,94.969,1.392,0.088,0.2
+2020-W202045016-C13,post,2020-03-10,sentinel-2a,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,62.311,64.757,rejected,"polygon 62.31% clear, below 90%; bounding box 64.76% clear, below 80%",16,0.014,33.503,4.172,0.347
+2020-W202045016-C13,post,2020-03-12,sentinel-2b,55HGU; 56HKD,0.226,2.305,rejected,"polygon 0.23% clear, below 90%; bounding box 2.31% clear, below 80%",18,99.774,0.0,0.0,0.0
+2020-W202045016-C13,post,2020-03-13,sentinel-2a,55HEU; 55HFU; 55HFV,5.136,9.071,rejected,"polygon 5.14% clear, below 90%; bounding box 9.07% clear, below 80%",19,94.864,0.0,0.0,0.0
+2020-W202045016-C13,post,2020-03-15,sentinel-2b,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,86.011,88.124,rejected,"polygon 86.01% clear, below 90%",21,0.026,8.859,5.103,0.012
+2020-W202045016-C13,post,2020-03-17,sentinel-2a,55HGU; 56HKD,0.17,2.184,rejected,"polygon 0.17% clear, below 90%; bounding box 2.18% clear, below 80%",23,99.772,0.056,0.003,0.013
+2020-W202045016-C13,post,2020-03-18,sentinel-2b,55HEU; 55HFU; 55HFV,4.309,7.654,rejected,"polygon 4.31% clear, below 90%; bounding box 7.65% clear, below 80%",24,94.74,0.916,0.034,0.0
+2020-W202045016-C13,post,2020-03-20,sentinel-2a,55HEU; 55HFU; 55HFV; 55HGU; 55HGV; 56HKD; 56HKE,92.687,95.711,accepted,closest qualifying date to the anchor,26,0.047,4.776,2.49,0.017
+2020-W202045016-C13,post,2020-03-22,sentinel-2b,55HGU; 56HKD,0.198,0.976,rejected,"polygon 0.20% clear, below 90%; bounding box 0.98% clear, below 80%",28,99.778,0.022,0.001,0.001
+2020-W202045016-C13,post,2020-03-23,sentinel-2a,55HEU; 55HFU; 55HFV,3.116,5.807,rejected,"polygon 3.12% clear, below 90%; bounding box 5.81% clear, below 80%",29,94.937,1.682,0.266,0.0

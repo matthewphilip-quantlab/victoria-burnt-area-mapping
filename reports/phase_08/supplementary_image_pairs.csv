@@ -1,0 +1,2 @@
+fire_id,name,area_ha,start_date,end_date,pre_date,post_date,pre_tier,post_tier,tier,pre_clear_pct_polygon,pre_clear_pct_bbox,post_clear_pct_polygon,post_clear_pct_bbox,width_px,height_px
+2020-W202045016-C13,SNOWY 16 - SNOWY COMPLEX -,665370.2,2019-11-25,2020-02-23,2019-11-01,2020-03-20,1,1,1,100.0,99.94,92.71,95.73,7888,4175
