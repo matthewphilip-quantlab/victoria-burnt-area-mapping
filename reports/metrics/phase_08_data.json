@@ -145,7 +145,7 @@
     "scores": "not reported: the model was trained on these fires"
   },
   "test_data": {
-    "generated_utc": "2026-12-25T03:20:07+00:00",
+    "generated_utc": "2026-12-25T03:22:42+00:00",
     "area_crs": "EPSG:3577",
     "test_lock": false,
     "scores_locked": true,
@@ -179,9 +179,9 @@
     }
   },
   "pytest": {
-    "total": 227,
-    "passed": 226,
-    "failed": 1,
+    "total": 228,
+    "passed": 228,
+    "failed": 0,
     "skipped": 0
   }
 }

@@ -151,11 +151,12 @@ The other 17 fires (1,621.4 ha) are listed only, see [test_fires.csv](phase_08/t
 | Test label grids at each C12 freeze | 0 | `reports/phase_08/frozen_rules_c12*.json` |
 | Pixels checked by a second route | 75,071, label differences 0 | `reports/phase_08/pixel_check_test.csv` |
 | Edge distance class differences | 7, on the class limit | same |
-| Tests | see key | `reports/metrics/phase_08_data.json` → `pytest` |
+| Tests passed | 228 of 228 | `reports/metrics/phase_08_data.json` → `pytest` |
 
 ## Deviations from PRD
 
 - None in the rules. The process deviation (lock opened before the commit) is described under "Order of events".
+- The first build wrote the test datasets into `data/processed`, next to the training fires. A Phase 4 test caught it. They were built again in their own folder, with the same labels, and the test was not loosened. No training step ran in between.
 - Edge distance classes come from a drawn buffer, so pixels within 0.64 m of a limit can fall in the neighbouring class. This touches the error analysis only.
 
 ## Open issues
