@@ -10,6 +10,7 @@ import socket
 from collections import namedtuple
 from dataclasses import replace
 from datetime import date, datetime, timezone
+from types import SimpleNamespace
 
 import geopandas as gpd
 import numpy as np
@@ -445,3 +446,24 @@ def test_run_script_imports():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert callable(module.finalise)
+
+
+def test_an_interrupted_download_goes_on_with_the_missing_bands(tmp_path, monkeypatch):
+    geobox, asked = imagery.GeoBox((2, 3), imagery.rasterio.Affine(20, 0, 0, 0, -20, 0), CFG.area_crs), []
+
+    def load(items, bands, *_):
+        (name,) = bands
+        asked.append(name)
+        if asked == ["a", "b"]:
+            raise OSError("connection lost")
+        return {name: SimpleNamespace(values=np.full((2, 3), len(name), "int16"))}
+
+    monkeypatch.setattr(imagery, "_load", load)
+    band = lambda name, items=(): imagery._load_band(name, "average", list(items), geobox, tmp_path / "partial", AOI, CFG)  # noqa: E731
+    first = band("a")
+    with pytest.raises(OSError):
+        band("b")
+    assert (band("a") == first).all() and band("b").dtype == "int16"
+    assert asked == ["a", "b", "b"]
+    band("a", [SimpleNamespace(id="another scene")])  # other tiles, so the saved band is not reused
+    assert asked == ["a", "b", "b", "a"]

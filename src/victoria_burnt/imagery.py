@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import shutil
 import time
 import urllib.parse
 from collections import defaultdict
@@ -168,7 +169,10 @@ def configure_access(cfg: Config) -> None:
         aws={"aws_unsigned": True, "region_name": cfg.imagery.aws_region},
         GDAL_HTTP_MAX_RETRY="5",
         GDAL_HTTP_RETRY_DELAY="1",
-        GDAL_HTTP_TIMEOUT="60",
+        # Large tiles on a slow line need more than a minute per read. A read that has stalled is given up after 30 seconds.
+        GDAL_HTTP_TIMEOUT="600",
+        GDAL_HTTP_LOW_SPEED_TIME="30",
+        GDAL_HTTP_LOW_SPEED_LIMIT="1000",
     )
 
 
@@ -459,6 +463,20 @@ def _write(path: Path, bands: list[np.ndarray], names: list[str], nodata: int, g
     part.rename(path)
 
 
+def _load_band(name: str, resampling: str, items: list[pystac.Item], geobox: GeoBox, folder: Path, aoi: BaseGeometry, cfg: Config) -> np.ndarray:
+    """One band of a mosaic. It is kept on disk until the image is complete, so an interrupted download goes on from there."""
+    key = hashlib.sha256(json.dumps([name, resampling, [i.id for i in items], list(geobox.transform), list(geobox.shape)]).encode()).hexdigest()
+    path = folder / f"{key[:16]}.npy"
+    if not path.exists():
+        values = _load(items, {name: resampling}, geobox, aoi, cfg)[name].values
+        folder.mkdir(exist_ok=True)
+        part = path.with_suffix(".part")
+        with part.open("wb") as file:
+            np.save(file, values)
+        part.rename(path)
+    return np.load(path)
+
+
 def download_image(fire: tuple, role: str, day: str, aoi: BaseGeometry, cfg: Config) -> ImagePaths:
     """Save one mosaic. Files are renamed into place when complete, so finished images are skipped."""
     paths, spec = image_paths(fire.fire_id, role, day, cfg), cfg.imagery
@@ -467,13 +485,15 @@ def download_image(fire: tuple, role: str, day: str, aoi: BaseGeometry, cfg: Con
     geobox = fire_geobox(fire.geometry, cfg)
     saved = json.loads((paths.mask.parent / "items.json").read_text())[f"{role}_{day}"]
     items = [pystac.Item.from_dict(i) for i in saved]
-    data = _load(items, {**spec.bands, spec.mask_band: "nearest"}, geobox, aoi, cfg)
+    partial = paths.mask.parent / f"partial_{role}_{day}"
+    data = {b: _load_band(b, r, items, geobox, partial, aoi, cfg) for b, r in {**spec.bands, spec.mask_band: "nearest"}.items()}
     found = {str(data[b].dtype) for b in spec.bands}, str(data[spec.mask_band].dtype)
     if found != ({spec.band_types["reflectance"]["data_type"]}, spec.band_types["mask"]["data_type"]):
         raise ImageryError(f"{fire.fire_id}: unexpected data types {found}")
     tags = {"fire_id": fire.fire_id, "role": role, "date": day, "stac_items": " ".join(i.id for i in items), "licence": spec.licence}
-    _write(paths.reflectance, [data[b].values for b in spec.bands], list(spec.bands), spec.reflectance_nodata, geobox, tags)
-    _write(paths.mask, [data[spec.mask_band].values], [spec.mask_band], spec.mask_classes["nodata"], geobox, tags)
+    _write(paths.reflectance, [data[b] for b in spec.bands], list(spec.bands), spec.reflectance_nodata, geobox, tags)
+    _write(paths.mask, [data[spec.mask_band]], [spec.mask_band], spec.mask_classes["nodata"], geobox, tags)
+    shutil.rmtree(partial)
     return paths
 
 
