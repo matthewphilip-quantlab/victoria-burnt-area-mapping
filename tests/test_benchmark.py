@@ -116,6 +116,14 @@ def test_burncube_window_is_mosaicked_from_its_tiles(cfg, tmp_path, monkeypatch)
     assert values.tolist() == [[2, 2, 2], [1, 1, 1], [1, 1, 1]]
 
 
+def test_burncube_layers_match_the_prd(cfg):
+    # Written out on purpose: PRD C11 fixes both layers before the test set is opened.
+    assert (cfg.burncube.burnt_layer, cfg.burncube.second_layer) == ("wofsmoderate", "wofssevere")
+    assert (cfg.burncube.count_layer, cfg.burncube.min_observations, cfg.burncube.burnt_above) == ("count", 1, 0)
+    with pytest.raises(ConfigError):
+        replace(cfg.burncube, second_layer=cfg.burncube.burnt_layer)
+
+
 def test_burncube_rule(cfg):
     burnt, count = np.array([[0.0, 1.0, 1.0, 0.0]]), np.array([[5, 5, 0, 0]])
     expected = [[benchmark.UNBURNT, benchmark.BURNT, benchmark.NO_DATA, benchmark.NO_DATA]]

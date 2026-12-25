@@ -135,7 +135,7 @@ def read_burncube(bounds: tuple[float, float, float, float], layer: str, aoi: Ba
 
 
 def burncube_classes(burnt_layer: np.ndarray, count: np.ndarray, cfg: Config) -> np.ndarray:
-    """BURNT, UNBURNT or NO_DATA per pixel, by the rule in the config."""
+    """BURNT, UNBURNT or NO_DATA per pixel. PRD C11 applies the same rule to burnt_layer and to second_layer."""
     classes = np.where(burnt_layer > cfg.burncube.burnt_above, BURNT, UNBURNT).astype(np.uint8)
     classes[count < cfg.burncube.min_observations] = NO_DATA
     return classes

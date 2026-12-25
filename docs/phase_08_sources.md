@@ -5,7 +5,7 @@ Checked on 2026-12-25, before the test set is opened. Both sources can be read. 
 | Source | Result | Open point |
 | --- | --- | --- |
 | Public Land Management (PLM25) | Works | Shows land status in December 2026, not in 2019–20 |
-| DEA BurnCube, Sentinel-2, 2020 financial year | Works | The proposed rule marks much more land as burnt than the label of the test fire ([Test](#test-on-2020-w202034041)) |
+| DEA BurnCube, Sentinel-2, 2020 financial year | Works | The benchmark layer marks much more land as burnt than the label of the test fire ([Test](#test-on-2020-w202034041)) |
 
 **Test set.** No PLM25 or BurnCube value inside the Test AOI was requested. The code refuses any area that touches it. The two BurnCube tiles used here lie outside it, and no PLM25 polygon that was downloaded reaches it.
 
@@ -41,7 +41,7 @@ The polygons do not overlap inside this label.
 
 ### What to know before Phase 8
 
-- **Only the current version is published.** Land that changed status after 2019–20 is counted by its status today.
+- **Limitation: PLM25 shows land status in 2026, not in 2019–20.** Only the current version is published, so land that changed status since then is counted by its status today. The Phase 8 report must state this with every public and private result.
 - **Plantations on public land count as public,** although they are managed commercially.
 - **The layer also covers the sea** up to 3 nautical miles. This does not matter for burnt land.
 - **The server filter expects latitude first.** With longitude first it returns zero polygons and no error. The code handles this, and an empty answer raises an error.
@@ -82,19 +82,21 @@ The names `severe` and `moderate` are not fire severity classes. GA states that 
 
 GA's report says water is masked above 30% of observations. The code uses 20% or more.
 
-### Proposed rule
+### Rules
 
-> A pixel is **burnt** when `wofsmoderate` is above 0. It has **no data** when `count` is 0. Every other pixel is unburnt.
+- **Benchmark:** a pixel is burnt when `wofsmoderate` is above 0.
+- **Always reported next to it:** a pixel is burnt when `wofssevere` is above 0.
+- In both, a pixel has no data when `count` is 0, and every other pixel is unburnt.
 
 For the comparison, each 20 m pixel takes the BurnCube pixel under its centre.
 
-The rule was committed in `810d2ef`, before any pixel value was read. Reasons, all from the documentation:
+The benchmark rule was committed in `810d2ef`, before any pixel value was read. Reasons, all from the documentation:
 
 1. **It is the full extent.** The report says region growing is applied "so that more moderate burns are also recorded". The labels also cover the whole burnt area, not only its core.
 2. **GA examined it.** The report names Severe and Moderate, with water removed, as the only two layers it examines. That rules out `cleaned`.
 3. **Water is removed,** as in our own valid pixels (C7).
 
-**The documentation also supports `wofssevere`.** GA's animation notebook uses it to find burnt pixels, and GA's validation notebook uses it as its example. The passages read do not say which of the two layers GA's published scores are based on.
+**The documentation also supports `wofssevere`,** so it is reported too. It was added after the test below, on a training fire, and before the test set was opened. GA's animation notebook uses it to find burnt pixels, and GA's validation notebook uses it as its example. The passages read do not say which of the two layers GA's published scores are based on.
 
 ### Test on `2020-W202034041`
 
@@ -102,8 +104,8 @@ A 2019–20 training fire that started on 31 December 2019. Its window is 4.57 k
 
 | Layer above 0 | Burnt in the window (ha) | Burnt share of the label's burnt pixels | Burnt share of the label's unburnt pixels |
 | --- | --- | --- | --- |
-| **`wofsmoderate` (proposed)** | 184,793.4 | 98.2% | 45.6% |
-| `wofssevere` | 119,569.1 | 88.5% | 14.3% |
+| **`wofsmoderate` (benchmark)** | 184,793.4 | 98.2% | 45.6% |
+| **`wofssevere` (reported next to it)** | 119,569.1 | 88.5% | 14.3% |
 | `wofscleaned` | 182,935.8 | 98.2% | 44.4% |
 | `moderate` | 184,829.8 | 98.2% | 45.6% |
 | `severe` | 119,580.2 | 88.5% | 14.3% |
@@ -112,10 +114,10 @@ A 2019–20 training fire that started on 31 December 2019. Its window is 4.57 k
 The two shares use the valid pixels of our label. `severity` and `duration` are above 0 on the same share of pixels as `severe`, so they give no further option.
 
 - **The layers are read in the right place:** nearly all of the label is found.
-- **The proposed rule overmaps this fire.** Almost half of the land our label calls unburnt is burnt in BurnCube.
+- **The benchmark layer overmaps this fire.** Almost half of the land our label calls unburnt is burnt in BurnCube.
 - **41.9% of the pixels it calls burnt have a start date before the fire began.** *Guess:* drought in spring 2019 looks like a burn against a four-year reference. This was not tested.
 
-The rule was not changed after seeing this, because that would be choosing by score.
+The benchmark layer was not changed after seeing this, because that would be choosing by score.
 
 ### Documented limitations
 
@@ -127,13 +129,14 @@ From the catalogue record and Section 7.6 of the [GA report](https://d28rz98at9f
 
 For our comparison:
 
-- **The period differs.** BurnCube covers a whole year, our model one image pair. Planned burns and other fires of that year also count as burnt in BurnCube.
+- **The period differs.** BurnCube covers a whole year, our model one image pair. It can include burns outside the dates of our image pair, such as planned burns and other fires of that year. The Phase 8 report must state this.
 - **The pixels differ:** 30 m against 20 m.
 
-## 3. For Philip to decide, before the test set is opened
+## 3. Decision
 
-1. **The BurnCube rule.** Recommendation: keep `wofsmoderate` as the benchmark and report `wofssevere` next to it as a second reading. Both would be fixed now, so the test result cannot influence the choice. With only one of them, the comparison could look too kind or too harsh to DEA.
-2. **Wording in the PRD.** The Benchmark row under Scope and constraints still says "Official DEA burnt area product". BurnCube is interim. That row was not edited.
+**Decided (Philip, 2026-12-25): Phase 8 reports both BurnCube layers.** The rules are in PRD C11 and in `configs/config.yaml` → `burncube`. `wofsmoderate` is the benchmark, and `wofssevere` is always reported next to it. Neither is dropped or swapped after the test set is opened.
+
+The Benchmark row in the PRD now says that BurnCube is interim.
 
 ## 4. Disclosure
 

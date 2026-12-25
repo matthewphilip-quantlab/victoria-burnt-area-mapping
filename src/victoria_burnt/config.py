@@ -238,12 +238,15 @@ class BurnCubeSource:
     count_layer: str
     min_observations: int
     burnt_layer: str
+    second_layer: str
     burnt_above: int
 
     def __post_init__(self) -> None:
-        unknown = {self.count_layer, self.burnt_layer} - set(self.layers)
+        unknown = {self.count_layer, self.burnt_layer, self.second_layer} - set(self.layers)
         if unknown:
             raise ConfigError(f"burncube: {sorted(unknown)} not in burncube.layers")
+        if self.burnt_layer == self.second_layer:
+            raise ConfigError("burncube: burnt_layer and second_layer must differ (PRD C11 reports both)")
 
 
 @dataclass(frozen=True)

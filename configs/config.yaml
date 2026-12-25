@@ -283,12 +283,13 @@ burncube:
   tile_origin_m: [-2688000, -5472000]  # lower left corner of tile x00y00 in EPSG:3577
   layers: [severe, moderate, cleaned, corroborate, severity, duration, startdate, count,
            wofssevere, wofsmoderate, wofscleaned, wofscorroborate, wofsseverity, wofsduration, wofsstartdate]
-  # Proposed rule. Fixed from the documentation on 2026-12-25, before any pixel value was read: burnt when
-  # burnt_layer is above burnt_above. The files use 0 for both unburnt and never observed, so pixels with fewer than
+  # Rules of PRD C11, decided on 2026-12-25 before the test set was opened. Not changed afterwards. A pixel is burnt
+  # when the layer is above burnt_above. burnt_layer is the benchmark; second_layer is always reported next to it. The files use 0 for both unburnt and never observed, so pixels with fewer than
   # min_observations in count_layer have no data.
   count_layer: count
   min_observations: 1
   burnt_layer: wofsmoderate  # full burn extent (severe core plus region growing), water removed
+  second_layer: wofssevere   # severe core only, water removed
   burnt_above: 0
 
 # Source check before Phase 8. Training fires only.

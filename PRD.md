@@ -55,7 +55,7 @@ The whole project stays in Victoria. Its single test set is East Gippsland durin
 | Labels | Fire History Records of Fires across Victoria (DataVic) |
 | Imagery | Sentinel-2 from DEA via STAC/API: one pre-fire and one post-fire image per fire, each within 30 days of the fire |
 | Working resolution | 20 m, matching the Sentinel-2 SWIR band used by NBR |
-| Benchmark | Official DEA burnt area product over the same area |
+| Benchmark | Geoscience Australia burnt area product (BurnCube, interim) over the same area |
 | Optional | Severity model, only on Victorian fires that have severity labels |
 
 Fires whose polygons overlap the East Gippsland test area are excluded from training. This prevents spatial leakage.
@@ -276,6 +276,8 @@ Four clarifications were added on 21 Dec 2026 to remove ambiguity before Phase 2
 - The official Phase 8 result is the frozen Phase 6 model at probability above 0.60, without clean-up.
 - A 5x5 majority filter, as implemented in Phase 6, is applied to the same predictions and reported next to it as a secondary result. It never replaces the official result, whichever scores higher.
 - The model, its threshold, the filter and the baseline are not changed after the test set is opened.
+- External benchmark: BurnCube Sentinel-2, 2020 financial year (Geoscience Australia, interim). The benchmark layer is `wofsmoderate` above 0. `wofssevere` above 0 is always reported next to it. A pixel with `count` 0 has no data. Both rules were fixed before the test set was opened, and neither is dropped or swapped afterwards.
+- BurnCube covers 1 July 2019 to 30 June 2020, so it can include burns outside the dates of our image pair. The report states this.
 
 ## Decision log
 
@@ -305,6 +307,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C10 Per-pixel model protocol | 39 bands; 5,000 burnt and 5,000 unburnt pixels per fire; candidates fixed in the config; candidate and threshold chosen inside the other four folds; scored on every valid held-out pixel; final model refitted on all 45 fires and frozen (2026-12-24) | Phase 6 |
 | C11 Phase 8 outputs | Official result: the frozen Phase 6 model at probability above 0.60, without clean-up. The 5x5 majority filter is a secondary result and never replaces it. Nothing changes after the test set is opened (2026-12-25) | Phase 8 |
 | Phase 8 benchmark | DEA BurnCube, Sentinel-2, 2020 financial year (interim) replaces DEA Bushfire Burnt Area NRT, which covers July 2021 to August 2023 and not the 2019–20 test (2026-12-25) | Phase 8 |
+| C11 BurnCube layers | Benchmark: `wofsmoderate` above 0. `wofssevere` above 0 is always reported next to it. A pixel with `count` 0 has no data. Neither rule is dropped or swapped after the test set is opened (2026-12-25) | Phase 8 |
 
 **Still open**
 

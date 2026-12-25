@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-25T01:03:08+00:00",
+  "checked_utc": "2026-12-25T01:08:49+00:00",
   "area_crs": "EPSG:3577",
   "plm25": {
     "fire_id": "2024-W202415104",
@@ -150,6 +150,7 @@
     },
     "rule": {
       "layer": "wofsmoderate",
+      "second_layer": "wofssevere",
       "burnt_above": 0,
       "min_observations": 1
     },

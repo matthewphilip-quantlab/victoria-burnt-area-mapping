@@ -95,7 +95,7 @@ def check_burncube(fires, aoi, cfg: Config) -> dict:
         "severe_outside_moderate_pixels": int(((layers["severe"] > 0) & ~(layers["moderate"] > 0)).sum()),
         "removed_as_water_pixels": int(((layers["moderate"] > 0) & ~(layers["wofsmoderate"] > 0)).sum()),
         "values": values,
-        "rule": {"layer": spec.burnt_layer, "burnt_above": spec.burnt_above, "min_observations": spec.min_observations},
+        "rule": {"layer": spec.burnt_layer, "second_layer": spec.second_layer, "burnt_above": spec.burnt_above, "min_observations": spec.min_observations},
         "candidate_layers": rules,
         "chosen_rule_started_before_fire_pct": round(100 * before_fire, 1),
         "chosen_rule_start_month_share_pct": {k: round(100 * v / months.sum(), 2) for k, v in months.items()},
