@@ -70,7 +70,7 @@ All data sources are free. Victorian labels are licensed CC BY 4.0 and must be a
 | [Fire history overlay of most recent fires](https://discover.data.vic.gov.au/dataset/fire-history-overlay-of-most-recent-fires) | The last fire per location, a lighter version | Quick checks and EDA |
 | [Vicmap Admin – Local Government Area (LGA) Polygon Aligned to Property](https://discover.data.vic.gov.au/dataset/vicmap-admin-local-government-area-lga-polygon-aligned-to-property) | Victorian local government area boundaries, CC BY 4.0 | East Gippsland Shire boundary for the C1 test area; LGA name per fire |
 | [DEA data and products](https://ga.gov.au/scientific-topics/dea/dea-data-and-products) | Landsat and Sentinel-2 imagery calibrated for Australian conditions | Pre- and post-fire imagery |
-| [DEA Bushfire Burnt Area NRT](https://www.dea.ga.gov.au/products/dea-bushfire-burnt-area-near-real-time-services) | Official burnt area product | Model benchmark in Phase 8 |
+| [DEA BurnCube, Sentinel-2, 2020 financial year](https://ecat.ga.gov.au/geonetwork/srv/api/records/0303294e-02d1-43bf-a43c-36519c2e4b49) (`ga_s2_ard_bc_fyear_3`, Geoscience Australia, CC BY 4.0) | Burnt area from 1 July 2019 to 30 June 2020 at 30 m. **Interim:** a proof of concept of September 2023, not an endorsed or quality-assured product | Model benchmark in Phase 8 |
 | [Sen2Fire](https://zenodo.org/records/10881058) (optional) | 2,466 Sentinel-2 13-band patches, active fire in NSW 2019–20, 6.3 GB | Warm-up only, not a project label |
 | [DEA Hotspots](https://knowledge.dea.ga.gov.au/data/product/dea-hotspots/) (Geoscience Australia, CC BY 4.0) | Satellite active-fire detections since 2002 | Estimating fire end dates for the post-fire image window (C2) |
 | [Public Land Management (PLM25)](https://discover.data.vic.gov.au/dataset/public-land-management-plm25) (DEECA, CC BY 4.0) | Public land in Victoria at 1:25,000 | Public vs private land in the Phase 8 error analysis. Land outside PLM25 counts as private |
@@ -304,6 +304,7 @@ Eleven decisions were settled on 21 Dec 2026, including clarifications C1–C4; 
 | C9 Untuned reference in Phase 8 | dNBR above 0.10 is reported next to the frozen baseline of 0.07, which stays official (2026-12-24) | Phase 8 |
 | C10 Per-pixel model protocol | 39 bands; 5,000 burnt and 5,000 unburnt pixels per fire; candidates fixed in the config; candidate and threshold chosen inside the other four folds; scored on every valid held-out pixel; final model refitted on all 45 fires and frozen (2026-12-24) | Phase 6 |
 | C11 Phase 8 outputs | Official result: the frozen Phase 6 model at probability above 0.60, without clean-up. The 5x5 majority filter is a secondary result and never replaces it. Nothing changes after the test set is opened (2026-12-25) | Phase 8 |
+| Phase 8 benchmark | DEA BurnCube, Sentinel-2, 2020 financial year (interim) replaces DEA Bushfire Burnt Area NRT, which covers July 2021 to August 2023 and not the 2019–20 test (2026-12-25) | Phase 8 |
 
 **Still open**
 

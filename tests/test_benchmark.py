@@ -61,6 +61,30 @@ def test_plm25_polygons_that_also_reach_the_test_aoi_stop_the_download(cfg, monk
     assert len(sent) == 1 and "resultType=hits" in sent[0]
 
 
+def test_plm25_answer_is_cut_to_the_box_and_checked_against_the_test_aoi(cfg, monkeypatch):
+    def wkt(*bounds):
+        return gpd.GeoSeries([shapely.box(*bounds)], crs=cfg.area_crs).to_crs(cfg.sources.srs).iloc[0].wkt
+
+    near, beside = wkt(1_000_100, -4_099_900, 1_000_200, -4_099_800), wkt(1_002_000, -4_099_900, 1_002_100, -4_099_800)
+    in_aoi = wkt(1_450_000, -4_150_000, 1_450_100, -4_149_900)
+
+    def server(shapes):
+        def answer(url, _cfg):
+            if "resultType=hits" in url:
+                return b'<x numberMatched="%d"/>' % (0 if "AND" in url else len(shapes))
+            return ("FID,mmtgen,geom\n" + "".join(f'{i},a,"{s}"\n' for i, s in enumerate(shapes))).encode()
+
+        return answer
+
+    monkeypatch.setattr(benchmark, "_get", server([near, beside]))
+    land, request = benchmark.read_public_land(AREA, AOI, cfg)
+    assert list(land["FID"]) == ["0"]
+    assert (request["n_polygons_received"], request["n_polygons_in_box"]) == (2, 1)
+    monkeypatch.setattr(benchmark, "_get", server([near, in_aoi]))
+    with pytest.raises(TestSetLockedError):
+        benchmark.read_public_land(AREA, AOI, cfg)
+
+
 def test_public_share_counts_overlaps_once(cfg):
     area = shapely.box(0, 0, 100, 100)
     land = gpd.GeoDataFrame(geometry=[shapely.box(0, 0, 50, 100), shapely.box(25, 0, 50, 100)], crs=cfg.area_crs)

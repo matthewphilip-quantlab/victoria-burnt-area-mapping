@@ -1,0 +1,204 @@
+{
+  "checked_utc": "2026-12-25T01:03:08+00:00",
+  "area_crs": "EPSG:3577",
+  "plm25": {
+    "fire_id": "2024-W202415104",
+    "layer": "open-data-platform:plm25",
+    "n_polygons_received": 616,
+    "n_polygons_in_box": 526,
+    "sha256": "575145a573cd4ff33ae2662fed688128f215007cb1f3a367be8689b68bf0e879",
+    "version_dates": [
+      "2026-12-17"
+    ],
+    "label_area_ha": 21311.6,
+    "public_ha": 13987.1,
+    "public_share_pct": 65.6,
+    "overlap_ha": 0.0,
+    "area_by_management_ha": {
+      "NATIONAL PARKS ACT AND NATURE CONSERVATION RESERVES": 6244.4,
+      "STATE FOREST": 6227.7,
+      "PLANTATION": 1419.7,
+      "OTHER PUBLIC LAND": 93.6,
+      " ": 1.7
+    }
+  },
+  "burncube": {
+    "fire_id": "2020-W202034041",
+    "fire_start": "2019-12-31",
+    "product": "ga_s2_ard_bc_fyear_3",
+    "period": "2019-07-01--P1Y",
+    "tiles": [
+      "x41y13",
+      "x41y14"
+    ],
+    "window_pixels_30m": [
+      2038,
+      1488
+    ],
+    "window_km_from_test_aoi": 4.57,
+    "no_data_pixels": 11,
+    "observations_median": 34.0,
+    "observations_min": 0,
+    "severe_outside_moderate_pixels": 0,
+    "removed_as_water_pixels": 404,
+    "values": {
+      "severe": {
+        "dtype": "int16",
+        "min": 0.0,
+        "max": 1.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 43.81
+      },
+      "moderate": {
+        "dtype": "int16",
+        "min": 0.0,
+        "max": 1.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 67.72
+      },
+      "cleaned": {
+        "dtype": "int16",
+        "min": 0.0,
+        "max": 12.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 67.04
+      },
+      "corroborate": {
+        "dtype": "int16",
+        "min": 0.0,
+        "max": 1.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 81.78
+      },
+      "severity": {
+        "dtype": "float32",
+        "min": 0.0,
+        "max": 84.02809143066406,
+        "nan_pct": 0.0,
+        "above_zero_pct": 43.81
+      },
+      "duration": {
+        "dtype": "int16",
+        "min": 0.0,
+        "max": 359.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 43.81
+      },
+      "startdate": {
+        "dtype": "float64",
+        "min": "2019-07-02",
+        "max": "2020-06-21",
+        "nan_pct": 32.28,
+        "above_zero_pct": 67.72
+      },
+      "count": {
+        "dtype": "int16",
+        "min": 0.0,
+        "max": 47.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 100.0
+      },
+      "wofssevere": {
+        "dtype": "float64",
+        "min": 0.0,
+        "max": 1.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 43.81
+      },
+      "wofsmoderate": {
+        "dtype": "float64",
+        "min": 0.0,
+        "max": 1.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 67.71
+      },
+      "wofscleaned": {
+        "dtype": "float64",
+        "min": 0.0,
+        "max": 12.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 67.03
+      },
+      "wofscorroborate": {
+        "dtype": "float64",
+        "min": 0.0,
+        "max": 1.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 81.65
+      },
+      "wofsseverity": {
+        "dtype": "float64",
+        "min": 0.0,
+        "max": 84.02809143066406,
+        "nan_pct": 0.0,
+        "above_zero_pct": 43.81
+      },
+      "wofsduration": {
+        "dtype": "float64",
+        "min": 0.0,
+        "max": 359.0,
+        "nan_pct": 0.0,
+        "above_zero_pct": 43.81
+      },
+      "wofsstartdate": {
+        "dtype": "float64",
+        "min": "2019-07-02",
+        "max": "2020-06-21",
+        "nan_pct": 32.28,
+        "above_zero_pct": 67.71
+      }
+    },
+    "rule": {
+      "layer": "wofsmoderate",
+      "burnt_above": 0,
+      "min_observations": 1
+    },
+    "candidate_layers": {
+      "severe": {
+        "burnt_ha_in_window": 119580.2,
+        "burnt_pct_of_label_burnt_pixels": 88.5,
+        "burnt_pct_of_label_unburnt_pixels": 14.3
+      },
+      "moderate": {
+        "burnt_ha_in_window": 184829.8,
+        "burnt_pct_of_label_burnt_pixels": 98.2,
+        "burnt_pct_of_label_unburnt_pixels": 45.6
+      },
+      "cleaned": {
+        "burnt_ha_in_window": 182972.2,
+        "burnt_pct_of_label_burnt_pixels": 98.2,
+        "burnt_pct_of_label_unburnt_pixels": 44.4
+      },
+      "wofssevere": {
+        "burnt_ha_in_window": 119569.1,
+        "burnt_pct_of_label_burnt_pixels": 88.5,
+        "burnt_pct_of_label_unburnt_pixels": 14.3
+      },
+      "wofsmoderate": {
+        "burnt_ha_in_window": 184793.4,
+        "burnt_pct_of_label_burnt_pixels": 98.2,
+        "burnt_pct_of_label_unburnt_pixels": 45.6
+      },
+      "wofscleaned": {
+        "burnt_ha_in_window": 182935.8,
+        "burnt_pct_of_label_burnt_pixels": 98.2,
+        "burnt_pct_of_label_unburnt_pixels": 44.4
+      }
+    },
+    "chosen_rule_started_before_fire_pct": 41.9,
+    "chosen_rule_start_month_share_pct": {
+      "2019-07": 1.04,
+      "2019-08": 3.09,
+      "2019-09": 12.82,
+      "2019-10": 7.93,
+      "2019-11": 4.04,
+      "2019-12": 12.97,
+      "2020-01": 38.85,
+      "2020-02": 14.11,
+      "2020-03": 4.3,
+      "2020-04": 0.6,
+      "2020-05": 0.14,
+      "2020-06": 0.11
+    }
+  }
+}

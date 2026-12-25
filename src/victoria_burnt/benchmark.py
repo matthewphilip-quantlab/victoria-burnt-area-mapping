@@ -23,7 +23,7 @@ from rasterio.windows import from_bounds
 from shapely.geometry.base import BaseGeometry
 
 from victoria_burnt.areas import assert_outside_test_aoi
-from victoria_burnt.config import Config
+from victoria_burnt.config import Config, TestSetLockedError
 from victoria_burnt.download import DownloadError, _get, feature_url
 
 NO_DATA, UNBURNT, BURNT = 255, 0, 1
@@ -68,9 +68,13 @@ def read_public_land(area: BaseGeometry, aoi: BaseGeometry, cfg: Config) -> tupl
         raise DownloadError(f"PLM25 request: expected {expected} polygons, got {len(rows)}")
     shapes = shapely.make_valid(shapely.from_wkt([row.pop(geometry) for row in rows]))
     land = gpd.GeoDataFrame(rows, geometry=shapes, crs=cfg.sources.srs).to_crs(cfg.area_crs)
-    if land.intersects(aoi).any() or not land.intersects(box).all():
-        raise DownloadError("PLM25 request: the answer does not match the requested area")
-    return land, {"n_polygons": expected, "sha256": hashlib.sha256(body).hexdigest()}
+    if land.intersects(aoi).any():
+        raise TestSetLockedError("PLM25 request: the answer reaches the Test AOI")
+    # The server filters with a latitude/longitude box, which is a little larger than the box in EPSG:3577.
+    land = land[land.intersects(box)].reset_index(drop=True)
+    if land.empty:
+        raise DownloadError("PLM25 request: no polygon lies in the requested area")
+    return land, {"n_polygons_received": expected, "n_polygons_in_box": len(land), "sha256": hashlib.sha256(body).hexdigest()}
 
 
 def public_share_pct(area: BaseGeometry, land: gpd.GeoDataFrame, cfg: Config) -> float:

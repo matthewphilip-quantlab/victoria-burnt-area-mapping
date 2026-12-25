@@ -80,6 +80,7 @@ def check_burncube(fires, aoi, cfg: Config) -> dict:
     chosen = benchmark.burncube_classes(layers[spec.burnt_layer], count, cfg) == BURNT
     started = pd.to_datetime(layers["wofsstartdate"][chosen & np.isfinite(layers["wofsstartdate"])].astype("int64"))
     months = started.strftime("%Y-%m").value_counts().sort_index()
+    before_fire = float((started < pd.Timestamp(fires.loc[fire_id].start_date)).mean())
     return {
         "fire_id": fire_id,
         "fire_start": str(fires.loc[fire_id].start_date),
@@ -88,7 +89,7 @@ def check_burncube(fires, aoi, cfg: Config) -> dict:
         "tiles": benchmark.burncube_tiles(tuple(box.boundingbox), cfg),
         "window_pixels_30m": list(box.shape),
         "window_km_from_test_aoi": round(imagery.shapely.box(*box.boundingbox).distance(aoi) / 1000, 2),
-        "no_data_pct": round(100 * float((~observed).mean()), 3),
+        "no_data_pixels": int((~observed).sum()),
         "observations_median": float(np.median(count)),
         "observations_min": int(count.min()),
         "severe_outside_moderate_pixels": int(((layers["severe"] > 0) & ~(layers["moderate"] > 0)).sum()),
@@ -96,6 +97,7 @@ def check_burncube(fires, aoi, cfg: Config) -> dict:
         "values": values,
         "rule": {"layer": spec.burnt_layer, "burnt_above": spec.burnt_above, "min_observations": spec.min_observations},
         "candidate_layers": rules,
+        "chosen_rule_started_before_fire_pct": round(100 * before_fire, 1),
         "chosen_rule_start_month_share_pct": {k: round(100 * v / months.sum(), 2) for k, v in months.items()},
     }
 
