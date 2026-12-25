@@ -153,7 +153,7 @@ STEP 1 of [phase_08_part_A2.md](../docs/phase_08_part_A2.md) is finished. The ru
 | 12-09 | 315 | 01-20 | 2,238 | 03-02 | 3 |
 | 12-16 | 1,689 | 01-27 | 7,114 | 03-09 | 69 |
 | 12-23 | 1,401 | 02-03 | 1,481 | 03-16 | 42 |
-| 12-30 | 35,982 | 02-10 | 1 | later | 316 |
+| 12-30 | 35,982 | 02-10 | 1 | later | 309 |
 
 Up to the day of the supplementary pre-fire image (2019-11-01) there are 0 detections. The official version uses no pre-fire image. Up to 2019-12-26, the date that was rejected, there were 3,207 (5.3%).
 
